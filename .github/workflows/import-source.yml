@@ -1,0 +1,45 @@
+name: Register verified ONDA 3.1 source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'fire4474-ai/onda-rollbook-mobile' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack exact approved source
+        shell: bash
+        run: |
+          echo "daeb9382d567ed0ee9c0e2e703d83d2ce635e87b6cca3e44e80701491e5c67eb  onda-source-3.1.zip" | sha256sum -c -
+          python - <<'PY'
+          import pathlib, zipfile, subprocess
+          allowed_dirs={"dist","docs","drizzle","lib","public","setup","tests","tools"}
+          roots={".dev.vars.example",".gitignore",".node-version","README.md","ZOD-LICENSE","package.json","package-lock.json","tsconfig.json","worker.ts","wrangler.json"}
+          with zipfile.ZipFile("onda-source-3.1.zip") as z:
+              names=z.namelist()
+              assert len(names)==len(set(names))==118
+              for n in names:
+                  p=pathlib.PurePosixPath(n)
+                  assert not p.is_absolute() and '..' not in p.parts and '.git' not in p.parts
+                  assert (len(p.parts)==1 and n in roots) or (len(p.parts)==2 and p.parts[0] in allowed_dirs)
+                  target=pathlib.Path(n)
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  target.write_bytes(z.read(n))
+                  assert target.read_bytes()==z.read(n)
+              subprocess.run(["git","add","--",*names],check=True)
+              print(f"Verified {len(names)} approved files")
+          PY
+      - name: Commit verified source
+        shell: bash
+        run: |
+          if git diff --cached --quiet; then
+            echo "All approved files already present"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Register verified ONDA independent 3.1 source"
+          git push origin HEAD:main
