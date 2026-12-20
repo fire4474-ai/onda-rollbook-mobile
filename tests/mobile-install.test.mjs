@@ -4,12 +4,22 @@ import {readFileSync} from 'node:fs';
 
 import {randomUUID} from 'node:crypto';
 import '../docs/install-code.js';
+import {ownerSpec} from '../tools/owner.mjs';
 import {generate,today,kst,patch} from './kit.mjs';
 const {makeBootstrap,confirmedRepo}=globalThis.ondaInstall;
 test('mobile installer validates inputs and only activates the exact GitHub Pages origin',async()=>{
  await assert.rejects(makeBootstrap(' ', 'abcdefgh','abcdefgh'));
  await assert.rejects(makeBootstrap('가상 학원','abcdefgh','different'));
- await assert.rejects(makeBootstrap('가상 학원','1234567','1234567'));
+ for(const password of ['abcde',' abcde ','한글다섯자','a'.repeat(129)]){
+  await assert.rejects(makeBootstrap('가상 학원',password,password));
+  assert.throws(()=>ownerSpec({label:'가상 학원',code:'ABC123',password,repeat:password}));
+ }
+ const doc=readFileSync('docs/index.html','utf8');
+ for(const id of ['password','again'])assert.match(doc,new RegExp('<input id="'+id+'"[^>]*minlength="6"'));
+ for(const password of ['abcDEF','1234567','여섯자암호예']){
+  assert.equal((await makeBootstrap('가상 학원',password,password)).boot.login,'director');
+  assert.equal(ownerSpec({label:'가상 학원',code:'ABC123',password,repeat:password}).boot.login,'director');
+ }
  assert.equal(confirmedRepo(new URL('https://test-owner.github.io/onda-rollbook-mobile/')),'https://github.com/test-owner/onda-rollbook-mobile');
  for(const url of ['https://github.io.example.com/myrepo','http://example.github.io/myrepo','https://example.github.io/','file:///tmp/install.html'])assert.equal(confirmedRepo(new URL(url)),null);
  const config=JSON.parse(readFileSync('wrangler.json'));
@@ -31,7 +41,7 @@ function client(mf){
  };
 }
 test('real local Workers SQLite: phone-created credentials, new-school isolation, attendance, backup and restore',async()=>{
- const p=randomUUID(),q=randomUUID();
+ const p=randomUUID().slice(0,6),q=randomUUID();
  const a=await makeBootstrap('가상 학원 A',p,p),b=await makeBootstrap('가상 학원 B',q,q);
  assert.notEqual(a.boot.hash,b.boot.hash);assert.notEqual(a.boot.marker,b.boot.marker);
  assert(!JSON.stringify(a.boot).includes(p));assert(!JSON.stringify(a.boot).includes(a.recovery.replaceAll('-','')));
