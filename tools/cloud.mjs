@@ -33,7 +33,7 @@ function execute(cwd,env,args,timeout=180000){
   p.once('close',c=>c===0?ok(body):no(Error('wrangler')))
  })
 }
-const assetNames=new Set(['drive-backup.js','drive-backup.css','first-run.js','first-run.css','classrooms.css','classrooms.js','memo-navigation.js','today-board.css','today-board.js','teacher-messages.js','weekly-view.js','week-mail.css','calendar-check.js','calendar-check.css','book-navigation.js','book-print.js','book-print.css','lesson-audit.js','lesson-audit.css','month-calendar.js','month-calendar.css','reviews.js','reviews.css','independent.js','alerts.js','app.js','camps.css','camps.js','courses.css','courses.js','favicon.svg','index.html','kr-holidays.js','lesson-counts.js','lesson-updates.js','memo-actions.js','memo.js','onda-rollbook-share-v1.jpg','parent-calendar.css','parent-calendar.html','parent-calendar.js','rollbook-icon-180.png','rollbook-icon-192.png','rollbook-icon-512.png','rollbook-icon-mask.png','rollbook-install.js','rollbook-sw.js','rollbook.webmanifest','schedule.js','staff.js','style.css','sync.js','timetable.js','video-timetable.css','video-timetable.js','views.js']);
+const assetNames=new Set(['drive-backup.js','drive-backup.css','first-run.js','first-run.css','classrooms.css','classrooms.js','memo-navigation.js','today-board.css','today-board.js','teacher-messages.js','weekly-view.js','week-mail.css','calendar-check.js','calendar-check.css','book-navigation.js','book-print.js','book-print.css','lesson-audit.js','lesson-audit.css','month-calendar.js','month-calendar.css','reviews.js','reviews.css','independent.js','alerts.js','app.js','camps.css','camps.js','courses.css','courses.js','favicon.svg','index.html','kr-holidays.js','lesson-counts.js','lesson-updates.js','memo-actions.js','memo.js','parent-calendar.css','parent-calendar.html','parent-calendar.js','rollbook-icon-180.png','rollbook-icon-192.png','rollbook-icon-512.png','rollbook-icon-mask.png','rollbook-install.js','rollbook-sw.js','rollbook.webmanifest','schedule.js','staff.js','style.css','sync.js','timetable.js','video-timetable.css','video-timetable.js','views.js']);
 // Only explicitly named assets and the compiled Worker may be uploaded.
 export function stageAssets(root,dir){
  for(const folder of ['dist','public'])mkdirSync(join(dir,folder));
@@ -45,7 +45,7 @@ export function stageAssets(root,dir){
 }
 export function configFor(t){
  return {name:t.name,account_id:t.account,main:'dist/worker.mjs',compatibility_date:'2026-05-01',workers_dev:true,preview_urls:false,
-  assets:{directory:'./public',binding:'ASSETS',html_handling:'none',run_worker_first:['/','/index.html','/parent-calendar','/parent-calendar.html','/api/*']},
+  assets:{directory:'./public',binding:'ASSETS',html_handling:'none',run_worker_first:['/','/index.html','/parent-calendar','/parent-calendar.html','/rollbook.webmanifest','/onda-rollbook-share-v1.jpg','/api/*']},
   durable_objects:{bindings:[{name:'LEDGER',class_name:'SchoolLedger'}]},
   migrations:[{tag:'v1',new_sqlite_classes:['SchoolLedger']}],observability:{enabled:false}};
 }
