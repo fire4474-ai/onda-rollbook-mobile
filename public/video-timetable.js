@@ -39,8 +39,8 @@ function videoFixedRows(month,students,rules,tentative=[],showSingles=false){
  return {weekdays,slots}
 }
 function renderFixedVideoTable({weekdays,slots},vacant,studentLabel){
- if(!slots.length)return '<p class="videoEmpty">이 달에 등록된 화상수업이 없어요. 위에서 빈칸을 만들어 배정하세요.</p>';
- return '<div class="videoFixedWrap" tabindex="0" aria-label="요일별 고정 화상수업 표"><table class="videoTable videoFixedTable"><thead><tr><th scope="col">시작 시간</th>'+weekdays.map(w=>'<th scope="col" aria-label="'+week[w]+'요일">'+week[w]+'</th>').join('')+'</tr></thead><tbody>'+
+ if(!slots.length)return '<p class="videoEmpty">이 달에 등록된 개별 일정이 없어요. 위에서 빈칸을 만들어 배정하세요.</p>';
+ return '<div class="videoFixedWrap" tabindex="0" aria-label="요일별 고정 개별 일정표"><table class="videoTable videoFixedTable"><thead><tr><th scope="col">시작 시간</th>'+weekdays.map(w=>'<th scope="col" aria-label="'+week[w]+'요일">'+week[w]+'</th>').join('')+'</tr></thead><tbody>'+
  slots.map(({t,cells})=>'<tr><th scope="row">'+fmt(t)+'</th>'+cells.map(({entries,count,overlap},i)=>{
   const openings=vacant?vacant(weekdays[i],t,entries):'';
   if(!entries.length)return '<td class="videoFixedVacant">'+(openings||'—')+'</td>';
@@ -74,7 +74,7 @@ function videoTimetable(){
  const english=scope==='english';
  let ref=day.slice(0,7)+'-01',sub=english?0:selectedSub>=0?selectedSub:-1,checks=[],view='fixed',query='';
  const options='<option value="-1">전체 과목</option>'+subjects.map((s,i)=>!allowSubject(i)?'':'<option value="'+i+'">'+s+'</option>').join('');
- show(english?subjects[0]+' 화상수업 시간표':'화상수업 시간표',
+ show(english?subjects[0]+' 개별 일정표':'개별 일정표',
  '<div class="switch videoSwitch" role="group" aria-label="시간표 보기"><button type="button" id="videoFixedView" aria-pressed="true" class="on">요일별 고정</button><button type="button" id="videoMonthlyView" aria-pressed="false">월간 보기</button></div>'+
  '<div class="allocationInputs"><div><label for="videoMonth">조회 월</label><input type="month" id="videoMonth"></div>'+(english?'':'<div id="videoCourseField" hidden><label for="videoCourse">과목</label><select id="videoCourse">'+options+'</select></div>')+'</div>'+
  '<div class="videoSearchControls"><button type="button" class="outline" id="videoStudentSearchBtn" aria-expanded="false" aria-controls="videoStudentSearchPanel">학생 검색</button>'+
@@ -82,7 +82,7 @@ function videoTimetable(){
  '<p class="videoMonthNote" id="videoViewNote"></p>'+
  '<label class="choice" id="videoGapField" hidden><input type="checkbox" id="videoOnlyGaps"> 빈칸이 있는 시간대만 보기</label>'+
  '<details class="videoReference"><summary>배정할 시간이 표에 없나요?</summary><p>요일과 시각을 골라 빈칸을 만든 뒤 학생을 배정하세요.</p><div class="allocationInputs"><div><label for="videoWeek">요일</label><select id="videoWeek">'+[1,2,3,4,5,0].map(w=>'<option value="'+w+'">'+week[w]+'요일</option>').join('')+'</select></div><div><label for="videoStart">시작 시각</label><input type="time" id="videoStart" value="16:00"></div></div><button type="button" id="videoAddCheck" class="outline">빈칸 만들기</button> <button type="button" id="videoClearChecks" class="softlink">추가한 빈칸 지우기</button></details>'+
- '<section id="videoAssignment" class="videoAssignment" aria-label="화상수업 배정" hidden></section><div id="videoTables" aria-live="polite"></div>');
+ '<section id="videoAssignment" class="videoAssignment" aria-label="개별 일정 배정" hidden></section><div id="videoTables" aria-live="polite"></div>');
  $('#videoMonth').value=ref.slice(0,7);$('#videoMonth').min='1900-01';$('#videoMonth').max='2200-12';
  if(!english)$('#videoCourse').value=sub;
  const assignPanel=$('#videoAssignment'),table=$('#videoTables');
@@ -91,14 +91,14 @@ function videoTimetable(){
  function emptySlot(label,d,t,fixed,text='＋ 배정'){
   return !upcoming(d,t)?'—':
    '<button type="button" class="videoVacantBtn" data-video-date="'+d+'" data-video-time="'+t+'" data-video-fixed="'+(fixed?'1':'0')+
-    '" aria-label="'+esc(label+' '+fmt(t)+' 화상수업 배정')+'">'+text+'</button>'
+    '" aria-label="'+esc(label+' '+fmt(t)+' 개별 일정 배정')+'">'+text+'</button>'
  }
  function editableStudent(r,refs,t,fixed){
   const active=refs.filter(({d})=>upcoming(d,t));
   if(!active.length)return '<b>'+esc(studentName(r))+'</b>';
   const data=active.map(({id,d})=>id+':'+d).join(',');
   return '<button type="button" class="videoStudentEdit" data-video-edit="'+data+'" data-video-time="'+t+'" data-video-fixed="'+(fixed?'1':'0')+
-   '" aria-label="'+esc(studentName(r)+' '+md(active[0].d)+' '+fmt(t)+' 화상수업 변경 또는 취소')+'">'+esc(studentName(r))+'</button>'
+   '" aria-label="'+esc(studentName(r)+' '+md(active[0].d)+' '+fmt(t)+' 개별 일정 변경 또는 취소')+'">'+esc(studentName(r))+'</button>'
  }
  async function persistVideo(action,payload,save,message,success,viewAfter){
   if(saving||access()!==scope)return;
@@ -128,9 +128,9 @@ function videoTimetable(){
    return r&&upcoming(d,time)?rulesFor(r).filter(a=>!!a.id&&a.start===time&&(!fixed||!a.date)&&videoRuleActive(r,a,d))
     .map(a=>({r,d,a,weekly:!r.once&&!a.date})):[];
   }).sort((a,b)=>a.d.localeCompare(b.d)||a.r.id-b.r.id);
-  if(!list.length)return error('변경할 수 있는 예정 화상수업이 없어요.');
+  if(!list.length)return error('변경할 수 있는 예정 개별 일정이 없어요.');
   assignPanel.hidden=false;
-  assignPanel.innerHTML='<div class="spread"><b>'+esc(studentName(list[0].r)+' · 화상수업')+'</b><button type="button" id="videoCancelAssign" class="softlink">닫기</button></div>'+
+  assignPanel.innerHTML='<div class="spread"><b>'+esc(studentName(list[0].r)+' · 개별 일정')+'</b><button type="button" id="videoCancelAssign" class="softlink">닫기</button></div>'+
    '<div class="allocationInputs"><div><label for="videoEditDay">변경을 시작할 수업</label><select id="videoEditDay">'+list.map(({r,d,a},i)=>
     '<option value="'+i+'">'+esc(md(d)+' '+fmt(time)+' · '+subjects[r.sub]+(list.some((x,j)=>j!==i&&x.d===d&&x.r.sub===r.sub)?' · 알림 '+(i+1):''))+'</option>'
    ).join('')+'</select></div><div><label for="videoEditScope">적용 범위</label><select id="videoEditScope"><option value="once">이번 한 번만</option><option value="weekly">이 날짜부터 매주</option></select></div></div>'+
@@ -143,7 +143,7 @@ function videoTimetable(){
    const item=current(),cancel=op.value==='cancel',weekly=item.weekly&&range.value==='weekly';
    range.disabled=!item.weekly;if(!item.weekly)range.value='once';
    $('#videoEditTimeField').hidden=cancel;timeField.disabled=cancel;
-   $('#videoEditSummary').textContent=md(item.d)+(weekly?'부터 같은 요일의 화상수업을':' 한 번만 화상수업을')+(cancel?' 취소해요.':' 변경해요.')+(cancel?' 지난 수업은 유지돼요. 취소한 날에 다른 화상수업이 없으면 해당 화상 출결도 해제돼요.':' 지난 일정과 출결은 그대로예요.');
+   $('#videoEditSummary').textContent=md(item.d)+(weekly?'부터 같은 요일의 개별 일정을':' 한 번만 개별 일정을')+(cancel?' 취소해요.':' 변경해요.')+(cancel?' 지난 수업은 유지돼요. 취소한 날에 다른 개별 일정이 없으면 해당 개별 일정 출결도 해제돼요.':' 지난 일정과 출결은 그대로예요.');
    if(!item.weekly)$('#videoEditSummary').textContent+=' 한 번만 배정된 수업이에요.';
    else if(item.a.until)$('#videoEditSummary').textContent+=' '+md(item.a.until)+' 이후의 일정은 그대로예요.';
    save.textContent=cancel?'취소 확정':'변경 저장';save.classList.toggle('danger',cancel);message.textContent=''
@@ -155,7 +155,7 @@ function videoTimetable(){
    const t=timeField.value?parseTime(timeField.value):null;
    if(!cancel&&(t===null||t===time)){message.textContent='현재와 다른 시작 시간을 입력해 주세요.';return}
    return persistVideo('editVideo',{id:item.r.id,ruleId:item.a.id,day:item.d,repeat,change:cancel?{kind:'cancel'}:{kind:'time',time:t}},
-    save,message,cancel?'화상수업을 취소했어요.':'화상수업 시작 시간을 바꿨어요.',repeat?'fixed':'month')
+    save,message,cancel?'개별 일정을 취소했어요.':'개별 일정 시작 시간을 바꿨어요.',repeat?'fixed':'month')
   };
   describe();assignPanel.scrollIntoView({block:'nearest',behavior:'smooth'});lesson.focus();
  }
@@ -186,7 +186,7 @@ function videoTimetable(){
    const fail=t=>{message.textContent=t};
    if(!students.some(rows=>rows[0].id===id))return fail('학생을 골라 주세요.');
    if(!start||start<now()||wd(start)!==wd(d)||!fixed&&start!==d)return fail('같은 요일의 오늘 이후 날짜를 골라 주세요.');
-   return persistVideo('assignVideo',{id,day:start,time,repeat},save,message,'화상수업을 배정했어요.',repeat?'fixed':'month')
+   return persistVideo('assignVideo',{id,day:start,time,repeat},save,message,'개별 일정을 배정했어요.',repeat?'fixed':'month')
   };
   assignPanel.scrollIntoView({block:'nearest',behavior:'smooth'});pick.focus();
  }
@@ -203,7 +203,7 @@ function videoTimetable(){
   ref=m+'-01';sub=english?0:+$('#videoCourse').value;
   const roster=videoViewRoster(db,scope,allowSubject,sub);
   const host=$('#videoTables');
-  const match=r=>rosterNameMatches(r,query),notFound='<p>이 달의 화상수업에서 해당 학생을 찾지 못했어요.</p>';
+  const match=r=>rosterNameMatches(r,query),notFound='<p>이 달의 개별 일정에서 해당 학생을 찾지 못했어요.</p>';
   const year=+m.slice(0,4);
   const closures=subjects.map((_,i)=>effectiveLessonClosures(year,i,schoolClosures,schoolHolidayOpenDays));
   const closureOn=(d,s)=>closures[s].filter(c=>c.start<=d&&c.end>=d).map(c=>c.label);
@@ -267,11 +267,11 @@ function videoTimetable(){
   const content=schedule.map(g=>{
    const slots=only?g.slots.filter(x=>x.cells.some(cell=>isGap(cell,x.t))):g.slots;
    if(!slots.length)return '';
-   return '<section class="videoWeek"><h3>'+week[g.w]+'요일</h3><div class="videoTableScroll" tabindex="0" aria-label="'+week[g.w]+'요일 화상수업 표"><table class="videoTable"><thead><tr><th scope="col">시작 시간</th>'+g.columns.map(d=>'<th scope="col">'+ +d.slice(8)+'일</th>').join('')+'</tr></thead><tbody>'+
+   return '<section class="videoWeek"><h3>'+week[g.w]+'요일</h3><div class="videoTableScroll" tabindex="0" aria-label="'+week[g.w]+'요일 개별 일정표"><table class="videoTable"><thead><tr><th scope="col">시작 시간</th>'+g.columns.map(d=>'<th scope="col">'+ +d.slice(8)+'일</th>').join('')+'</tr></thead><tbody>'+
     slots.map(x=>'<tr><th scope="row">'+fmt(x.t)+'</th>'+x.cells.map(cell=>renderCell(cell,x.t)).join('')+'</tr>').join('')+'</tbody></table></div></section>'
   }).join('');
   const status=typeof lessonHolidayStatus==='function'?lessonHolidayStatus(year):'';
-  host.innerHTML=(status?'<p class="videoMonthNote">'+esc(status)+'</p>':'')+(content||(query?notFound:'<p>'+(schedule.length?'표시된 시간대에는 미배정 날짜가 없어요.':'이 달에 등록된 화상수업이 없어요. 위에서 빈칸을 만들어 학생을 배정할 수 있어요.')+'</p>'));
+  host.innerHTML=(status?'<p class="videoMonthNote">'+esc(status)+'</p>':'')+(content||(query?notFound:'<p>'+(schedule.length?'표시된 시간대에는 미배정 날짜가 없어요.':'이 달에 등록된 개별 일정이 없어요. 위에서 빈칸을 만들어 학생을 배정할 수 있어요.')+'</p>'));
  }
  function switchView(next){
   closeAssignment();view=next;
@@ -281,7 +281,7 @@ function videoTimetable(){
   }
   if(!english)$('#videoCourseField').hidden=fixed;
   $('#videoGapField').hidden=fixed;
-  $('#videoViewNote').textContent=fixed?(english?subjects[0]:'전체 과목')+' 시간표예요. 이름 아래 날짜는 그날에만 수업이 있다는 뜻이에요. ‘＋ 배정’은 매주, ‘＋ 날짜’는 그날 한 번으로 시작해요. 이름을 누르면 변경하거나 취소할 수 있어요.':'화상수업 시작 시각 기준이에요. 빈칸에서 배정하고, 학생 이름을 누르면 변경하거나 취소할 수 있어요.';
+  $('#videoViewNote').textContent=fixed?(english?subjects[0]:'전체 과목')+' 시간표예요. 이름 아래 날짜는 그날에만 수업이 있다는 뜻이에요. ‘＋ 배정’은 매주, ‘＋ 날짜’는 그날 한 번으로 시작해요. 이름을 누르면 변경하거나 취소할 수 있어요.':'개별 일정 시작 시각 기준이에요. 빈칸에서 배정하고, 학생 이름을 누르면 변경하거나 취소할 수 있어요.';
   redraw()
  }
  $('#videoFixedView').onclick=()=>switchView('fixed');
@@ -299,7 +299,7 @@ function videoTimetable(){
   const raw=$('#videoStart').value;
   if(!/^\d{2}:\d{2}$/.test(raw))return error('시작 시각을 선택해 주세요.');
   const [h,m]=raw.split(':').map(Number),t=h*60+m,w=+$('#videoWeek').value;
-  if(w===6)return error('토요일에는 화상수업을 배정하지 않아요.');
+  if(w===6)return error('토요일에는 개별 일정을 배정하지 않아요.');
   if(query){query='';searchInput.value=''}
   if(!checks.some(x=>x.w===w&&x.t===t))checks.push({w,t});
   closeAssignment();redraw()

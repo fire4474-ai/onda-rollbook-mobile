@@ -63,7 +63,7 @@ function personalCalendar(student,studentId,onlySub){
  }
  if(s==='p')present++;if(['x','o','n'].includes(s))absent++;if(s==='o')recovered++;if(s==='n')waived++;
  const status=s==='p'?'○ 출석':s==='x'?'× 결석':s==='o'?'⊗ 보강 완료':s==='n'?'⊘ 보강 없음':'□ 수업';
- return {sub:r.sub,start:time,kind:videoOnly?'video':'regular',text:r.camp?'특강 '+(campOf(r)?.title||'')+' '+status:videoOnly?'화상수업'+(s?' '+status:''):status,s,id:r.id,
+ return {sub:r.sub,start:time,kind:videoOnly?'video':'regular',text:r.camp?'특강 '+(campOf(r)?.title||'')+' '+status:videoOnly?'개별 일정'+(s?' '+status:''):status,s,id:r.id,
   unknown:!videoOnly&&r.provisional,videoTimes:[...(slots.get(videoEnrollmentKey(r))?.keys()||[])].sort((a,b)=>a-b)}
  });
  const extra=bookings.filter(k=>k.date===d&&selected(k)&&ids.has(k.id)).map(k=>{
@@ -82,11 +82,11 @@ function personalCalendar(student,studentId,onlySub){
    (holiday?'<span class="calHoliday">'+esc(holiday)+'</span>':'')+
    a.map(e=>{
     const videos=e.videoTimes?.map(clock).join(' · ');
-    const time=e.kind==='video'?videos:(e.unknown?'시간 확인':clock(e.start))+(videos?' · 화상수업 '+videos:'');
+    const time=e.kind==='video'?videos:(e.unknown?'시간 확인':clock(e.start))+(videos?' · 개별 일정 '+videos:'');
     return '<button type="button" class="calEvent status'+e.s+'"'+nav(e)+' aria-label="'+esc(md(d)+' '+subjects[e.sub]+' '+e.text+' '+time)+'"><b>'+subjects[e.sub]+'</b> '+esc(e.text)+'<small>'+time+(e.from?' · '+md(e.from)+' 결석분':'')+'</small></button>'
    }).join('')+'</div>'
  }).join('');
- return '<section class="paper personal"><div class="top"><h2>'+esc(name)+' <span>'+String(+day.slice(5,7))+'월 · '+(onlySub!==undefined?esc(subjects[onlySub]):selectedSub===-1?'전체 과목':subjects[selectedSub])+'</span></h2><button type="button" class="outline" data-act="lesson-counts" data-id="'+student.id+'">'+(student.camp?'특강 출결 보기':'수업 횟수 확인')+'</button></div><div class="calSummary"><span>정규 '+scheduled+'회</span>'+(campCount?'<span>특강 '+campCount+'회</span>':'')+(videoDays?'<span>화상만 '+videoDays+'회</span>':'')+'<span class="green">출석 '+present+'</span><span class="red">결석 '+absent+'</span><span class="blue">결석 중 보강 완료 '+recovered+'</span>'+(waived?'<span>보강 없음 '+waived+'</span>':'')+'<span>이달 보강 예정 '+planned+'</span></div>'+start+cells+'</div><div class="calHint">수업을 누르면 해당 과목의 출석 줄로 바로 이동해요. 보강은 예약한 날짜와 시간의 보강 줄로 이동해요.</div></section>'
+ return '<section class="paper personal"><div class="top"><h2>'+esc(name)+' <span>'+String(+day.slice(5,7))+'월 · '+(onlySub!==undefined?esc(subjects[onlySub]):selectedSub===-1?'전체 과목':subjects[selectedSub])+'</span></h2><button type="button" class="outline" data-act="lesson-counts" data-id="'+student.id+'">'+(student.camp?'특강 출결 보기':'수업 횟수 확인')+'</button></div><div class="calSummary"><span>정규 '+scheduled+'회</span>'+(campCount?'<span>특강 '+campCount+'회</span>':'')+(videoDays?'<span>개별 일정만 '+videoDays+'회</span>':'')+'<span class="green">출석 '+present+'</span><span class="red">결석 '+absent+'</span><span class="blue">결석 중 보강 완료 '+recovered+'</span>'+(waived?'<span>보강 없음 '+waived+'</span>':'')+'<span>이달 보강 예정 '+planned+'</span></div>'+start+cells+'</div><div class="calHint">수업을 누르면 해당 과목의 출석 줄로 바로 이동해요. 보강은 예약한 날짜와 시간의 보강 줄로 이동해요.</div></section>'
 }
 
 function enrollmentSlots(roster,s){

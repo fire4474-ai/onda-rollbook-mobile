@@ -121,7 +121,7 @@ const monthCalendar=(()=>{
     for(const k of ['empty','plan'])if(entries.some(x=>x.kind===k))labels.push([k,caption[k]]);
     if(entries.some(x=>x.state==='n'))labels.push(['x','보강 없음']);
     if(entries.some(x=>x.r.camp&&!x.reservation))labels.push(['camp','특강']);
-    if(entries.some(x=>x.videoOnly||x.videos?.length))labels.push(['video','화상'])
+    if(entries.some(x=>x.videoOnly||x.videos?.length))labels.push(['video','개별 일정'])
    }
    if(closed.length)labels.push(['closed',partial?'일부 휴원':'휴원']);
    const name=[titleDate(d),d===now()?'오늘':'',...labels.map(x=>x[1]),locked?'보관 기간 이전':''].filter(Boolean).join(' ');
@@ -133,8 +133,8 @@ const monthCalendar=(()=>{
   const {r,kind,state,time,reservation:k,videoOnly,videos,link}=e;
   const action=k?'personal-makeup':videoOnly?'personal-video':'personal-regular';
   const when=!Number.isFinite(time)||!k&&!videoOnly&&(r.provisional||r.unknown)?'시간 미정':clock(time);
-  const type=k?k.length+'분':videoOnly?'화상수업':r.camp?'특강 '+(campOf(r)?.title||''):r.once?'1회 수업':'정규';
-  const extra=videos?.length&&(!videoOnly||videos.length>1)?' · 화상 '+videos.map(clock).join(' / '):'';
+  const type=k?k.length+'분':videoOnly?'개별 일정':r.camp?'특강 '+(campOf(r)?.title||''):r.once?'1회 수업':'정규';
+  const extra=videos?.length&&(!videoOnly||videos.length>1)?' · 개별 일정 '+videos.map(clock).join(' / '):'';
   const status=k?e.done?'보강 완료':d<now()?'완료 확인':'보강 예약':kind==='x'&&d>now()?'결석 예정':caption[kind];
   const other=k?k.from:link?.date;
   let relation='';

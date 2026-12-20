@@ -87,7 +87,7 @@ function dailyUpdates(items){
    if(next?!active(next):prev&&active(prev))continue;
    const when=s=>'<span>'+slot(s)+'</span>';
    const content=prev&&next?when(prev)+arrow+when(next):when(prev||next);
-   push(r,e,next?prev?'화상 변경':'화상 배정':'화상 취소',content+(e.repeat?' <span>· 매주</span>':''),next?'':'waiting');
+   push(r,e,next?prev?'개별 일정 변경':'개별 일정 배정':'개별 일정 취소',content+(e.repeat?' <span>· 매주</span>':''),next?'':'waiting');
    continue
   }
   if(seen.has(id))continue;
@@ -104,13 +104,13 @@ function dailyUpdates(items){
    push(r,e,'수업 종료',prefix+' '+fmt(prev[1])+' 수업 없음','neutral')
   }else if(e.kind==='videoAbsence'&&rulesFor(r).some(a=>videoRuleActive(r,a,d))){
    const active=r.videoMarks?.[d]==='x';
-   push(r,e,active?'화상 결석':'화상 결석 해제',dateLabel(d)+' 화상수업','neutral')
+   push(r,e,active?'개별 일정 결석':'개별 일정 결석 해제',dateLabel(d)+' 개별 일정','neutral')
   }
  }
  for(const item of items){
   const {r,videoOnly,state}=item;
   if(videoOnly){
-   if(state==='x'&&!seen.has(r.id+'/'+day+'/videoAbsence'))push(r,null,'화상 결석',dateLabel(day)+' '+fmt(item.time)+' 화상수업','neutral');
+   if(state==='x'&&!seen.has(r.id+'/'+day+'/videoAbsence'))push(r,null,'개별 일정 결석',dateLabel(day)+' '+fmt(item.time)+' 개별 일정','neutral');
   }else if(day in r.special&&at(r,day)!==regular(r,day)&&!seen.has(r.id+'/'+day+'/time')){
    push(r,null,'등원 시간 변경','<span>'+dateLabel(day)+'</span><span>'+fmt(regular(r,day))+'</span>'+arrow+'<b>'+fmt(at(r,day))+'</b>')
   }

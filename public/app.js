@@ -29,7 +29,7 @@ function seed(){
  [810,840,870,890,900,930,960,1000].forEach((t,i)=>{
  let r=createRow(data.length+1,names[(i+w+11)%12],[2,1,1,0,0,2,1,0][i],d,t);
  for(let a=d;a<now();a=shift(a,7))r.marks[a]='p';
- if(i===2)r.duration=90;if(i===3){r.tint=1;r.alerts=[{id:'example',kind:'video',start:930,offset:-5,text:'화상수업 준비해 주세요.',sound:true}]};if(w===wd(now())){if(i===1)r.marks[shift(now(),-7)]='x';if(i===2)r.marks[shift(now(),-7)]='o';if(i===0)r.marks[now()]='p';if(i===3)r.special[now()]=890,r.times[d]=900}
+ if(i===2)r.duration=90;if(i===3){r.tint=1;r.alerts=[{id:'example',kind:'video',start:930,offset:-5,text:'개별 일정을 준비해 주세요.',sound:true}]};if(w===wd(now())){if(i===1)r.marks[shift(now(),-7)]='x';if(i===2)r.marks[shift(now(),-7)]='o';if(i===0)r.marks[now()]='p';if(i===3)r.special[now()]=890,r.times[d]=900}
  if(w===wd(shift(now(),-2))&&i===5)r.marks[shift(now(),-2)]='x';
  data.push(r)
  })
@@ -228,7 +228,7 @@ function month(){
   const button=(d,c,item)=>'<button class="'+(d===day?'active':'')+'" data-act="'+(item?.videoOnly?'personal-video':'open')+'" data-day="'+d+'" data-id="'+(item?.r.id||'')+'">'+c+'</button>';
   const lines=list.map(({first:{r,videoOnly},d,cells})=>{
    const focus=cells.has(day)?day:d;
-   const name='<button type="button" data-act="student" data-day="'+focus+'" data-id="'+r.id+'">'+letter(r)+'<small>'+subjects[r.sub]+(r.camp?' · 특강 '+esc(campOf(r)?.title||''):videoOnly?' · 화상':r.source?' '+(r.provisional?'확인':duration(r)+'분'):'')+'</small></button>';
+   const name='<button type="button" data-act="student" data-day="'+focus+'" data-id="'+r.id+'">'+letter(r)+'<small>'+subjects[r.sub]+(r.camp?' · 특강 '+esc(campOf(r)?.title||''):videoOnly?' · 개별 일정':r.source?' '+(r.provisional?'확인':duration(r)+'분'):'')+'</small></button>';
    const days=ds.map(dt=>{
     const item=cells.get(dt);
     if(!item)return '<span class="muted">–</span>';
@@ -385,7 +385,7 @@ function confirmEndWeekday(r,d){
  const rev=account?.rev;
  const rows=siblings(r,d);
  const changes=r.once?changeSummary(d,priorWeek(rows,d),priorWeek(rows.filter(x=>x.id!==r.id),d),'이날만'):weeklyChangeSummary(d,priorWeekRows(rows,d),priorWeekRows(rows.filter(x=>x.id!==r.id),d));
- show(title,'<p><b>'+esc(studentName(r))+' · '+subjects[r.sub]+'</b></p><div class="changePreview">'+changes+'</div><p>'+detail+' 화상수업과 이전 출결은 유지돼요. 화상수업도 종료하려면 화상수업 시간표에서 취소해 주세요.</p>',
+ show(title,'<p><b>'+esc(studentName(r))+' · '+subjects[r.sub]+'</b></p><div class="changePreview">'+changes+'</div><p>'+detail+' 개별 일정과 이전 출결은 유지돼요. 개별 일정도 종료하려면 개별 일정표에서 취소해 주세요.</p>',
   ()=>demo?commit(()=>r.end=d,message):changeStudent(r,{kind:'endWeekday',from:d},rev,message),
   r.once?'이날 수업만 빼기':'이날부터 '+weekday+' 수업 빼기');
  modal.querySelector('[type=submit]').classList.add('danger')
@@ -462,14 +462,14 @@ document.addEventListener('click',e=>{
  else if(a==='all'){
  const list=attendanceOn(day).filter(o=>!o.state&&!closedForLesson(o.r.sub,day));
  if(!list.length)return;
- show((selectedSub<0?'전체 과목':subjects[selectedSub])+' · '+attendanceTotal(list,needsLessonCount(attendanceOn(day)))+' 출석 확정','<p>'+list.map(o=>esc(studentName(o.r))+' · '+esc(subjects[o.r.sub])+' '+fmt(o.time)+(o.r.camp?' (특강)':o.videoOnly?' (화상)':'')).join('<br>')+'</p>',()=>commit(()=>list.forEach(o=>recordPresence(o,day,'p')),'출석 처리했어요.'),'출석 확정')
+ show((selectedSub<0?'전체 과목':subjects[selectedSub])+' · '+attendanceTotal(list,needsLessonCount(attendanceOn(day)))+' 출석 확정','<p>'+list.map(o=>esc(studentName(o.r))+' · '+esc(subjects[o.r.sub])+' '+fmt(o.time)+(o.r.camp?' (특강)':o.videoOnly?' (개별 일정)':'')).join('<br>')+'</p>',()=>commit(()=>list.forEach(o=>recordPresence(o,day,'p')),'출석 처리했어요.'),'출석 확정')
  }
  else if(a==='video-p'||a==='video-x'){
  if(!r||closedForLesson(r.sub,day))return toast('휴원일에는 출결을 변경할 수 없어요.');
  const item=attendanceOn(day).find(o=>o.videoOnly&&o.r===r);
- if(!item)return toast('이날 화상수업을 찾을 수 없어요. 시간표를 확인해 주세요.');
+ if(!item)return toast('이날 개별 일정을 찾을 수 없어요. 시간표를 확인해 주세요.');
  const s=item.state===a.slice(-1)?'':a.slice(-1);
- commit(()=>recordPresence(item,day,s),studentName(r)+' · '+(s==='x'?'화상 결석을 기록했어요. 등원 보강에는 추가되지 않아요.':s?'화상 출석을 기록했어요.':'화상 출결 표시를 취소했어요.'))
+ commit(()=>recordPresence(item,day,s),studentName(r)+' · '+(s==='x'?'개별 일정 결석을 기록했어요. 등원 보강에는 추가되지 않아요.':s?'개별 일정 출석을 기록했어요.':'개별 일정 출결 표시를 취소했어요.'))
  }
  else if(a==='waive'||a==='unwaive'){
   const waive=a==='waive';
@@ -517,7 +517,7 @@ document.addEventListener('click',e=>{
  apply()
  }
  else if(a==='help'&&isTeacher())show('선생님 출석부','<p>'+(featureOn('camp')?'특강 시간표에서 시간 칸을 눌러 이름을 검색하거나 여러 명을 붙여넣으세요. ':'')+'담당 과목의 출결, 보강, 메모와 알림을 확인하세요. 수업 시간순 아래에서 결석과 변경된 보강 일정을 확인하세요. 보강 날짜를 누르면 해당 날짜로 이동해요. 학생 이름을 누르면 결석, 보강 예약, 요일 변경을 선택할 수 있어요. 이름 왼쪽 시간을 누르면 선택한 날짜만 바뀝니다.</p><p>담당 과목에 신규 학생을 등록할 수 있어요. 학생 설정에서 하루만 결석으로 기록하거나, 담당 과목의 특정 요일 수업을 종료할 수 있어요. 수업 시간 편집과 정원 설정은 원장님이 관리해요. 공동 저장 표시가 나타난 뒤 다른 기기에서도 확인할 수 있어요.</p>');
- else if(a==='help')show('출석부 사용법',(realDirector()?'<p><b>학원 관리</b>에서 학원 전체 과목을 바꾸려면 <b>과목 관리</b>를 누르세요. 학생 한 명의 수강만 바꾸려면 <b>학생별 수강 관리</b>에서 이름을 찾고 해당 과목 옆의 <b>수정·삭제</b>를 누르세요. 추가 기능은 <b>학원 관리 → 추가 기능</b>에서 선택하세요.</p>':'')+'<p><b>교실 시간표</b>에서 과목과 요일을 고르세요. 이름을 짧게 누르면 수업 횟수를 확인하고, 길게 눌러 옮기면 배치를 편집합니다. 변경 확인 후 확정해야 적용됩니다. 최초 원본은 읽기 전용입니다. 주간 시간표에서는 한 주의 정규 수업을 한눈에 볼 수 있어요.</p><p>특강 시간표에서 기간과 요일을 정한 뒤 시간 칸을 누르면 여러 명을 한 번에 배정할 수 있어요. 상단의 과목을 고르면 그 과목의 명단, 일괄 출석, 알림과 보강만 보입니다. 전체를 누르면 모든 과목으로 돌아와요. 수업 시간순 아래에서 결석과 보강 일정을 확인하세요. 안내의 보강 날짜를 누르면 그날의 출석부가 열려요. </p><p><b>한 달 보기</b>의 전체 달력은 날짜별 출석·결석·보강 인원을 보여요. 날짜를 눌러 학생과 시간을 확인하세요. <b>학생별 달력</b>에서 이름을 찾고 과목을 선택하면 주당 횟수와 남은 수업이 나와요. 남은 수업은 월 기준에서 정규 출석과 보강 완료를 뺀 횟수예요. 특강, 1회 수업과 화상 단독 수업은 정규 횟수에 더하지 않아요. <b>요일별 출석 명단</b>에서 같은 요일의 출결을 비교할 수 있어요.</p><p><b>수업 횟수 점검</b>에서 선택한 날짜의 수업 기간과 같은 해 누적 차이를 확인하세요. 이름을 누르면 수업 횟수 확인이 열려요. 보강 전광판 아래에는 오늘 기준 누적 부족만 표시해요.</p><p>왼쪽 위 학원 이름을 누르면 오늘 출석부로 돌아와요. 아래 <b>되돌리기</b>는 이 창에서 저장한 출결 등 최근 변경을 한 건씩 되돌립니다. 새로고침하거나 다른 기기의 변경을 불러오면 목록이 초기화될 수 있어요. 학생 등록, 과목 관리 등은 되돌리기에 포함되지 않아요. <b>인쇄</b>는 버튼에 표시된 화면을 인쇄합니다.</p><p>학생 이름에서 요일별 시간, 색상, 개별 알림을 설정하세요. 연두색 이름은 화상수업 시작 5분 전 알림이 기본이에요. 알림은 출석부를 연 화면에서 작동해요. 소리 · 팝업 시험을 눌러 기기의 소리를 확인하세요.</p><p>학원 관리에서 과목별 정원을 설정할 수 있어요. 빈자리의 +를 누르면 그 시간에 가능한 보강생을 확인해요. 좌석은 출결과 등록된 수업 시간을 기준으로 계산해요.</p><p>예시 체험에서 연습한 후 출석부로 돌아가서 학생을 추가하세요. 예시와 내 기록은 따로 저장돼요.</p><p>이름 왼쪽의 시간을 눌러 바꾸세요. 240은 오후 2시 40분, 0840은 오전 8시 40분이에요. 매주 변경은 선택한 날부터 같은 요일의 정규 시간에 적용돼요. 개별 날짜에 따로 변경한 시간은 유지돼요.</p><p>출석이나 결석을 다시 누르면 취소돼요. 결석 건마다 보강을 완료하면 원래 날짜에 ⊗가 남아요. 결석일에 보강 완료 취소를 누르고 확인하면 대기 상태로 돌아가요.</p><p>공동 저장이 끝난 기록은 같은 학원에서 권한이 있는 계정으로 확인할 수 있어요. 과목별 선생님은 학원 관리에서 등록하세요. 예시는 이 기기에서만 보여요.</p>');
+ else if(a==='help')show('출석부 사용법',(realDirector()?'<p><b>학원 관리</b>에서 학원 전체 과목을 바꾸려면 <b>과목 관리</b>를 누르세요. 학생 한 명의 수강만 바꾸려면 <b>학생별 수강 관리</b>에서 이름을 찾고 해당 과목 옆의 <b>수정·삭제</b>를 누르세요. 추가 기능은 <b>학원 관리 → 추가 기능</b>에서 선택하세요.</p>':'')+'<p><b>교실 시간표</b>에서 과목과 요일을 고르세요. 이름을 짧게 누르면 수업 횟수를 확인하고, 길게 눌러 옮기면 배치를 편집합니다. 변경 확인 후 확정해야 적용됩니다. 최초 원본은 읽기 전용입니다. 주간 시간표에서는 한 주의 정규 수업을 한눈에 볼 수 있어요.</p><p>특강 시간표에서 기간과 요일을 정한 뒤 시간 칸을 누르면 여러 명을 한 번에 배정할 수 있어요. 상단의 과목을 고르면 그 과목의 명단, 일괄 출석, 알림과 보강만 보입니다. 전체를 누르면 모든 과목으로 돌아와요. 수업 시간순 아래에서 결석과 보강 일정을 확인하세요. 안내의 보강 날짜를 누르면 그날의 출석부가 열려요. </p><p><b>한 달 보기</b>의 전체 달력은 날짜별 출석·결석·보강 인원을 보여요. 날짜를 눌러 학생과 시간을 확인하세요. <b>학생별 달력</b>에서 이름을 찾고 과목을 선택하면 주당 횟수와 남은 수업이 나와요. 남은 수업은 월 기준에서 정규 출석과 보강 완료를 뺀 횟수예요. 특강, 1회 수업과 개별 일정만 있는 날은 정규 횟수에 더하지 않아요. <b>요일별 출석 명단</b>에서 같은 요일의 출결을 비교할 수 있어요.</p><p><b>수업 횟수 점검</b>에서 선택한 날짜의 수업 기간과 같은 해 누적 차이를 확인하세요. 이름을 누르면 수업 횟수 확인이 열려요. 보강 전광판 아래에는 오늘 기준 누적 부족만 표시해요.</p><p>왼쪽 위 학원 이름을 누르면 오늘 출석부로 돌아와요. 아래 <b>되돌리기</b>는 이 창에서 저장한 출결 등 최근 변경을 한 건씩 되돌립니다. 새로고침하거나 다른 기기의 변경을 불러오면 목록이 초기화될 수 있어요. 학생 등록, 과목 관리 등은 되돌리기에 포함되지 않아요. <b>인쇄</b>는 버튼에 표시된 화면을 인쇄합니다.</p><p>학생 이름에서 요일별 시간, 색상, 개별 알림을 설정하세요. 연두색 이름은 개별 일정 시작 5분 전 알림이 기본이에요. 알림은 출석부를 연 화면에서 작동해요. 소리 · 팝업 시험을 눌러 기기의 소리를 확인하세요.</p><p>학원 관리에서 과목별 정원을 설정할 수 있어요. 빈자리의 +를 누르면 그 시간에 가능한 보강생을 확인해요. 좌석은 출결과 등록된 수업 시간을 기준으로 계산해요.</p><p>예시 체험에서 연습한 후 출석부로 돌아가서 학생을 추가하세요. 예시와 내 기록은 따로 저장돼요.</p><p>이름 왼쪽의 시간을 눌러 바꾸세요. 240은 오후 2시 40분, 0840은 오전 8시 40분이에요. 매주 변경은 선택한 날부터 같은 요일의 정규 시간에 적용돼요. 개별 날짜에 따로 변경한 시간은 유지돼요.</p><p>출석이나 결석을 다시 누르면 취소돼요. 결석 건마다 보강을 완료하면 원래 날짜에 ⊗가 남아요. 결석일에 보강 완료 취소를 누르고 확인하면 대기 상태로 돌아가요.</p><p>공동 저장이 끝난 기록은 같은 학원에서 권한이 있는 계정으로 확인할 수 있어요. 과목별 선생님은 학원 관리에서 등록하세요. 예시는 이 기기에서만 보여요.</p>');
 });
 function duration(r){return r.duration||60}
 function booking(r,d){return bookings.find(k=>k.id===r.id&&k.from===d)}

@@ -19,7 +19,7 @@ function courseManager(message=''){
   if(!allowSubject(i))return '';
   const n=new Set(db.filter(r=>r.sub===i&&!r.withdrawn&&(!r.end||r.end>now())).map(registrationKey)).size;
   const camps=campList().filter(c=>c.sub===i).length;
-  const detail=['수강생 '+n+'명',camps?'특강 '+camps+'개':'',!i?'화상수업 담당':''].filter(Boolean).join(' · ');
+  const detail=['수강생 '+n+'명',camps?'특강 '+camps+'개':'',!i&&featureOn('video')?'개별 일정 담당':''].filter(Boolean).join(' · ');
   return '<div class="courseLine"><div><b>'+esc(name)+'</b><small>'+detail+'</small></div>'+
    '<button type="button" class="outline" data-rename="'+i+'" aria-label="'+esc(name)+' 이름 수정">이름 수정</button>'+
    '<button type="button" class="courseRed" data-drop="'+i+'" aria-label="'+esc(name)+' 과목 삭제">삭제</button></div>'
@@ -43,7 +43,7 @@ function courseNameForm(sub=-1){
  show(adding?'과목 추가':'과목 이름 수정',courseReturn+
   (adding?'<p>과목을 추가한 후 학원 관리에서 담당 선생님을 지정해 주세요.</p>':
    '<p><b>'+esc(old)+'</b> 수강생 모두에게 적용돼요. 기존 시간표, 출결 기록과 선생님 권한은 유지돼요.</p>'+
-   (sub===0?'<p>이름을 바꿔도 이 과목의 담당 선생님이 화상수업을 관리해요.</p>':''))+
+   (sub===0&&featureOn('video')?'<p>이름을 바꿔도 이 과목의 담당 선생님이 개별 일정을 관리해요.</p>':''))+
   '<label for="courseName">'+(adding?'과목 이름':'새 과목 이름')+'</label><input id="courseName" autocomplete="off" required maxlength="20" value="'+esc(old)+'" placeholder="예) 과학"><p>한글, 영문, 숫자로 시작해 20자 안에 입력해 주세요.</p>',()=>{
    const name=$('#courseName').value.trim().replace(/\s+/g,' ');
    if(!name)return error('과목 이름을 입력해 주세요.');
@@ -57,7 +57,7 @@ function courseRemoval(sub){
  const rev=account.rev;
  show('과목 삭제',courseReturn+'<p><b>'+esc(subjects[sub])+'</b> 과목을 출석부와 과목 선택 목록에서 뺄까요?</p>'+
   '<p>수업 기록, 특강, 보강, 휴원일이나 담당 선생님이 연결돼 있으면 삭제할 수 없어요. 삭제한 과목은 과목 관리에서 복원할 수 있어요.</p>'+
-  (sub===0?'<p>복원할 때까지 이 과목에 화상수업 담당 선생님을 지정할 수 없어요.</p>':''),
+  (sub===0&&featureOn('video')?'<p>복원할 때까지 이 과목에 개별 일정 담당 선생님을 지정할 수 없어요.</p>':''),
   ()=>catalogWrite({kind:'remove',sub},rev,'과목을 삭제했어요. 아래에서 복원할 수 있어요.'),'과목 삭제');
  courseBack('과목 관리',()=>courseManager())
 }
@@ -105,14 +105,14 @@ function enrollmentEditor(r,back=()=>openStudentSettings(r,day)){
   if(value==='')return error('변경할 과목을 선택해 주세요.');
   const sub=+value;
   show('수강 과목을 바꿀까요?',courseReturn+confirmTitle+'<div class="courseSuccess">'+esc(subjects[r.sub])+' → '+esc(subjects[sub])+'</div>'+info+
-   '<p>출결, 보강, 메모, 화상수업과 알림도 새 과목으로 이동해요. <b>새 과목 담당 선생님이 이전 기록도 볼 수 있어요.</b></p>',
+   '<p>출결, 보강, 메모, 개별 일정과 알림도 새 과목으로 이동해요. <b>새 과목 담당 선생님이 이전 기록도 볼 수 있어요.</b></p>',
    ()=>changeStudent(r,{kind:'correctSubject',sub},rev,'수강 과목을 변경했어요.'),'과목 변경 확정');
   courseBack('다시 선택',reopen)
  };
  if(!protectedRecords)$('#courseErase').onclick=()=>{
   show('이 수강을 삭제할까요?',courseReturn+confirmTitle+
    '<p>'+(r.once?'이 1회 수업을':'이 학생의 해당 과목을 모든 요일에서')+' 삭제해요. 다른 수강 과목과 특강은 그대로예요.</p>'+
-   (rules.length?'<p class="courseRed">연결된 '+(videos?'화상수업과 ':'')+'알림 설정도 함께 삭제돼요.</p>':'')+
+   (rules.length?'<p class="courseRed">연결된 '+(videos?'개별 일정과 ':'')+'알림 설정도 함께 삭제돼요.</p>':'')+
    '<p>퇴원으로 기록되지 않으며 삭제 후에는 되돌릴 수 없어요.</p>',
    ()=>changeStudent(r,{kind:'removeEnrollment'},rev,'잘못 등록한 수강을 삭제했어요.'),'수강 삭제 확정');
   courseBack('다시 확인',reopen)

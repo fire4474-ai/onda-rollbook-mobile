@@ -8,7 +8,7 @@ function archiveForm(){document.querySelector('.asError').textContent='연습 �
 async function rpc(action,values){return values}
 function receive({courses,features}){
  for(const c of courses){const item=document.createElement('li');item.textContent=c.name+' · '+c.minutes+'분 · '+c.rooms.join(', ');$('#picked').append(item)}
- const labels=[features.video&&'화상수업',features.camp&&'특강 시간표',features.mail&&'선생님 메시지'].filter(Boolean);
+ const labels=[features.camp&&'특강 시간표',features.mail&&'선생님 메시지'].filter(Boolean);
  $('#chosen').textContent=labels.length?'선택한 기능　'+labels.join(' · '):'기본 기능만 사용해요.';
 }
 function render(){window.scrollTo(0,0)}

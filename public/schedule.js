@@ -45,7 +45,7 @@ function makeupScheduleIssue(r,d,start,length){
  if(r.camp&&!canCampMakeup(r,d))return '특강의 보강 가능 기간을 확인해 주세요.';
  if(closedForLesson(r.sub,d))return '휴원일에는 보강을 예약할 수 없어요. 다른 날짜를 골라 주세요.';
  if(db.some(x=>!x.withdrawn&&sameLearner(x,r)&&rulesFor(x).some(a=>a.start>=start&&a.start<start+length&&videoRuleActive(x,a,d))))
-  return '화상수업과 보강 시간이 겹쳐요. 다른 시간을 골라 주세요.';
+  return '개별 일정과 보강 시간이 겹쳐요. 다른 시간을 골라 주세요.';
  return ''
 }
 function attendanceVideoSlots(d,roster=db.filter(r=>selected(r)&&allowSubject(r.sub))){
@@ -59,7 +59,7 @@ function attendanceVideoSlots(d,roster=db.filter(r=>selected(r)&&allowSubject(r.
 }
 function videoLabel(r,slots){
  const times=[...(slots.get(videoEnrollmentKey(r))?.keys()||[])].sort((a,b)=>a-b);
- return times.map(t=>'<span class="videoTag">화상수업 '+clock(t)+'</span>').join('')
+ return times.map(t=>'<span class="videoTag">개별 일정 '+clock(t)+'</span>').join('')
 }
 // Keep detached video attendance separate from the weekday that stores its rule.
 // An existing standalone mark survives a classroom restoration. It belongs
@@ -94,7 +94,7 @@ function recordPresence(item,d,state){
 }
 function alarmBadge(count){return count?' · 알림 '+count:''}
 function standaloneIdentity(item,count){
- return '<div class="identity">'+letter(item.r,true)+videoLabel(item.r,item.slots)+'</div><small>'+subjects[item.r.sub]+' · 화상만 진행'+alarmBadge(count)+'</small>'
+ return '<div class="identity">'+letter(item.r,true)+videoLabel(item.r,item.slots)+'</div><small>'+subjects[item.r.sub]+' · 개별 일정만 진행'+alarmBadge(count)+'</small>'
 }
 function rowIdentity(r,videoSlots,count){
  if(r.camp)return '<div class="identity">'+letter(r)+'<span class="campBadge">특강</span></div><small>'+subjects[r.sub]+' · '+esc(campOf(r)?.title||'')+' · '+r.duration+'분</small>';
@@ -116,9 +116,9 @@ function openStudentSettings(r,d=day){
   if(item){
    const times=[...item.slots.get(videoEnrollmentKey(r)).keys()].sort((a,b)=>a-b).map(fmt).join(' · ');
    const status=item.state==='p'?'출석':item.state==='x'?'결석':'미확인';
-   show(esc(studentName(r))+' · 화상수업','<p><b>'+md(d)+' '+times+'</b> · '+status+'</p><p>이날은 화상수업만 있어요. 출결은 이 날짜의 출석부에서 기록해 주세요.</p>'+
+   show(esc(studentName(r))+' · 개별 일정','<p><b>'+md(d)+' '+times+'</b> · '+status+'</p><p>이날은 개별 일정만 있어요. 출결은 이 날짜의 출석부에서 기록해 주세요.</p>'+
     '<button type="button" class="primary" id="videoAttendanceDay">이날 출석부 보기</button>'+
-    (videoViewAccess(account?.role,demo,allowSubject(0))?'<button type="button" class="outline" id="videoScheduleLink">화상수업 시간표</button>':'')+
+    (videoViewAccess(account?.role,demo,allowSubject(0))?'<button type="button" class="outline" id="videoScheduleLink">개별 일정표</button>':'')+
     (demo||account?.role==='director'?'<button type="button" class="outline" id="videoAlarmSettings">'+md(d)+' 개별 알림 설정</button>':'')+
     '<button type="button" class="softlink" id="videoRegularSettings">학생의 정규 수업 설정</button>');
    $('#videoAttendanceDay').onclick=()=>{modal.close();openPersonalAttendance(r.id,d,'',true)};
@@ -147,7 +147,7 @@ function profileSchedule(r,d){
  return siblings(r,d).map(x=>{
   const t=nextDay(d,x.w),{items,count}=enrollmentDay(course,t);
   const times=[...new Set(items.flatMap(o=>[...(o.slots.get(videoEnrollmentKey(x))?.keys()||[])]))].sort((a,b)=>a-b);
-  const video=times.length?'화상수업 '+times.map(clock).join(' · '):'';
+  const video=times.length?'개별 일정 '+times.map(clock).join(' · '):'';
   const adjusted=typeof temporaryLesson==='function'&&temporaryLesson(x,t);
   const time=adjusted?.mode==='skip'?'특강일 · 정규수업 쉼':x.provisional?'시간 확인':fmt(at(x,t))+' · '+duration(x)+'분';
   return {x,t,time,hasVideo:!!video,info:[video,count?'알림 '+count:''].filter(Boolean).join(' · ')}
@@ -325,7 +325,7 @@ function scheduleForm(r=null,d=day){
  const gone=base.filter(x=>!on.has(x.w));
  if(!editing){refreshEnrollment();preview();return}
  preview();
- $('#scheduleNote').innerHTML='날짜별로 바꾼 시간은 유지돼요.'+(gone.length?'<label class="choice"><input type="checkbox" id="endCheck">'+gone.map(x=>week[x.w]).join('·')+'요일 등원 수업 종료 · 화상수업은 유지</label>':'')
+ $('#scheduleNote').innerHTML='날짜별로 바꾼 시간은 유지돼요.'+(gone.length?'<label class="choice"><input type="checkbox" id="endCheck">'+gone.map(x=>week[x.w]).join('·')+'요일 등원 수업 종료 · 개별 일정은 유지</label>':'')
  }
  modal.querySelectorAll('[data-pday]').forEach(b=>b.onclick=()=>{const w=+b.dataset.pday;on.has(w)?on.delete(w):on.add(w);refresh()});
  modal.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{on.clear();[...b.dataset.set].forEach(w=>on.add(+w));refresh()});
@@ -425,7 +425,7 @@ function pastCoursesView(){
    const dates=[...new Set([r.marks,r.notes,r.videoMarks,r.memoLog].flatMap(o=>Object.keys(o||{})))].sort().reverse();
    return '<h3>'+week[r.w]+'요일 · '+r.start+' 시작</h3>'+(dates.map(d=>{
     const k=p.bookings.find(b=>b.id===r.id&&b.from===d);
-    return '<p class="pastLine"><b>'+d+'</b> '+[status[r.marks[d]],r.videoMarks?.[d]?'화상 '+status[r.videoMarks[d]]:'',k?'보강 '+k.date+' '+fmt(k.start)+(r.marks[d]==='x'&&!p.kept?' (취소)':''):''].filter(Boolean).join(' · ')+(r.notes?.[d]?'<br>'+esc(r.notes[d]):'')+(r.memoLog?.[d]?.raw&&r.memoLog[d].raw!==r.notes?.[d]?'<br>메모장 · '+esc(r.memoLog[d].raw):'')+'</p>'
+    return '<p class="pastLine"><b>'+d+'</b> '+[status[r.marks[d]],r.videoMarks?.[d]?'개별 일정 '+status[r.videoMarks[d]]:'',k?'보강 '+k.date+' '+fmt(k.start)+(r.marks[d]==='x'&&!p.kept?' (취소)':''):''].filter(Boolean).join(' · ')+(r.notes?.[d]?'<br>'+esc(r.notes[d]):'')+(r.memoLog?.[d]?.raw&&r.memoLog[d].raw!==r.notes?.[d]?'<br>메모장 · '+esc(r.memoLog[d].raw):'')+'</p>'
    }).join('')||'<p>보관된 출결과 메모가 없어요.</p>')
   }).join('');
   show(title(p),'<button class="outline" type="button" id="pastBack">‹ 보관함</button>'+records+'<button type="button" class="danger" id="pastRemove">이 퇴원 기록 삭제</button>');

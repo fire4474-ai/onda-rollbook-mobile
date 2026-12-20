@@ -396,7 +396,7 @@ function validateCamps(b:Book,p:Person,checkDays?:Set<string>,restored?:Map<stri
    for(const {r,a} of videos)if(a.start!>=x.start&&a.start!<x.end&&sameLearner(r,x.r)&&!isClosed(b,r.sub,d)&&videoOn(r,a,d)){
     // A video in the same registration normally shares the classroom row.
     if(x.kind==='복귀할 정규수업'&&sameRegistration(r,x.r))continue;
-    reject(422,d+' '+who+'화상수업 시작 시간과 겹쳐요. 다른 시간을 골라 주세요.')
+    reject(422,d+' '+who+'개별 일정 시작 시간과 겹쳐요. 다른 시간을 골라 주세요.')
    }
    if(cap&&!['x','o','n'].includes(x.r.marks[d])){
     let count=1;
@@ -546,7 +546,7 @@ function checkBooking(b:Book,k:Booking){
  if(isClosed(b,k.sub,k.date))reject(422,'휴원일에는 보강을 예약할 수 없어요. 다른 날짜를 골라 주세요.');
  if(b.db.some(r=>!r.withdrawn&&sameLearner(student,r)&&lessonRules(r).some(a=>
   a.start!=null&&a.start>=start&&a.start<end&&videoOn(r,a,k.date))))
-  reject(422,'이 학생의 화상수업과 보강 시간이 겹쳐요. 다른 시간을 골라 주세요.');
+  reject(422,'이 학생의 개별 일정과 보강 시간이 겹쳐요. 다른 시간을 골라 주세요.');
  function add(other:Row|undefined,sub:number,t:number,n:number){
   if(t>=end||t+n<=start)return;
   if(other&&sameLearner(student!,other))reject(422,"이 학생의 다른 일정과 시간이 겹쳐요. 다른 시간을 골라 주세요.");
@@ -640,7 +640,7 @@ function protectVideoAttendance(b:Book,r:Row){
  for(const x of registration(b,r)){
   for(const d of Object.keys(x.videoMarks||{})){
    if(onDay(r,d)&&lessonRules(x).some(a=>videoOn(x,a,d)))
-    reject(422,d+' 화상 출결이 이미 있어요. 해당 날짜의 출결을 확인하거나 다음 수업일부터 적용해 주세요.')
+    reject(422,d+' 개별 일정 출결이 이미 있어요. 해당 날짜의 출결을 확인하거나 다음 수업일부터 적용해 주세요.')
   }
  }
 }
@@ -911,7 +911,7 @@ function apply(b:Book,p:Person,patch:z.infer<typeof delta>){
  }
  for(const {row:r,day,wasSeparate} of videoChanges){
   if(r.withdrawn||weekday(day)===6||!lessonRules(r).some(a=>videoOn(r,a,day)))
-   reject(422,'이 날짜에 배정된 화상수업이 없어요. 시간표를 다시 확인해 주세요.');
+   reject(422,'이 날짜에 배정된 개별 일정이 없어요. 시간표를 다시 확인해 주세요.');
   const group=registration(b,r).filter(x=>!x.withdrawn);
   if(!wasSeparate&&group.some(x=>onDay(x,day)&&campOverride(b,x,day)?.mode!=='skip'))reject(422,'등원 수업이 있는 날은 등원 수업 줄에 출결을 기록해 주세요.');
   if(group.some(x=>x.id!==r.id&&x.videoMarks?.[day]&&lessonRules(x).some(a=>videoOn(x,a,day))))conflict()
@@ -1184,7 +1184,7 @@ const nextWeekday=(d:string,w:number)=>offsetDay(d,(w+7-weekday(d))%7);
 const memoVideoPositions=new Set(['0:540','0:687','2:213','2:387','2:687','2:754','4:213','4:387','4:540','4:687','6:213','6:387','6:542','6:687','6:754','8:213','8:390','8:687']);
 function lessonRules(r:Row):NonNullable<Row['alerts']>{
  const source=r.source?.cells?.find(c=>memoVideoPositions.has(c.c+':'+c.y));
- return r.alerts??(source?[{id:'video',kind:'video',start:(source.h+12)*60,offset:-5,text:'화상수업 준비해 주세요.',sound:true}]:[])
+ return r.alerts??(source?[{id:'video',kind:'video',start:(source.h+12)*60,offset:-5,text:'개별 일정을 준비해 주세요.',sound:true}]:[])
 }
 function videoOn(r:Row,a:NonNullable<Row['alerts']>[number],d:string){
  const base=offsetDay(d,-(a.move||0));
@@ -1230,7 +1230,7 @@ function started(d:string,t:number){
  return d<today||d===today&&t<Math.floor((Date.now()+9*3600000)/60000)%1440
 }
 function validateVideo(b:Book,r:Row,rule:VideoRule,d:string){
- if(weekday(d)===6)reject(422,'토요일에는 화상수업을 배정하지 않아요.');
+ if(weekday(d)===6)reject(422,'토요일에는 개별 일정을 배정하지 않아요.');
  if(rule.start==null||started(d,rule.start))reject(422,'아직 시작하지 않은 날짜와 시간을 선택해 주세요.');
  if(rule.start+rule.offset<0||rule.start+rule.offset>=1440)reject(422,'같은 날에 알림을 받을 수 있는 시각을 선택해 주세요.');
  if(isClosed(b,r.sub,d))reject(422,'선택한 날은 휴원일이에요. 다른 날짜를 골라 주세요.');
@@ -1244,11 +1244,11 @@ function validateVideo(b:Book,r:Row,rule:VideoRule,d:string){
    if(overlap&&(!collision||overlap<collision))collision=overlap
   }
  }
- if(collision)reject(422,collision+' 이 시간에 이미 배정된 화상수업이 있어요. 다른 시간을 골라 주세요.');
+ if(collision)reject(422,collision+' 이 시간에 이미 배정된 개별 일정이 있어요. 다른 시간을 골라 주세요.');
  for(const k of b.bookings){
   if(k.start>rule.start||rule.start>=k.start+k.length||!videoOn(r,rule,k.date))continue;
   const owner=b.db.find(x=>x.id===k.id);
-  if(owner&&sameLearner(owner,r))reject(422,k.date+' 이 학생의 보강과 화상수업 시간이 겹쳐요. 다른 시간을 골라 주세요.')
+  if(owner&&sameLearner(owner,r))reject(422,k.date+' 이 학생의 보강과 개별 일정 시간이 겹쳐요. 다른 시간을 골라 주세요.')
  }
 }
 // A date-only attendance mark must not transfer to a new lesson after a cancellation.
@@ -1268,7 +1268,7 @@ function guardAlarmChanges(b:Book,r:Row,previous:VideoRule[]){
   if(a.kind!=='video')continue;
   const old=previous.find(o=>o.id===a.id);
   if(old&&eq(timing(old),timing(a)))continue;
-  if(old?.kind==='video')reject(422,'기존 화상수업의 시간 변경은 화상수업 시간표에서 해 주세요.');
+  if(old?.kind==='video')reject(422,'기존 개별 일정의 시간 변경은 개별 일정표에서 해 주세요.');
   const win=videoWindow(r,a);
   let d=a.date||nextWeekday(win.min>kstDay()?win.min:kstDay(),win.w);
   if(!a.date){
@@ -1278,15 +1278,15 @@ function guardAlarmChanges(b:Book,r:Row,previous:VideoRule[]){
   validateVideo(b,r,a,d)
  }
  if(previous.some(old=>old.kind==='video'&&!lessonRules(r).some(a=>a.kind==='video'&&a.id===old.id)))
-  reject(422,'화상수업을 취소하려면 화상수업 시간표에서 학생 이름을 눌러 주세요.');
+  reject(422,'개별 일정을 취소하려면 개별 일정표에서 학생 이름을 눌러 주세요.');
  reconcileVideoMarks(r,previous)
 }
 function assignVideo(b:Book,p:Person,id:number,day:string,time:number,repeat:boolean){
  const target=b.db.find(r=>r.id===id);
  if(!target||target.camp||!allowed(p,target.sub)||!(owns(p)||p.role==='teacher'&&target.sub===0))deny();
- if(weekday(day)===6)reject(422,'토요일에는 화상수업을 배정하지 않아요.');
+ if(weekday(day)===6)reject(422,'토요일에는 개별 일정을 배정하지 않아요.');
  const today=kstDay();
- if(time<5)reject(422,'화상수업 시작 시각은 오전 12시 5분 이후로 선택해 주세요.');
+ if(time<5)reject(422,'개별 일정 시작 시각은 오전 12시 5분 이후로 선택해 주세요.');
  if(!enrolled(target,today))reject(422,'현재 수강 중인 학생의 정규 수업을 선택해 주세요.');
  const group=registration(b,target).filter(r=>enrolled(r,today));
  if(ambiguous(group))reject(422,'같은 요일에 등록이 겹쳐요. 학생 구분을 먼저 확인해 주세요.');
@@ -1304,7 +1304,7 @@ function assignVideo(b:Book,p:Person,id:number,day:string,time:number,repeat:boo
  const choice=anchors[0];
  if(!choice)reject(422,'배정할 날짜에 연결할 정규 수업을 찾지 못했어요.');
  const {r,move}=choice;
- const rule:VideoRule={id:'v-'+uuid(),kind:'video',start:time,offset:-5,text:'화상수업 준비해 주세요.',sound:true,
+ const rule:VideoRule={id:'v-'+uuid(),kind:'video',start:time,offset:-5,text:'개별 일정을 준비해 주세요.',sound:true,
   ...(move?{move}:{}),...(repeat?{from:day}:{date:day})};
  validateVideo(b,r,rule,day);
  const rules=lessonRules(r);
@@ -1317,13 +1317,13 @@ function editVideo(b:Book,p:Person,id:number,ruleId:string,day:string,repeat:boo
  if(!r||r.camp||!allowed(p,r.sub)||!(owns(p)||p.role==='teacher'&&r.sub===0))deny();
  if(r.withdrawn)reject(422,'이미 종료된 등록이에요.');
  const previous=lessonRules(r),rules=previous.slice(),index=rules.findIndex(a=>a.id===ruleId&&videoOn(r,a,day));
- if(index<0)reject(422,'선택한 날짜의 화상수업이 더 이상 없어요. 시간표를 다시 확인해 주세요.');
+ if(index<0)reject(422,'선택한 날짜의 개별 일정이 더 이상 없어요. 시간표를 다시 확인해 주세요.');
  const source=rules[index];
- if(started(day,source.start??0))reject(422,'이미 시작한 화상수업은 변경하거나 취소할 수 없어요.');
+ if(started(day,source.start??0))reject(422,'이미 시작한 개별 일정은 변경하거나 취소할 수 없어요.');
  const recurring=!source.date&&!r.once;
- if(repeat&&!recurring)reject(422,'한 번만 잡힌 화상수업이에요.');
+ if(repeat&&!recurring)reject(422,'한 번만 잡힌 개별 일정이에요.');
  if(c.kind==='time'){
-  if(weekday(day)===6)reject(422,'토요일에는 화상수업을 배정하지 않아요.');
+  if(weekday(day)===6)reject(422,'토요일에는 개별 일정을 배정하지 않아요.');
   if(c.time===source.start)reject(422,'현재와 다른 시작 시간을 입력해 주세요.');
   const {date:_date,from:_from,until,skip,...base}=source;
   const updated:VideoRule={...base,id:'v-'+uuid(),start:c.time,...(repeat?{from:day,...(until?{until}:{}),...(skip?.length?{skip}:{})}:{date:day})};
@@ -1551,16 +1551,16 @@ function changeMemoSchedule(b:Book,p:Person,id:number,c:z.infer<typeof memoSched
  const group=registration(b,target).filter(r=>!r.withdrawn);
  const details={name:target.name,tag:target.tag,sub:target.sub};
  if(c.kind==='video'){
-  if(!owns(p)&&target.sub!==0)reject(422,'화상수업은 화상수업 담당 선생님이나 원장님이 변경할 수 있어요.');
-  if(weekday(c.to)===6)reject(422,'토요일에는 화상수업을 배정하지 않아요.');
+  if(!owns(p)&&target.sub!==0)reject(422,'개별 일정은 담당 선생님이나 원장님이 변경할 수 있어요.');
+  if(weekday(c.to)===6)reject(422,'토요일에는 개별 일정을 배정하지 않아요.');
   if(c.to<today)reject(422,'변경할 날짜는 오늘 이후로 선택해 주세요.');
   const matches=group.flatMap(r=>lessonRules(r).filter(a=>videoOn(r,a,c.from)&&(!c.ruleId||r.id===id&&a.id===c.ruleId)).map(a=>({r,a})));
-  if(matches.length!==1)reject(422,matches.length?'그날 화상수업이 여러 건이에요. 화상수업 시간표에서 변경할 수업을 선택해 주세요.':'선택한 날짜에 화상수업이 없어요. 기존 화상수업 날짜를 확인해 주세요.');
+  if(matches.length!==1)reject(422,matches.length?'그날 개별 일정이 여러 건이에요. 개별 일정표에서 변경할 수업을 선택해 주세요.':'선택한 날짜에 개별 일정이 없어요. 기존 개별 일정 날짜를 확인해 주세요.');
   const {r,a}=matches[0],move=Math.round((Date.parse(c.to)-Date.parse(c.from))/86400000)+(a.move||0);
-  if(started(c.from,a.start!))reject(422,'이미 시작한 화상수업은 변경할 수 없어요.');
+  if(started(c.from,a.start!))reject(422,'이미 시작한 개별 일정은 변경할 수 없어요.');
   if(Math.abs(move)>6)reject(422,'기존 수업 날짜에서 6일 이내의 새 날짜를 선택해 주세요.');
-  if(c.repeat&&(a.date||r.once))reject(422,'한 번만 등록된 화상수업이에요. 반복 수업을 바꾸려면 정기 수업 날짜를 골라 주세요.');
-  if(c.to===c.from&&a.start===c.time)reject(422,'기존 화상수업과 요일·시간이 같아요.');
+  if(c.repeat&&(a.date||r.once))reject(422,'한 번만 등록된 개별 일정이에요. 반복 수업을 바꾸려면 정기 수업 날짜를 골라 주세요.');
+  if(c.to===c.from&&a.start===c.time)reject(422,'기존 개별 일정과 요일·시간이 같아요.');
   const previous=lessonRules(r),list=previous.slice(),index=list.findIndex(x=>x.id===a.id);
   if(a.date)list.splice(index,1);
   else if(c.repeat){
@@ -1833,7 +1833,7 @@ async function run(db:D1Database,actor:Person,body:unknown,useCalendar=false){
    }
    if(data.needsSetup)reject(409,'먼저 과목과 교실을 설정하세요.');
    if(input.action==='camp'&&data.features?.camp===false)reject(409,'학원 관리에서 특강 시간표를 먼저 켜세요.');
-   if((input.action==='assignVideo'||input.action==='editVideo')&&data.features?.video===false)reject(409,'학원 관리에서 화상수업을 먼저 켜세요.');
+   if((input.action==='assignVideo'||input.action==='editVideo')&&data.features?.video===false)reject(409,'학원 관리에서 개별 일정을 먼저 켜세요.');
    p=scopePerson(actor,data);
    guardRetention(input,from);
    if(useCalendar&&kstDay()>='2027-01-01')cachedDays.set(data.settings,await cachedHolidayDays(db));
@@ -1986,7 +1986,7 @@ function initializeCourses(book:Book,inputs:z.infer<typeof startCourse>[],from:s
 }
 function checkFeatures(data:Book){
  if(data.features?.video===false&&data.db.some(r=>r.alerts?.some(a=>a.kind==='video')||Object.keys(r.videoMarks||{}).length))
-  reject(409,'화상수업 기록이 연결돼 있어요. 화상수업을 켜 두세요.');
+  reject(409,'개별 일정 기록이 연결돼 있어요. 개별 일정을 켜 두세요.');
  if(data.features?.camp===false&&(data.camps?.length||data.db.some(r=>r.camp)))
   reject(409,'특강 기록이 연결돼 있어요. 특강 시간표를 켜 두세요.')
 }

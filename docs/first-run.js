@@ -3,21 +3,23 @@
 function featureOn(k){return demo||(!account?.needsSetup&&account?.features?.[k]!==false)}
 const academyStart=(()=>{
  const options=[
-  ['video','화상수업','화상 시간표, 일정 변경과 수업 전 알림. 첫 과목을 맡은 선생님과 원장님이 관리해요.'],
+  ['video','개별 일정','정규 수업과 별도로 시간을 정하고 시작 전에 알림을 받아요. 원장님과 첫 과목 담당 선생님이 관리해요.'],
   ['camp','특강 시간표','방학 특강이나 차량 운행처럼 따로 관리할 일정'],
   ['mail','선생님 메시지','원장님이 선생님께 보내는 메시지와 읽음 확인']
  ];
+ // Keep video available in academy management only, never in first setup.
+ const startOptions=options.filter(([k])=>k!=='video');
  const course=()=>({name:'',minutes:60,rooms:['']});
  const blank=()=>({step:0,courses:[course()],features:{video:false,camp:false,mail:false}});
  let draft,owner,submitting=false;
  const panel=()=>$('#academyStart');
  const norm=x=>x.normalize('NFKC').trim().replace(/\s+/g,' ');
  const key=x=>norm(x).replace(/\s/g,'').toLowerCase();
- function flagFields(features){
-  return options.map(([k,title,caption])=>'<label class="asFlag"><input type="checkbox" data-option="'+k+'" '+(features[k]?'checked':'')+'><span><b>'+title+'</b><small>'+caption+'</small></span></label>').join('')
+ function flagFields(features,choices=options){
+  return choices.map(([k,title,caption])=>'<label class="asFlag"><input type="checkbox" data-option="'+k+'" '+(features[k]?'checked':'')+'><span><b>'+title+'</b><small>'+caption+'</small></span></label>').join('')
  }
- function flags(root){
-  return Object.fromEntries(options.map(([k])=>[k,root.querySelector('[data-option="'+k+'"]').checked]))
+ function flags(root,choices=options){
+  return Object.fromEntries(choices.map(([k])=>[k,root.querySelector('[data-option="'+k+'"]').checked]))
  }
  function reset(){draft=null;owner=null;const p=panel();if(p){p.hidden=true;p.replaceChildren()}}
  function showIfNeeded(){
@@ -48,7 +50,7 @@ const academyStart=(()=>{
   const summary=courses.map(c=>'<li><b>'+esc(c.name)+'</b> · '+esc(c.minutes)+'분<br>'+c.rooms.map(esc).join(' · ')+'</li>').join('');
   const page=step===0?courses.map(line).join('')+(courses.length<31?btn('addSubject','＋ 과목 추가','','asAdd'):''):
    step===1?courses.map(roomsUI).join('')+'<p class="asNote">모든 요일에 적용돼요. 요일별 변경은 교실 시간표의 배치 편집에서 할 수 있어요.</p>':
-   flagFields(features)+'<details class="asSummary"><summary>과목 '+courses.length+'개와 교실 확인</summary><ul>'+summary+'</ul></details><p class="asNote">학생, 출결, 보강, 메모가 모두 비어 있는 상태로 시작해요. 예시 체험은 따로 열 수 있어요.</p>';
+   flagFields(features,startOptions)+'<details class="asSummary"><summary>과목 '+courses.length+'개와 교실 확인</summary><ul>'+summary+'</ul></details><p class="asNote">학생, 출결, 보강, 메모가 모두 비어 있는 상태로 시작해요. 예시 체험은 따로 열 수 있어요.</p>';
   root.innerHTML='<div class="asCard"><div class="asKicker">'+esc(account.school)+' · 처음 설정</div><ol class="asSteps">'+['과목','교실','추가 기능'].map((t,i)=>'<li '+(i===step?'aria-current="step"':i<step?'class="asDone"':'')+'>'+(i+1)+' '+t+'</li>').join('')+'</ol>'+
    '<h1 id="asTitle" tabindex="-1">'+heading[step]+'</h1><p class="asHint">'+hint[step]+'</p><form novalidate>'+page+
    '<p class="asError" role="alert"></p><div class="asFooter">'+(step?btn('back','이전'):'')+
@@ -115,7 +117,7 @@ const academyStart=(()=>{
   for(const el of form.querySelectorAll('button,input'))el.disabled=true;
   form.querySelector('.asGo').textContent='설정을 저장하고 있어요…';
   try{
-   const result=await rpc('initialize',{rev:account.rev,courses:draft.courses,features:flags(root)});
+   const result=await rpc('initialize',{rev:account.rev,courses:draft.courses,features:{video:false,...flags(root,startOptions)}});
    if(token!==cycle)return;
    receive(result);saving=false;selectedSub=-1;reset();$('main').hidden=false;render();toast('설정을 저장했어요. 첫 학생을 추가해 보세요.')
   }catch(ex){

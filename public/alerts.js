@@ -1,7 +1,7 @@
 'use strict';
 const bellIcon='<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 5 2 8H4c0-3 2-3 2-8ZM10 20q2 3 4 0M12 2v1"/></svg>';
-const alarmKind={video:'화상수업',check:'출석 확인',task:'수업 · 업무'};
-const standardMessage={video:'화상수업 준비해 주세요.',check:'출석을 확인해 주세요.',task:'수업을 확인해 주세요.'};
+const alarmKind={video:'개별 일정',check:'출석 확인',task:'수업 · 업무'};
+const standardMessage={video:'개별 일정을 준비해 주세요.',check:'출석을 확인해 주세요.',task:'수업을 확인해 주세요.'};
 function rulesFor(r){
  if(r.alerts)return r.alerts;
  const c=videoCell(r);
@@ -68,12 +68,12 @@ function alarmEdit(r,d=day){
  const item=items.find(o=>!o.videoOnly&&o.r.id===r.id)||items.find(o=>!o.videoOnly)||items[0];
  if(!item)return toast('이날은 알림을 설정할 수 있는 수업이 없어요.');
  const focus=item.r;
- const describe=item.videoOnly?'화상수업만 진행':focus.provisional?'등원 시간 확인 필요':fmt(at(focus,d))+' 등원';
+ const describe=item.videoOnly?'개별 일정만 진행':focus.provisional?'등원 시간 확인 필요':fmt(at(focus,d))+' 등원';
  const row=(o,i)=>{
   const {r:owner,x,m,reason}=o;
   const scope=x.date||owner.once?'이번 한 번':'매주 '+week[wd(d)]+'요일';
   const action=x.noNotify?'<button type="button" class="outline" data-enable-rule="'+i+'">알림 다시 켜기</button>':alarmRemovalButton(x,i);
-  return '<div class="alarmruleRow"><button type="button" class="alarmrule" data-rule="'+i+'"><b>'+fmt(m)+' · '+alarmKind[x.kind]+'</b><small>'+esc(x.text)+'</small><small>'+scope+' · '+(reason||(x.sound?'소리와 팝업':'팝업만'))+'</small></button>'+action+'</div>'
+  return '<div class="alarmruleRow"><button type="button" class="alarmrule" data-rule="'+i+'"><b>'+fmt(m)+' · '+alarmKind[x.kind]+'</b><small>'+esc(displayAlarmMessage(x))+'</small><small>'+scope+' · '+(reason||(x.sound?'소리와 팝업':'팝업만'))+'</small></button>'+action+'</div>'
  };
  const active=alarms.map((o,i)=>o.reason?'':row(o,i)).join('');
  const inactive=alarms.map((o,i)=>o.reason?row(o,i):'').join('');
@@ -108,7 +108,7 @@ async function setAlarmNotification(r,d,rule,enable=false){
  const ok=await commit(()=>{
   const live=db.find(x=>x.id===r.id);if(!live)throw Error('missing alarm row');
   live.alerts=alarmNotificationUpdate(rulesFor(live),rule.id,enable);
- },enable?'화상수업 알림을 다시 켰어요.':rule.kind==='video'?'알림을 끄고 화상수업 일정은 남겼어요.':'알림을 삭제했어요.');
+ },enable?'개별 일정 알림을 다시 켰어요.':rule.kind==='video'?'알림을 끄고 개별 일정은 남겼어요.':'알림을 삭제했어요.');
  if(ok!==false){
   const live=db.find(x=>x.id===r.id);if(live&&(demo||account?.role==='director'))alarmEdit(live,d)
  }
@@ -116,19 +116,19 @@ async function setAlarmNotification(r,d,rule,enable=false){
 function confirmAlarmRemoval(r,d,rule){
  if(!rule||!(demo||account?.role==='director'))return;
  const video=rule.kind==='video';
- show(video?'화상수업 알림만 끌까요?':'알림을 삭제할까요?','<p><b>'+esc(studentName(r))+' · '+(rule.date||r.once?md(d):'매주 '+week[wd(d)]+'요일')+' · '+esc(alarmKind[rule.kind])+'</b></p><p>'+(video?'이 화상수업의 소리와 팝업만 꺼요. 화상수업 시간표에는 일정이 그대로 남아요.':'선택한 알림만 삭제해요. 수업 시간과 출결은 그대로예요.')+'</p><button type="button" class="softlink" id="backAlarmList">알림 목록으로 돌아가기</button>',()=>setAlarmNotification(r,d,rule),alarmRemovalLabel(rule));
+ show(video?'개별 일정 알림만 끌까요?':'알림을 삭제할까요?','<p><b>'+esc(studentName(r))+' · '+(rule.date||r.once?md(d):'매주 '+week[wd(d)]+'요일')+' · '+esc(alarmKind[rule.kind])+'</b></p><p>'+(video?'이 개별 일정의 소리와 팝업만 꺼요. 개별 일정표에는 일정이 그대로 남아요.':'선택한 알림만 삭제해요. 수업 시간과 출결은 그대로예요.')+'</p><button type="button" class="softlink" id="backAlarmList">알림 목록으로 돌아가기</button>',()=>setAlarmNotification(r,d,rule),alarmRemovalLabel(rule));
  $('#backAlarmList').onclick=()=>alarmEdit(r,d);
 }
 function ruleForm(r,d,original){
  const base=original||{kind:'check',offset:0,start:at(r,d),text:'',sound:true};
  const family=siblings(r,d).sort((a,b)=>weekOrder.indexOf(a.w)-weekOrder.indexOf(b.w));
- show(esc(studentName(r))+' · '+(original?'알림 수정':'새 알림'),'<label for="alertType">알림 종류</label><select id="alertType">'+['check','video','task'].filter(k=>k!=='video'||featureOn('video')).map(k=>'<option value="'+k+'">'+alarmKind[k]+'</option>').join('')+'</select><p id="kindHint"></p><div id="alarmWhen"><label for="alertTime">기준 시각</label><input type="time" required id="alertTime" value="'+clock(base.start??at(r,d))+'"></div><div class="offsetBox"><input id="alarmOffset" aria-label="알림 간격(분)" type="number" min="0" max="720" value="'+Math.abs(base.offset)+'" required><select aria-label="알림 시점" id="alarmSign"><option value="1">분 후</option><option value="-1">분 전</option></select></div><small id="runTime"></small><label for="alarmMessage">알림 문구</label><input id="alarmMessage" maxlength="100" value="'+esc(base.text)+'"><label class="choice"><input type="checkbox" id="chime" '+(base.sound?'checked':'')+'>팝업과 함께 소리 재생</label>'+(r.once?'':'<label class="choice"><input type="checkbox" id="only" '+(base.date?'checked':'')+'>' +md(original?.date||d)+' 한 번만</label>')+(!original&&!r.once?'<div id="ruleDays"><b>반복할 요일</b>'+dayChecks(family,r)+'</div>':'<small>'+week[wd(d)]+'요일 알림만 수정해요.</small>')+(original&&!original.noNotify?alarmRemovalButton(original):''),()=>{
+ show(esc(studentName(r))+' · '+(original?'알림 수정':'새 알림'),'<label for="alertType">알림 종류</label><select id="alertType">'+['check','video','task'].filter(k=>k!=='video'||featureOn('video')).map(k=>'<option value="'+k+'">'+alarmKind[k]+'</option>').join('')+'</select><p id="kindHint"></p><div id="alarmWhen"><label for="alertTime">기준 시각</label><input type="time" required id="alertTime" value="'+clock(base.start??at(r,d))+'"></div><div class="offsetBox"><input id="alarmOffset" aria-label="알림 간격(분)" type="number" min="0" max="720" value="'+Math.abs(base.offset)+'" required><select aria-label="알림 시점" id="alarmSign"><option value="1">분 후</option><option value="-1">분 전</option></select></div><small id="runTime"></small><label for="alarmMessage">알림 문구</label><input id="alarmMessage" maxlength="100" value="'+esc(displayAlarmMessage(base))+'"><label class="choice"><input type="checkbox" id="chime" '+(base.sound?'checked':'')+'>팝업과 함께 소리 재생</label>'+(r.once?'':'<label class="choice"><input type="checkbox" id="only" '+(base.date?'checked':'')+'>' +md(original?.date||d)+' 한 번만</label>')+(!original&&!r.once?'<div id="ruleDays"><b>반복할 요일</b>'+dayChecks(family,r)+'</div>':'<small>'+week[wd(d)]+'요일 알림만 수정해요.</small>')+(original&&!original.noNotify?alarmRemovalButton(original):''),()=>{
  const kind=$('#alertType').value,off=+$('#alarmSign').value*Number($('#alarmOffset').value),start=parseTime($('#alertTime').value),sound=$('#chime').checked;
  const text=$('#alarmMessage').value.trim()||standardMessage[kind];
  const dateOnly=r.once||$('#only')?.checked;
  const chosen=original||dateOnly?[r]:targets();
  if(!chosen.length)return error('수업 요일을 선택하세요.');
- if(kind==='video'&&chosen.some(t=>(dateOnly?wd(original?.date||d):(t.w+(original?.move||0)+7)%7)===6))return error('토요일에는 화상수업을 배정하지 않아요.');
+ if(kind==='video'&&chosen.some(t=>(dateOnly?wd(original?.date||d):(t.w+(original?.move||0)+7)%7)===6))return error('토요일에는 개별 일정을 배정하지 않아요.');
  if(kind==='check'&&chosen.some(t=>t.provisional))return error('먼저 해당 요일의 등원 시간을 확인하세요.');
  if(chosen.some(t=>{const m=(kind==='check'?at(t,nextDay(d,t.w)):start)+off;return m<0||m>=1440}))return error('같은 날 안에서 알림 시간을 정해 주세요.');
  if(sound)enableAudio();
@@ -153,7 +153,7 @@ function ruleForm(r,d,original){
  function preview(){
  const k=$('#alertType').value,check=k==='check';
  $('#alarmWhen').hidden=check;$('#alertTime').disabled=check;$('#alarmMessage').placeholder=standardMessage[k];
- $('#kindHint').textContent=check?'해당 요일 등원 시간을 따라가요. 출결이 표시되면 울리지 않아요.':k==='video'?(original?.kind==='video'?'이 수업의 알림 설정만 변경해요. 시간 변경과 취소는 화상수업 시간표에서 해 주세요.':'화상수업 시간표에도 배정돼요. 출석 후에도 울려요.'):'등원 시간과 관계없이 정한 시각에 울려요.';
+ $('#kindHint').textContent=check?'해당 요일 등원 시간을 따라가요. 출결이 표시되면 울리지 않아요.':k==='video'?(original?.kind==='video'?'이 수업의 알림 설정만 변경해요. 시간 변경과 취소는 개별 일정표에서 해 주세요.':'개별 일정표에도 배정돼요. 출석 후에도 울려요.'):'등원 시간과 관계없이 정한 시각에 울려요.';
  const v=(check?at(r,d):parseTime($('#alertTime').value))+(+$('#alarmSign').value*Number($('#alarmOffset').value));
  $('#runTime').textContent=v>=0&&v<1440?week[wd(d)]+'요일 알림 · '+fmt(v):'시간 확인 필요';
  if($('#ruleDays'))$('#ruleDays').hidden=$('#only').checked
@@ -184,7 +184,14 @@ async function playTone(){
 function alarmBoard(){
  return '<section class="paper alarmPanel" id="alertPanel"><div class="top"><h2>'+bellIcon+'오늘의 알림'+(day===now()?'':' <small>'+md(now())+'</small>')+'</h2><b id="alertCount"></b></div><div id="alertList"></div><div class="alarmfoot"><button type="button" id="testBell">소리 · 팝업 시험</button><small>한국 시간 · 출석부 화면을 켜 두세요.</small></div></section>'
 }
-function alertText(o){return esc(o.x.text)}
+// Translate only legacy generated labels on display, leaving the stored text untouched.
+function displayAlarmMessage(rule){
+ if(rule.kind!=='video')return rule.text;
+ const oldTitle='\ud654\uc0c1\uc218\uc5c5';
+ if(rule.text===oldTitle+' 준비해 주세요.')return standardMessage.video;
+ return rule.text===oldTitle?alarmKind.video:rule.text
+}
+function alertText(o){return esc(displayAlarmMessage(o.x))}
 function popAlarm(o,test=false){
  const p=$('#alertPopup');
  if(p.open)return;

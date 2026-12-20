@@ -185,3 +185,35 @@ test('mobile codes provision two isolated ledgers, one of which restores an encr
  assert.deepEqual(restored.roomPlans,snapshot.data.roomPlans);assert.deepEqual(restored.features,features);
  assert.equal(restored.school,'가상 학교 B');assert.equal((await a('read')).school,'가상 학교 A')
 });
+test('first setup offers exactly camp and mail, leaving private scheduling opt-in in academy management',async()=>{
+ const source=readFileSync('public/first-run.js','utf8');
+ const ctx={esc:String};
+ runInNewContext(source.replace('return {showIfNeeded,manage,reset}', 'return {flagFields,flags,startOptions}')+';this.wizard=academyStart',ctx);
+ const {flagFields,flags,startOptions}=ctx.wizard;
+ const initial=flagFields(features,startOptions);
+ assert.deepEqual([...initial.matchAll(/data-option="(.*?)"/g)].map(x=>x[1]),['camp','mail']);
+ assert.doesNotMatch(initial,/개별 일정|checked/);
+ assert.match(flagFields({...features,video:true}),/data-option="video" checked/);
+ const x=fresh(),d=await x.director();
+ try{
+  const form={querySelector(sel){return {checked:sel.includes('mail')}}};
+  const s=await start(d,{features:{video:false,...flags(form,startOptions)}});
+  assert.deepEqual(s.features,{video:false,mail:true,camp:false});
+  assert.deepEqual(s.book.db,[]);
+  const enabled=await d('features',{rev:s.rev,features:{...s.features,video:true}});
+  assert.equal(enabled.features.video,true);
+  assert.deepEqual(enabled.book,s.book)
+ }finally{x.sql.close()}
+});
+test('new schedule label is recognized in memos and supports both spacing styles',()=>{
+ const ctx={week:'일월화수목금토',weekOrder:[1,2,3,4,5,6,0],featureOn:()=>true};
+ const src=readFileSync('public/memo.js','utf8');
+ runInNewContext(src.slice(0,src.indexOf('function openScheduleMemo(')),ctx);
+ for(const text of ['개별 일정','개별일정']){
+  const change=ctx.readScheduleMemo('연습 월요일 '+text+'을 금요일 5시로 변경');
+  assert.equal(change.kind,'video');assert.equal(change.origin,1);assert.equal(change.target,5);assert.equal(change.time,1020);
+ }
+ ctx.featureOn=()=>false;
+ assert.ok(ctx.readScheduleMemo('연습 월요일 개별 일정을 금요일 5시로 변경').problem);
+ assert.equal(ctx.readScheduleMemo('연습 수업을 화목으로 변경').kind,'week')
+});

@@ -381,7 +381,7 @@ function registrationChoices(el){
   const detail=[...diffs.roomDiffs,...diffs.dayDiffs,...names(previousConflicts).map(name=>'기존 수업 겹침: '+name)];
   return '<p class="rsReviewDate">'+esc(subjects[s.sub])+' · '+dateLabel(p.from)+(p.once?' 하루만':'부터')+'</p>'+
    (summary?'<div class="rsReviewSummary">'+summary+'</div>':'')+
-   (p.moves.length?caution('수업 요일·시간 변경 '+p.moves.length+'건',diffs.scheduleDiffs)+hint('기존 출결과 화상수업은 유지됩니다.'):'<p class="rsReviewSafe">✓ 정규 수업 시간과 출결은 그대로예요.</p>')+
+   (p.moves.length?caution('수업 요일·시간 변경 '+p.moves.length+'건',diffs.scheduleDiffs)+hint('기존 출결과 개별 일정은 유지됩니다.'):'<p class="rsReviewSafe">✓ 정규 수업 시간과 출결은 그대로예요.</p>')+
    (missing.length?caution('⚠ 교실 미배정 '+missing.length+'건',names(missing)):'')+
    (newConflicts.length?caution('⚠ 수업 겹침 확인 '+newConflicts.length+'건',names(newConflicts)):'')+
    (previousConflicts.length?caution('⚠ 기존 수업 겹침 '+previousConflicts.length+'건 (이번 변경과 별개)',[]):'')+
@@ -731,7 +731,7 @@ function registrationChoices(el){
   $('#roomStudio').innerHTML='<div class="rsTop"><h2>'+esc(ref.title)+' · 최초 원본</h2>'+btn('live','현재 시간표','outline')+btn('close','×','rsClose','aria-label="닫기"')+'</div>'+
    '<nav class="rsNav" aria-label="최초 원본 요일">'+nav+'</nav><div class="rsMeta"><strong>'+week[w]+'요일 · '+(orig?rows.length+'칸 · ':'')+current.length+'건</strong><span>'+
    (archived?dateLabel(ref.asOf)+' 보관 · 읽기 전용':'보관 전 미리보기')+'</span></div>'+
-   (orig?hint('불러온 시간표의 최초 위치입니다. 연두색은 화상수업 위치예요.'+(w===3?' 수요일 메모 · 1시 40분~3시 20분':w===4?' 목요일 메모 · 2시 40분~3시 30분':'')):'')+
+   (orig?hint('불러온 시간표의 최초 위치입니다. 연두색은 개별 일정 위치예요.'+(w===3?' 수요일 메모 · 1시 40분~3시 20분':w===4?' 목요일 메모 · 2시 40분~3시 30분':'')):'')+
    (archived?'':hint('첫 배치 저장 또는 정규 시간표 수정 전에 원본을 자동 보관해요. 지금 보관하면 이후 변경은 반영되지 않습니다.')+
     (ref.entries.length?btn('askPin','지금 원본 보관','rsMain'):''))+
    (rows.length?'<div class="rsScroll">'+grid(w,rows,cols,false,s.sub)+'</div>':hint('이 요일에는 정규 수업이 없어요.'))+

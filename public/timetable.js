@@ -24,7 +24,7 @@ function updateSource(){
  $('#reviewtimes').hidden=!remaining;
  $('#reviewtimes').textContent='시간 확인 '+remaining+'건';
  sourceButton.textContent='시간표 불러오기';
- $('#sourcehint').textContent=savedSource()&&featureOn('video')?subjects[0]+' · 화상수업은 그날 시간표 기준으로 표시돼요':demo?'예시는 실제 기록과 따로 저장돼요.':'출결과 보강을 함께 기록해요.'
+ $('#sourcehint').textContent=savedSource()&&featureOn('video')?subjects[0]+' · 개별 일정은 그날 시간표 기준으로 표시돼요':demo?'예시는 실제 기록과 따로 저장돼요.':'출결과 보강을 함께 기록해요.'
 }
 $('#reviewtimes').onclick=()=>{
  const list=db.filter(r=>r.source&&r.provisional&&!r.end).sort((a,b)=>a.w-b.w||a.source.h-b.source.h);
@@ -65,7 +65,7 @@ function groupsFor(cells){
 }
 function reviewSource(){
  const groups=groupsFor(sourceDraft),count=groups.filter(g=>g.needsReview).length;
- show(subjects[0]+' 시간표 불러오기','<p>서로 다른 이름 40개 · 주간 출석 '+groups.length+'건</p><div class="weekcounts">'+[1,2,3,4,5].map(w=>'<div style="background:'+dayColors[w-1]+'">'+week[w]+'<b>'+groups.filter(g=>g.firstCell.w===w).length+'명</b></div>').join('')+'</div><label for="begin">적용 시작일</label><input id="begin" type="date" required value="'+first(now())+'"><p>같은 요일에 여러 번 적힌 이름은 한 줄로 묶었어요. 3시와 4시에 연달아 적힌 학생은 3~5시 한 번만 출석을 확인해요.</p><p>원본 위치를 기준으로 시간을 추정했어요. 메모가 있거나 시간이 불분명한 '+count+'건은 따로 표시해요. 연두색 화상수업 18칸은 시작 5분 전에 알려드려요.</p><small>로그인한 학원의 출석부에 저장되며 영어 담당 선생님도 볼 수 있어요.</small>',()=>{
+ show(subjects[0]+' 시간표 불러오기','<p>서로 다른 이름 40개 · 주간 출석 '+groups.length+'건</p><div class="weekcounts">'+[1,2,3,4,5].map(w=>'<div style="background:'+dayColors[w-1]+'">'+week[w]+'<b>'+groups.filter(g=>g.firstCell.w===w).length+'명</b></div>').join('')+'</div><label for="begin">적용 시작일</label><input id="begin" type="date" required value="'+first(now())+'"><p>같은 요일에 여러 번 적힌 이름은 한 줄로 묶었어요. 3시와 4시에 연달아 적힌 학생은 3~5시 한 번만 출석을 확인해요.</p><p>원본 위치를 기준으로 시간을 추정했어요. 메모가 있거나 시간이 불분명한 '+count+'건은 따로 표시해요. 연두색 개별 일정 18칸은 시작 5분 전에 알려드려요.</p><small>로그인한 학원의 출석부에 저장되며 영어 담당 선생님도 볼 수 있어요.</small>',()=>{
  const start=$('#begin').value;
  if(!start||+start.slice(0,4)<2000||+start.slice(0,4)>2100)return error('시작일을 확인해 주세요.');
  if(demo||!account?.host)return;

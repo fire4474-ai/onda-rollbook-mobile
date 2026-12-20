@@ -116,15 +116,16 @@ function readScheduleMemo(raw){
  const line=raw.normalize('NFKC').trim().replace(/(?:바꿔\s*(?:주세요|줘)|바꾸기|바꿉니다)[.!]?$/,'변경');
  const m=memoCourseMatch(line,/^(.+?)\s+(?:(SUBJECT)\s+)?(.+?)\s*변경(?:해\s*주세요|합니다)?[.!]?$/);
  if(!m||/보강|결석/.test(m[3]))return null;
- if(!/수업/.test(m[3])){
+ if(!/수업|개별\s*일정/.test(m[3])){
   const short=m[3].match(/^([월화수목금토일요일 ,·/]+?)\s*(?:으)?로$/);
   if(!short)return null;
   m[3]='수업을 '+short[1]+'으로'
  }
  const [,name,course,body]=m,sub=course??null;
- const vid=body.match(/^([월화수목금토일])(?:요일)?\s*화상\s*수업(?:을)?\s*([월화수목금토일])(?:요일)?\s*(.*?)\s*(?:으)?로$/);
- const bad={problem:'예시처럼 요일을 적어 주세요. 화상수업을 옮길 때는 기존 요일과 새 요일, 시작 시간을 적어 주세요.'};
+ const vid=body.match(/^([월화수목금토일])(?:요일)?\s*개별\s*일정(?:을)?\s*([월화수목금토일])(?:요일)?\s*(.*?)\s*(?:으)?로$/);
+ const bad={problem:'예시처럼 요일을 적어 주세요. 개별 일정을 옮길 때는 기존 요일과 새 요일, 시작 시간을 적어 주세요.'};
  if(vid){
+  if(typeof featureOn==='function'&&!featureOn('video'))return {problem:'개별 일정은 학원 관리에서 켠 뒤에 변경할 수 있어요.'};
   const time=readHour(vid[3]);
   if(time===null)return bad;
   return {kind:'video',name,sub,origin:week.indexOf(vid[1]),target:week.indexOf(vid[2]),time,assumed:/^0?[1-9](?!\d)/.test(numericMemoHour(vid[3]))}
@@ -132,7 +133,7 @@ function readScheduleMemo(raw){
  const simple=body.match(/^(?:정규\s*)?수업(?:을)?\s*([월화수목금토일요일 ,·/]+?)\s*(?:으)?로$/);
  const timed=body.match(/^([월화수목금토일요일 ,·/]+)\s*(.+?)\s*수업(?:으로|을)?$/)||body.match(/^(?:정규\s*)?수업(?:을)?\s*([월화수목금토일요일 ,·/]+)\s*(.+?)\s*(?:으)?로$/);
  const reg=simple||timed;
- if(!reg)return {problem:'정규 수업은 “김예시 화목금 오후 5시 수업 변경”, 화상수업은 “김예시 월요일 화상수업을 금요일 5시로 변경”처럼 적어 주세요.'};
+ if(!reg)return {problem:'정규 수업은 “김예시 화목금 오후 5시 수업 변경”, 개별 일정은 “김예시 월요일 개별 일정을 금요일 5시로 변경”처럼 적어 주세요.'};
  const d=reg[1].replaceAll('요일','').replace(/[,·/\s]/g,'');
  if(!/^[월화수목금토일]{1,7}$/.test(d)||new Set(d).size!==d.length)return bad;
  const time=simple?null:readHour(reg[2]);
@@ -150,10 +151,10 @@ function openScheduleMemo(p,out,submit,raw,context){
  const from=p.kind==='video'?nextDay(base,p.origin):base,to=p.kind==='video'?nextDay(from,p.target):'',allTime=p.kind==='week'&&p.time!==undefined;
  out.innerHTML='<hr><label for="memoSchedStudent">변경할 학생 · 과목</label><select id="memoSchedStudent">'+
   (options.length>1?'<option value="">선택해 주세요</option>':'')+options.map(r=>'<option value="'+r.id+'">'+esc(studentName(r))+' · '+subjects[r.sub]+' · '+esc(groupDetail(siblings(r,base)))+'</option>').join('')+
-  '</select><div class="memoFields"><div><label for="memoSchedFrom">'+(p.kind==='week'?'적용 시작일':'기존 화상수업 날짜')+'</label><input type="date" id="memoSchedFrom" min="'+base+'" value="'+from+'"></div>'+
-  (p.kind==='video'?'<div><label for="memoSchedTo">새 화상수업 날짜</label><input type="date" id="memoSchedTo" min="'+base+'" value="'+to+'"></div>':
+  '</select><div class="memoFields"><div><label for="memoSchedFrom">'+(p.kind==='week'?'적용 시작일':'기존 개별 일정 날짜')+'</label><input type="date" id="memoSchedFrom" min="'+base+'" value="'+from+'"></div>'+
+  (p.kind==='video'?'<div><label for="memoSchedTo">새 개별 일정 날짜</label><input type="date" id="memoSchedTo" min="'+base+'" value="'+to+'"></div>':
    '<div><label for="memoSchedTime">'+(allTime?'선택한 요일 모두의 등원 시간':'새 요일 등원 시간 (선택)')+'</label><input type="time" id="memoSchedTime"'+(allTime?' value="'+clock(p.time)+'" required':'')+'></div>')+'</div>'+
-  (p.kind==='video'?'<label for="memoSchedScope">변경 범위</label><select id="memoSchedScope"><option value="">선택해 주세요</option><option value="once">이번 한 번만</option><option value="repeat">이 날짜부터 매주</option></select><p>새 시작 시간 '+fmt(p.time)+(p.assumed?' · 오전·오후 표시가 없어 오후로 읽었어요.':'')+' · 등원 수업은 유지돼요. 화상수업 날짜를 옮기면 기존 날짜의 화상 출결은 해제돼요. 반복 변경 시 취소한 회차는 새 요일에도 제외해요.</p>':
+  (p.kind==='video'?'<label for="memoSchedScope">변경 범위</label><select id="memoSchedScope"><option value="">선택해 주세요</option><option value="once">이번 한 번만</option><option value="repeat">이 날짜부터 매주</option></select><p>새 시작 시간 '+fmt(p.time)+(p.assumed?' · 오전·오후 표시가 없어 오후로 읽었어요.':'')+' · 등원 수업은 유지돼요. 개별 일정 날짜를 옮기면 기존 날짜의 개별 일정 출결은 해제돼요. 반복 변경 시 취소한 회차는 새 요일에도 제외해요.</p>':
    '<p>매주 '+p.days.map(w=>week[w]).join('·')+'요일로 변경해요. '+(allTime?'선택한 요일 모두에 같은 등원 시간을 적용해요.'+(p.assumed?' 오전·오후 표시가 없어 오후로 읽었어요.':''):'기존 요일의 시간은 유지해요.')+' 과거 출결과 보강 기록은 바꾸지 않아요.</p>')+
   (p.kind==='week'?'<div id="memoTextWeekRooms" hidden></div>':'')+
   '<button type="button" class="outline" id="memoSchedPreview">변경 내용 확인</button><div id="memoSchedReview" aria-live="polite"></div>';
@@ -173,7 +174,7 @@ function openScheduleMemo(p,out,submit,raw,context){
   const id=Number($('#memoSchedStudent').value),from=$('#memoSchedFrom').value;
   if(!id||!from)return error('학생·과목과 날짜를 선택해 주세요.');
   const scope=$('#memoSchedScope')?.value,to=$('#memoSchedTo')?.value,time=$('#memoSchedTime')?.value;
-  if(p.kind==='video'&&(!scope||!to))return error('새 화상수업 날짜와 변경 범위를 선택해 주세요.');
+  if(p.kind==='video'&&(!scope||!to))return error('새 개별 일정 날짜와 변경 범위를 선택해 주세요.');
   if(p.kind==='video'&&(wd(from)!==p.origin||wd(to)!==p.target))return error('메모에 적은 기존 요일과 새 요일에 해당하는 날짜를 선택해 주세요.');
   if(allTime&&!time)return error('선택한 요일의 등원 시간을 입력해 주세요.');
   const roomChoices=p.kind==='week'&&typeof classrooms!=='undefined'?classrooms.registrationChoices($('#memoTextWeekRooms')):undefined;
@@ -399,7 +400,7 @@ function memoForm(context=null,ref=day,draft=''){
  const list=d?visibleRows(d).filter(r=>!r.camp&&fits(r)):[];
  const videos=d&&typeof attendanceOn==='function'?attendanceOn(d).filter(o=>o.videoOnly&&fits(o.r)):[];
  $('#lesson').innerHTML='<option value="">'+(!name||!d?'이름과 날짜 확인':list.length||videos.length?'수업 선택':'이날 수업 없음')+'</option>'+list.map(r=>'<option value="'+r.id+'">'+esc(studentName(r))+' · '+subjects[r.sub]+' · '+(r.provisional?'시간 확인 필요':fmt(at(r,d))+' · '+duration(r)+'분')+'</option>').join('');
- if(videos.length)$('#lesson').innerHTML+=videos.map(({r,time})=>'<option value="v'+r.id+'">'+esc(studentName(r))+' · '+subjects[r.sub]+' · 화상수업 '+fmt(time)+'</option>').join('');
+ if(videos.length)$('#lesson').innerHTML+=videos.map(({r,time})=>'<option value="v'+r.id+'">'+esc(studentName(r))+' · '+subjects[r.sub]+' · 개별 일정 '+fmt(time)+'</option>').join('');
  $('#lesson').value='';
  if(list.length+videos.length===1&&(picked||new Set(db.filter(x=>selected(x)&&!x.withdrawn&&fits(x)).map(registrationKey)).size===1))$('#lesson').value=list.length?String(list[0].id):'v'+videos[0].r.id;
  previewMemo()
@@ -413,9 +414,9 @@ function memoForm(context=null,ref=day,draft=''){
  else if(!from)fail='어느 날 결석했나요? 날짜를 골라 주세요.';
  else if(r&&typeof closedForLesson==='function'&&closedForLesson(r.sub,from)&&r.marks[from]!=='x')fail='휴원일이에요. 날짜를 확인해 주세요.';
  else if(video&&selected(r)&&r.name===$('#memoName').value){
-  if(withMake||!parsed.abs)fail='화상만 있는 날의 보강은 화상수업 시간표에서 배정해 주세요. 결석만 입력하면 화상 결석을 저장할 수 있어요.';
-  else if(video.state==='x')fail='이미 화상 결석으로 표시되어 있어요.';
-  else if(video.state==='p')warning='기존 화상 출석을 결석으로 변경합니다.'
+  if(withMake||!parsed.abs)fail='개별 일정만 있는 날의 보강은 개별 일정표에서 배정해 주세요. 결석만 입력하면 개별 일정 결석을 저장할 수 있어요.';
+  else if(video.state==='x')fail='이미 개별 일정 결석으로 표시되어 있어요.';
+  else if(video.state==='p')warning='기존 개별 일정 출석을 결석으로 변경합니다.'
  }
  else if(videoSelected||!r||!selected(r)||!valid(r,from)||typeof temporaryLesson==='function'&&temporaryLesson(r,from)?.mode==='skip'||r.name!==$('#memoName').value)fail='해당 날짜의 수업을 확인하세요.';
  else if(!parsed.abs&&r.marks[from]!=='x')fail='보강만 등록할 때는 기존 결석일을 선택하세요.';
@@ -445,9 +446,9 @@ function memoForm(context=null,ref=day,draft=''){
  $('#memoBackToChoice').hidden=!choosing;
  $('#makeDate').min=typeof bookStart==='function'&&bookStart()||'1900-01-01';
  submit.hidden=waiting;
- submit.textContent=video?'화상 결석 저장':parsed.abs?'결석과 보강 저장':'보강 예약 저장';
+ submit.textContent=video?'개별 일정 결석 저장':parsed.abs?'결석과 보강 저장':'보강 예약 저장';
  const label=d=>d.slice(0,4)+'년 '+md(d);
- $('#confirmText').innerHTML=r?'<div class="memoConfirm"><b>'+esc(studentName(r))+' · '+subjects[r.sub]+'</b><div>× '+(video?'화상 결석':'결석')+'　'+label(from)+(video?' '+fmt(video.time):'')+'</div>'+(video?'<small>화상 결석은 등원 보강 전광판에 추가되지 않아요.</small>':'')+(!video&&withMake&&to&&t!==null?'<div>'+(to<from?'결석일 전 보강':'보강')+'　'+label(to)+' '+fmt(t)+' ~ '+(t+duration(r)===1440?'자정':t+duration(r)<1440?fmt(t+duration(r)):'시간 초과')+'</div>':'')+(withMake&&parsed.assumed?'<small>오전·오후 표시가 없어 오후로 읽었어요.</small>':'')+'</div>':'';
+ $('#confirmText').innerHTML=r?'<div class="memoConfirm"><b>'+esc(studentName(r))+' · '+subjects[r.sub]+'</b><div>× '+(video?'개별 일정 결석':'결석')+'　'+label(from)+(video?' '+fmt(video.time):'')+'</div>'+(video?'<small>개별 일정 결석은 등원 보강 전광판에 추가되지 않아요.</small>':'')+(!video&&withMake&&to&&t!==null?'<div>'+(to<from?'결석일 전 보강':'보강')+'　'+label(to)+' '+fmt(t)+' ~ '+(t+duration(r)===1440?'자정':t+duration(r)<1440?fmt(t+duration(r)):'시간 초과')+'</div>':'')+(withMake&&parsed.assumed?'<small>오전·오후 표시가 없어 오후로 읽었어요.</small>':'')+'</div>':'';
  $('#memoWarning').innerHTML=warning?'<label class="choice"><input id="allowChange" type="checkbox">'+esc(warning)+' 동의해요.</label>':'';
  error(fail);submit.disabled=!!fail;
  }
@@ -464,7 +465,7 @@ function memoForm(context=null,ref=day,draft=''){
   recordPresence(video,from,'x');
   r.memoLog??={};r.memoLog[from]={raw:input.value.trim(),ts:Date.now()};
   day=from;globalThis.weeklyMode=false;monthly=false;viewTime=video.time
- },studentName(r)+' · '+md(from)+' 화상 결석을 기록했어요.');
+ },studentName(r)+' · '+md(from)+' 개별 일정 결석을 기록했어요.');
  commit(()=>{
  r.marks[from]='x';
  if(withMake){

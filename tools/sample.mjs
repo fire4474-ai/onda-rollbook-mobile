@@ -27,7 +27,7 @@ export function generate(book,n,until=today){
       }
      }
     }
-    if(!sub&&i<=20&&w===Math.ceil(i/4))r.alerts=[{id:'demo-video-'+i,kind:'video',start:900+60*((i-1)%4),text:'화상수업',offset:-5,sound:true,from:'2026-12-14'}];
+    if(!sub&&i<=20&&w===Math.ceil(i/4))r.alerts=[{id:'demo-video-'+i,kind:'video',start:900+60*((i-1)%4),text:'개별 일정',offset:-5,sound:true,from:'2026-12-14'}];
     book.db.push(r)
    }
   }

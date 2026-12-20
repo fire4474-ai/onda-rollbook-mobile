@@ -27,7 +27,7 @@ function memoOccurrence(r,d){
 function memoLessonText(item){
  if(!item)return '이날 수업 없음';
  const {r,videoOnly,time}=item;
- return (videoOnly?'화상수업 ':'')+(!videoOnly&&r.provisional?'시간 확인 필요':fmt(time))
+ return (videoOnly?'개별 일정 ':'')+(!videoOnly&&r.provisional?'시간 확인 필요':fmt(time))
 }
 function memoCaption(r){
  return '<b>'+esc(studentName(r))+'</b><span>'+subjects[r.sub]+'</span>'
@@ -71,7 +71,7 @@ function memoPicker(d,query='',choose=null,title='어떤 학생인가요?',draft
   $('#memoCount').textContent=found.length+'건';
   list.innerHTML=found.map(({r,item,rows})=>{
    const days=[...new Set(rows.filter(x=>!x.once&&!x.withdrawn&&(!x.end||x.end>now())).map(x=>x.w))].sort((a,b)=>weekOrder.indexOf(a)-weekOrder.indexOf(b));
-   const label=item?memoLessonText(item):r.once?md(r.start)+' 한 번':days.length?days.map(w=>week[w]).join('·'):'화상수업';
+   const label=item?memoLessonText(item):r.once?md(r.start)+' 한 번':days.length?days.map(w=>week[w]).join('·'):'개별 일정';
    return '<button type="button" data-memo-person="'+r.id+'">'+memoCaption(r)+'<small class="'+(item?'isLesson':'')+'">'+label+'</small></button>'
   }).join('')||'<p class="memoHint">일치하는 학생이 없어요. 이름을 확인하거나 학생 추가를 선택해 주세요.</p>';
   list.scrollTop=0;
@@ -101,7 +101,7 @@ function memoActionsFor(r){
  return [
   ['absent','결석'],['book','보강 예약'],['time','등원 시간 변경'],
   ...(regular?[['week','수업 요일 변경']]:[]),
-  ...(video?[['video','화상수업 변경']]:[]),['add','학생 추가'],
+  ...(video?[['video','개별 일정 변경']]:[]),['add','학생 추가'],
   ...(demo||realDirector()?[['bell','알림 설정']]:[]),['note','기타 메모']
  ]
 }
@@ -161,7 +161,7 @@ function memoPickLesson(r,d,kind){
  if(!time&&!demo&&!realDirector())return;
  function open(item,dt){
   if(time){
-   if(item.videoOnly)return error('화상수업 변경에서 시간을 정해 주세요.');
+   if(item.videoOnly)return error('개별 일정 변경에서 시간을 정해 주세요.');
    if(item.r.provisional&&isTeacher())return error('먼저 원장님이 등원 시간을 확인해야 해요.');
    timeEdit(item.r,dt)
   }else alarmEdit(item.r,dt);
@@ -175,7 +175,7 @@ function memoPickLesson(r,d,kind){
   },time?'시간 선택':'알림 보기');
   memoBindDates('memoWhen',dt=>{
    const item=memoOccurrence(r,dt),regular=time&&item?.videoOnly;
-   $('#memoMatch').textContent=regular?'화상수업만 있는 날이에요. 정규 수업 날짜를 골라 주세요.':memoLessonText(item);
+   $('#memoMatch').textContent=regular?'개별 일정만 있는 날이에요. 정규 수업 날짜를 골라 주세요.':memoLessonText(item);
    modal.querySelector('[type=submit]').disabled=!item||!!regular
   })
  }
@@ -232,8 +232,8 @@ function memoAbsence(r,d){
   reviewed=check(dt);
   const {item,blocked}=reviewed;
   submit.disabled=!!blocked;
-  submit.textContent=item?.videoOnly?'화상 결석 저장':item?.state==='p'?'출석을 결석으로 변경':'결석 저장';
-  info.innerHTML=(item?'<div class="memoConfirm"><b>'+md(dt)+' · '+memoLessonText(item)+'</b>'+(item.videoOnly?'화상 결석만 기록해요. 등원 보강은 추가하지 않아요.':subjects[r.sub]+' · '+duration(item.r)+'분')+'</div>':'')+
+  submit.textContent=item?.videoOnly?'개별 일정 결석 저장':item?.state==='p'?'출석을 결석으로 변경':'결석 저장';
+  info.innerHTML=(item?'<div class="memoConfirm"><b>'+md(dt)+' · '+memoLessonText(item)+'</b>'+(item.videoOnly?'개별 일정 결석만 기록해요. 등원 보강은 추가하지 않아요.':subjects[r.sub]+' · '+duration(item.r)+'분')+'</div>':'')+
    (blocked?'<p class="memoHint">'+blocked+'</p>':item.state==='p'?'<label class="choice"><input id="memoReplace" type="checkbox">기존 출석을 결석으로 바꿔요.</label>':'')+
    (item?.state==='x'&&!item.videoOnly?'<button class="outline" type="button" id="memoExistingBooking">보강 예약 보기</button>':'');
   if(item?.state==='x'&&!item.videoOnly)$('#memoExistingBooking').onclick=()=>memoReserve(item.r,dt,()=>memoHome(r,dt))
@@ -248,7 +248,7 @@ function memoAbsence(r,d){
   const ok=await commit(()=>{
    recordPresence(item,dt,'x');
    day=dt;globalThis.weeklyMode=false;monthly=false;viewTime=time
-  },studentName(x)+' · '+md(dt)+(videoOnly?' 화상 결석을 기록했어요.':' 결석을 기록했어요.'));
+  },studentName(x)+' · '+md(dt)+(videoOnly?' 개별 일정 결석을 기록했어요.':' 결석을 기록했어요.'));
   if(ok!==false&&!videoOnly&&!x.provisional)memoAfterAbsence(x.id,dt)
  }
  memoBindDates('memoAbsentDate',update)
@@ -290,8 +290,8 @@ async function memoReviewChange(r,change,again){
   if(snapshot!==fingerprint())return error('입력한 내용이 바뀌었어요. 다시 확인해 주세요.');
   const roomDetail=change.kind==='week'&&change.roomChoices?.some(c=>c.room===null)?'<p class="needNote">나중에 교실 배정: '+change.roomChoices.filter(c=>c.room===null).map(c=>week[c.w]+'요일').join(' · ')+'</p>':'';
   const detail=plan.kind==='week'?
-   '<div class="changePreview">'+weeklyChangeSummary(plan.from,plan.before,plan.after)+'</div><p class="memoHint">정규 수업만 바꿔요. 화상수업과 이전 출결은 그대로예요.</p>':
-   '<div class="memoConfirm"><b>'+md(plan.from)+' '+fmt(plan.beforeTime)+' 수업을</b>'+md(plan.to)+' '+fmt(plan.afterTime)+'로 옮겨요.<br>'+(plan.repeat?'변경한 날짜부터 매주'+(plan.until?' · '+md(plan.until)+' 전까지':''):'이번 한 번만')+'</div><p class="memoHint">등원 시간은 그대로예요. 다른 날짜로 옮기면 기존 날짜의 화상 출결이 해제돼요.</p>';
+   '<div class="changePreview">'+weeklyChangeSummary(plan.from,plan.before,plan.after)+'</div><p class="memoHint">정규 수업만 바꿔요. 개별 일정과 이전 출결은 그대로예요.</p>':
+   '<div class="memoConfirm"><b>'+md(plan.from)+' '+fmt(plan.beforeTime)+' 수업을</b>'+md(plan.to)+' '+fmt(plan.afterTime)+'로 옮겨요.<br>'+(plan.repeat?'변경한 날짜부터 매주'+(plan.until?' · '+md(plan.until)+' 전까지':''):'이번 한 번만')+'</div><p class="memoHint">등원 시간은 그대로예요. 다른 날짜로 옮기면 기존 날짜의 개별 일정 출결이 해제돼요.</p>';
   show('변경 내용을 확인해 주세요','<div class="memoWho">'+memoCaption(r)+'</div>'+detail+roomDetail+'<button type="button" class="outline" id="memoRevise">다시 선택</button>',
    ()=>saveMemoSchedule({...request,rev}),'변경 확정');
   $('#memoRevise').onclick=again;modal.scrollTop=0
@@ -361,10 +361,10 @@ function memoVideo(r,d,preset={}){
   if(videos(dt).length)choices.push([dt,md(dt)])
  }
  const from=preset.from||choices[0]?.[0]||base;
- memoStep(r,d,'화상수업 변경',memoDateChoices(choices)+memoDateInput('memoVideoFrom','기존 화상수업 날짜',from,today)+
+ memoStep(r,d,'개별 일정 변경',memoDateChoices(choices)+memoDateInput('memoVideoFrom','기존 개별 일정 날짜',from,today)+
   '<div id="memoVideoMatch"></div><div id="memoVideoFields"><div class="memoFields"><div>'+memoDateInput('memoVideoTo','새 수업 날짜',from,today)+'</div><div><label for="memoVideoTime">새 시작 시간</label><input id="memoVideoTime" name="time" type="time" required></div></div>'+
   '<label for="memoRepeat">변경 범위</label><select id="memoRepeat" name="repeat"><option value="once">이번 한 번만</option><option value="weekly">이 날짜부터 매주</option></select><p id="memoScopeHint" class="memoHint"></p></div>'+
-  '<button type="button" id="memoVideoTable" class="softlink">화상수업 시간표 보기</button>',review,'변경 내용 확인');
+  '<button type="button" id="memoVideoTable" class="softlink">개별 일정표 보기</button>',review,'변경 내용 확인');
  const to=$('#memoVideoTo'),time=$('#memoVideoTime'),scope=$('#memoRepeat'),button=modal.querySelector('[type=submit]');
  $('#memoVideoFrom').name='from';to.name='to';
  $('#memoVideoTable').onclick=()=>{day=$('#memoVideoFrom').value||d;render();videoTimetable()};
@@ -372,8 +372,8 @@ function memoVideo(r,d,preset={}){
  function load(dt){
   const entries=videos(dt);
   const options=$('#memoVideoMatch'),multiple=entries.length>1;
-  options.innerHTML=!entries.length?'<p class="memoHint">이날 변경할 화상수업이 없어요. 다른 날짜를 고르거나 시간표에서 배정해 주세요.</p>':multiple?
-   '<label for="memoVideoWhich">변경할 화상수업</label><select id="memoVideoWhich" name="which">'+entries.map((o,i)=>'<option value="'+i+'">'+fmt(o.time)+'</option>').join('')+'</select>':
+  options.innerHTML=!entries.length?'<p class="memoHint">이날 변경할 개별 일정이 없어요. 다른 날짜를 고르거나 시간표에서 배정해 주세요.</p>':multiple?
+   '<label for="memoVideoWhich">변경할 개별 일정</label><select id="memoVideoWhich" name="which">'+entries.map((o,i)=>'<option value="'+i+'">'+fmt(o.time)+'</option>').join('')+'</select>':
    '<p class="memoHint">현재 '+md(dt)+' '+fmt(entries[0].time)+'</p>';
   $('#memoVideoFields').hidden=!entries.length;time.disabled=to.disabled=button.disabled=!entries.length;
   function choose(o){
@@ -397,7 +397,7 @@ function memoVideo(r,d,preset={}){
  if(preset.repeat&&!scope.disabled)scope.value='weekly';
  function review(){
   if(!picked||!to.value||!time.value)return error('수업 날짜와 시간을 확인해 주세요.');
-  if(wd(to.value)===6)return error('토요일에는 화상수업을 배정하지 않아요.');
+  if(wd(to.value)===6)return error('토요일에는 개별 일정을 배정하지 않아요.');
   const change={kind:'video',from:$('#memoVideoFrom').value,to:to.value,time:parseTime(time.value),repeat:scope.value==='weekly',ruleId:picked.rule.id};
   return memoReviewChange(picked.r,change,()=>memoVideo(r,d,{...change,id:picked.r.id}))
  }
@@ -408,7 +408,7 @@ function memoAssist(raw,message,out,context,d){
  const parsed=readMemo(raw),specific=parsed.name||context?.name;
  const first=raw.trim().split(/\s+/)[0].replace(/학생$/,'');
  const shortName=first.endsWith('이')&&first.length>2&&!/신규/.test(raw)?first.slice(0,-1):first;
- const query=specific||(!/^(오늘|내일|이번|다음|수업|결석|신규|화상|보강)/.test(first)?shortName:'');
+ const query=specific||(!/^(오늘|내일|이번|다음|수업|결석|신규|개별|보강)/.test(first)?shortName:'');
  const locked=context&&context.name===specific?context:null;
  const matches=memoRoster(d).filter(({r})=>(!locked||videoEnrollmentKey(locked)===videoEnrollmentKey(r))&&
   (parsed.sub<0||parsed.sub===r.sub)&&(specific?r.name===specific:query&&rosterNameMatches(r,query)));
@@ -429,7 +429,7 @@ function memoAssist(raw,message,out,context,d){
   };
   out.scrollIntoView({block:'nearest'});return
  }
- const schedule=!blocked&&!enrollment&&!parsed.abs&&!parsed.hasMake&&/변경|바꿔|요일|시간|화상|[월화수목금토일]{2,}/.test(raw);
+ const schedule=!blocked&&!enrollment&&!parsed.abs&&!parsed.hasMake&&/변경|바꿔|요일|시간|개별\s*일정|[월화수목금토일]{2,}/.test(raw);
  const dayString=raw.replace(/요일/g,'').match(/(?:^|\s)([월화수목금토일]{2,7})(?=\s|으로|로|$)/)?.[1];
  const days=dayString&&new Set(dayString).size===dayString.length?weekOrder.filter(w=>dayString.includes(week[w])):undefined;
  const time=parsed.h!==null&&Number.isInteger(parsed.h)?parsed.h:undefined;
@@ -442,8 +442,8 @@ function memoAssist(raw,message,out,context,d){
  }
  if(enrollment&&!blocked&&newMemoAllowed()&&(parsed.sub<0||allowSubject(parsed.sub)))add('학생 추가 이어서 하기',()=>memoRegister(query,()=>memoForm(context,d,raw),{...preset,sub:parsed.sub}));
  else if(schedule){
-  if(/화상/.test(raw)){
-   if(!demo&&(realDirector()||isTeacher()&&allowSubject(0)))forStudent('화상수업 선택',r=>r.sub===0||realDirector()?memoVideo(r,d,preset):memoHome(r,d,raw))
+  if(/개별\s*일정/.test(raw)){
+   if(!demo&&featureOn('video')&&(realDirector()||isTeacher()&&allowSubject(0)))forStudent('개별 일정 선택',r=>r.sub===0||realDirector()?memoVideo(r,d,preset):memoHome(r,d,raw))
   }else{
    forStudent('수업 요일 선택',r=>r.once?memoHome(r,d,raw):memoWeek(r,d,preset));
    forStudent('수업 시간 선택',r=>memoPickLesson(r,d,'time'))

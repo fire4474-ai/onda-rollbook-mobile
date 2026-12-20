@@ -64,7 +64,7 @@ export function detectReviews(b:Book,today:string,cutoff:string,policy:Policy){
    if(v==='o'||v==='x'||v==='n')exception(d);
    seen.add(d);if(closed(r.sub,d))holiday(r,d,v==='p'?'출석':v==='o'?'보강 완료 표시':v==='n'?'보강 없음 표시':'결석',policy.at(r,d),r.duration)
   }
-  for(const [d,v] of Object.entries(r.videoMarks||{}))holiday(r,d,v==='p'?'화상 출석':'화상 결석');
+  for(const [d,v] of Object.entries(r.videoMarks||{}))holiday(r,d,v==='p'?'개별 일정 출석':'개별 일정 결석');
   if(r.withdrawn)continue;
   // A repeating timetable on a holiday isn't evidence of an actual class.
   for(const [d,t] of Object.entries(r.special)){
