@@ -1,4 +1,4 @@
-name: Register verified ONDA 3.2 source
+name: Register verified ONDA 3.3 source
 on:
   workflow_dispatch:
 permissions:
@@ -20,9 +20,9 @@ jobs:
       - name: Verify source and test in isolation
         shell: bash
         run: |
-          echo "109cd549e1e66c1c0c1564f231eb61f0aa5f38fa7b6f1e837ce94984b8ed2870  onda-source-3.2.zip" | sha256sum -c -
+          echo "99198770f909abffc344f69222e15bea0c0171f2a7324eacbb6f738c982e938e  onda-source-3.3.zip" | sha256sum -c -
           mkdir "$RUNNER_TEMP/onda-check"
-          unzip -q onda-source-3.2.zip -d "$RUNNER_TEMP/onda-check"
+          unzip -q onda-source-3.3.zip -d "$RUNNER_TEMP/onda-check"
           cd "$RUNNER_TEMP/onda-check"
           npm ci --ignore-scripts --no-audit --no-fund
           npm run check
@@ -38,18 +38,18 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check source still matches the reviewed version
-        run: git diff --exit-code --quiet b5c897279d41a0166b32e34af0249d683e9f961b HEAD -- dist docs drizzle lib public setup tests tools README.md package.json package-lock.json tsconfig.json worker.ts wrangler.json
+        run: git diff --exit-code --quiet fb9ed11224c69e9b36321ad0579b6bf6a91eb8df HEAD -- .gitignore dist docs drizzle lib public setup tests tools README.md package.json package-lock.json tsconfig.json worker.ts wrangler.json
       - name: Verify and unpack exact approved source
         shell: bash
         run: |
-          echo "109cd549e1e66c1c0c1564f231eb61f0aa5f38fa7b6f1e837ce94984b8ed2870  onda-source-3.2.zip" | sha256sum -c -
+          echo "99198770f909abffc344f69222e15bea0c0171f2a7324eacbb6f738c982e938e  onda-source-3.3.zip" | sha256sum -c -
           python - <<'PY'
           import pathlib, zipfile, subprocess
           allowed_dirs={"dist","docs","drizzle","lib","public","setup","tests","tools"}
           roots={".dev.vars.example",".gitignore",".node-version","README.md","ZOD-LICENSE","package.json","package-lock.json","tsconfig.json","worker.ts","wrangler.json"}
-          with zipfile.ZipFile("onda-source-3.2.zip") as z:
+          with zipfile.ZipFile("onda-source-3.3.zip") as z:
               names=z.namelist()
-              assert len(names)==len(set(names))==126
+              assert len(names)==len(set(names))==131
               for n in names:
                   p=pathlib.PurePosixPath(n)
                   assert not p.is_absolute() and '..' not in p.parts and '.git' not in p.parts
@@ -70,6 +70,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Simplify first setup and generalize optional schedule labels"
+          git commit -m "Add per-school private Drive backups and keep 30 daily copies in ONDA 3.3"
           git push origin HEAD:main
 
