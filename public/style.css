@@ -753,3 +753,24 @@ header .bar>.right{flex-shrink:0}
 .makeupRow .actions:has([data-act="waive"]) button{white-space:normal}
 .ticket .right:has([data-act="waive"]){flex-wrap:wrap}
 .ticket .right:has([data-act="waive"]) button{flex:1 1 84px;white-space:normal;word-break:keep-all}
+
+/* The sign-in link stays usable on small phones, including long school names. */
+header .logo{max-width:100%}
+header .logo strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .bar>.right{flex-shrink:0}
+#rollbookInstallHelp{max-width:484px;padding:16px;background:#fff}
+#rollbookInstallMessage{font-weight:650;margin:5px 32px 12px 0}
+#rollbookShareActions{flex-direction:column;clear:both;gap:12px}
+#schoolOpen{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-decoration:none;gap:8px;background:#f2f7f7;color:var(--ink);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#schoolOpen strong{overflow-wrap:anywhere;padding:5px 0 12px 12px}
+#schoolOpen span{font-size:14px;font-weight:700;color:#066755;padding:5px 12px 12px 0}
+#schoolOpen img{width:100%;height:auto;grid-column:1/-1}
+#schoolOpen img[hidden]~*{padding-top:12px}
+.schoolCopy{display:flex;align-items:center;gap:7px}
+.schoolCopy button{flex:none;padding-inline:12px}
+#rollbookShareActions small{font-size:14px;color:#506578}
+@media(max-width:480px){
+ .schoolCopy{display:grid;grid-template-columns:1fr 1fr}
+ .schoolCopy input,.schoolCopy button:has(+[hidden]){grid-column:1/-1;width:100%}
+}
+@media print{#rollbookInstallHelp{display:none!important}}

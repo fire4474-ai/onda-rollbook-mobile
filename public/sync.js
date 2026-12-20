@@ -42,7 +42,8 @@ function goGate(err){
  for(const el of ['#modal','#alertPopup']){$(el).close();$(el).innerHTML=''}
  for(const el of ['#area','#courseTabs','#moveBanner','#toast','#scopeLabel','#whoLabel','#sourcehint'])$(el).textContent='';
  $('#findStudent').value='';$('#rosterfile').value='';
- $('#schoolName').textContent='온다';document.title='온다 출석부';
+ const publicName=document.querySelector('meta[property="og:site_name"]')?.content||'온다';
+ $('#schoolName').textContent=publicName;document.title=publicName+' 출석부';
  $('main').hidden=true;$('#help').hidden=true;$('#mode').hidden=true;
  const gate=$('#gate');gate.hidden=false;
  const signin=err.status===401,waiting=err.status===403;
@@ -129,6 +130,7 @@ async function connect(){
   }
   selectedSub=firstCourse();legacyCandidate();
   $('#gate').hidden=true;$('main').hidden=false;render();
+  window.prepareSchoolLink?.();
   if(typeof ondaDrive!=='undefined')ondaDrive.returned()
  }catch(e){goGate(e)}finally{polling=false}
 }
