@@ -1,0 +1,132 @@
+/* Month overview and individual calendar */
+#studentBox {display:block;padding:0;border:none;background:none}
+#studentBox[hidden],#mcSearch[hidden],#studentBox button[hidden],.mcExtras:empty{display:none!important}
+.mcLine,.mcSubjects,.mcExtras,.mcFilters,.mcHelp,#mcSearch,#mcModes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mcLine,.mcHelp{justify-content:space-between}
+#mcModes{gap:3px;padding:4px;background:#e5ebef;border-radius:12px}
+#mcModes button,.mcFilters button{min-height:40px;padding:7px 15px;color:#455f76;font-size:15px}
+#mcModes button[aria-pressed=true]{background:white;color:#106858;box-shadow:0 1px 5px #12344f1c}
+#mcSearch{margin-top:12px;padding:11px 14px;border:1px solid var(--line);background:#fff;border-radius:12px}
+#mcSearch label{width:auto;margin:0 5px 0 0}
+#mcSearch input{font:inherit;flex:1;min-width:110px;width:auto}
+#studentBox .outline{min-height:40px;font-size:15px}
+.mcPaper{background:#fff;border-radius:16px;border:1px solid #d9e2e8;margin-bottom:14px;box-shadow:0 2px 5px #142f4a04;overflow:hidden;container-type:inline-size}
+.mcPaper .mcLine{padding:14px 20px}
+.mcPaper h2,.mcPaper h3{margin:0;font-size:19px;line-height:1.4;letter-spacing:-.04em;overflow-wrap:anywhere}
+.mcPaper h3{font-size:17px}
+.mcPaper .mcCourses{padding-top:0}
+.mcSubjects button{min-height:43px;padding:8px 17px;border-radius:10px;color:#456178;background:#eef3f7;gap:10px;font-size:16px;overflow-wrap:anywhere}
+.mcSubjects button[aria-pressed=true],.mcFilters button[aria-pressed=true]{background:var(--ink);color:white}
+.mcSubjects button span{font-size:15px;font-weight:500;border-left:1px solid #98aebb80;padding-left:10px;white-space:nowrap}
+.mcPaper button.mcLink{color:#086a58;font-size:15px;font-weight:600;min-height:38px;padding:4px 7px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b5d6cd}
+.mcPaper button.mcLink:hover{background:#edf7f4}
+.mcPeople{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:9px;padding:0 18px 18px}
+.mcPeople button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--line);padding:12px 15px;gap:3px;overflow-wrap:anywhere}
+.mcPeople small,.mcWho small,.mcUnit,.mcHelp,.mcTip,.mcProgress .mcLine span,.mcNotes,.mcNote{font-size:14px;font-weight:400;color:#556c80}
+.mcProgress{padding:0 20px 15px}
+.mcProgress .mcLine{padding:10px 0 6px;border-top:1px solid var(--line)}
+.mcSchedule{color:#486073;font-size:15px;margin-bottom:10px}
+.mcSchedule b{color:#0b705e;margin-left:6px}
+.mcMetrics{border-radius:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#f3f7fa;padding:12px 0}
+.mcMetric{display:flex;align-items:center;justify-content:center;gap:10px}
+.mcMetric+.mcMetric{border-left:1px solid #d8e3eb}
+.mcMetric span{font-size:15px;color:#496276}
+.mcMetric strong{font-size:21px}
+.mcGreen{color:#0a705b}
+.mcBlue{color:#245d99}
+.mcNotes{margin-top:9px;line-height:1.55}
+.mcNotes span{color:#a63e34;font-weight:600}
+.mcDays,.mcDow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mcDow{background:#f5f8fa;text-align:center;color:#506579;border-top:1px solid var(--line)}
+.mcDow span{font-size:15px;font-weight:600;padding:8px 0}
+.mcDow span:last-child,.mcCell:nth-child(7n) .mcNum{color:#aa4338}
+.mcDow .mcWeek{background:#e4f6ee;box-shadow:inset 0 -2px #0e7760;color:#0a705b}
+.mcDays{border-bottom:1px solid var(--line)}
+.mcDays .mcCell,.mcBlank{min-height:87px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:7px 2px;border-right:1px solid #dfe6ec;border-top:1px solid #dfe6ec;border-radius:0}
+.mcDays>:nth-child(7n){border-right:none!important}
+.mcDays .mcCell:hover{background:#f0f8f7}
+.mcDays .mcCell[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--green);background:#f5fbfa;border-radius:9px}
+.mcDays .mcCell:focus-visible{outline-offset:-3px}
+.mcCell:disabled,.mcBlank{background:#f6f8fa}
+.mcNum{display:flex;align-items:center;justify-content:center;min-width:27px;height:27px;font-size:16px;font-weight:600}
+.mcCell[aria-current=date] .mcNum{border-radius:50%;background:var(--green);color:#fff}
+.mcLabels{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.mcChip{font-size:14px;font-weight:600;line-height:1.45;letter-spacing:-.03em;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.mc-p{color:#08674f;background:#dff4ea}
+.mc-x{color:#a43c30;background:#ffefe9}
+.mc-b,.mc-video{color:#225c99;background:#e7f1ff}
+.mc-closed,.mc-camp{color:#895213;background:#fff2d5}
+.mc-empty,.mc-plan{color:#53677a;background:#f0f3f6;font-weight:500}
+.mcHelp{padding:9px 20px}
+#mcDetail{border-top:1px solid var(--line);padding:0 20px 12px;scroll-margin-top:12px}
+#mcDetail .mcLine{padding:10px 0 6px}
+.mcTip{margin:5px 0 11px}
+.mcEvent{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0}
+.mcClass{display:flex;text-align:left;gap:12px;justify-content:flex-start;min-height:52px;flex:1;padding:7px 9px}
+.mcTime{min-width:53px;font-weight:600}
+.mcWho{flex:1;overflow-wrap:anywhere}
+.mcWho small{display:inline-block;margin-left:9px}
+.mcEvent .mcNote{padding:0 8px}
+.mcEvent button.mcLink{color:#235b99;text-decoration-color:#b5c8dd}
+.mcFilters{padding:0 0 9px;gap:4px}
+.mcFilters button{background:#f0f4f7;font-size:14px;padding:5px 13px}
+@container(max-width:790px){
+ .mcDays .mcCell,.mcBlank{padding:5px 1px;gap:3px;min-height:69px}
+ .mcMetric{flex-direction:column;gap:1px}
+ .mcLabels{flex-direction:column;align-items:center;gap:2px}
+ .mcLabels .mcChip{padding:1px 5px}
+}
+@container(max-width:550px){
+ .mcPaper .mcLine{padding:11px 12px 8px}
+ .mcPaper .mcCourses{padding-top:0}
+ .mcPaper h2{font-size:17px}
+ .mcProgress{padding:0 11px 11px}
+ .mcProgress .mcLine{padding:9px 0 6px}
+ .mcMetrics{padding:10px 0}
+ .mcMetric strong{font-size:19px}
+ .mcMetric span{font-size:14px;letter-spacing:-.05em}
+ .mcPaper button.mcLink{font-size:14px;padding:4px 2px}
+ .mcSubjects{gap:5px}
+ .mcSubjects button{font-size:15px;padding:7px 10px;gap:7px}
+ .mcSubjects button span{font-size:14px;padding-left:7px}
+ .mcPeople{padding:0 11px 13px}
+ .mcDays .mcCell,.mcBlank{padding:4px 0;gap:1px;min-height:58px}
+ .mcDow span{padding:7px 0;font-size:14px}
+ .mcNum{font-size:15px;height:24px;min-width:24px}
+ .mcLabels{max-width:100%}
+ .mcLabels .mcChip{font-size:14px;padding:1px 2px;letter-spacing:-.06em;max-width:100%;white-space:normal;word-break:keep-all;text-align:center}
+ .mcHelp{padding:8px 11px;gap:3px}
+ #mcDetail{padding:0 11px 11px}
+ .mcEvent{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0}
+ .mcClass{flex-basis:100%;padding:6px 2px;gap:5px}
+ .mcWho small{display:block;margin-left:0}
+ .mcEvent .mcNote{padding:3px}
+ .mcFilters button{padding:5px 10px}
+}
+@media(max-width:660px){
+ #mcModes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;padding:3px}
+ #mcModes button{padding:7px 1px;font-size:14px}
+ #mcSearch{padding:8px;gap:6px}
+ #mcSearch label{font-size:14px;margin-right:0}
+ #mcSearch input{min-width:70px;width:100px}
+ .mcExtras{gap:6px}
+ #studentBox .outline{font-size:14px;min-height:37px;padding:4px 10px}
+}
+@media(pointer:coarse){#mcModes button,.mcPaper button.mcLink,.mcSubjects button,.mcFilters button{min-height:44px}}
+@media print{
+ .mcTools,.mcHelp,#mcDetail,.mcPaper .mcLink,#studentBox{display:none!important}
+ .mcPaper{border:none;box-shadow:none;print-color-adjust:exact}
+ .mcDays .mcCell,.mcBlank{min-height:52px;padding:2px 0;gap:1px}
+ .mcGrid,.mcProgress{break-inside:avoid}
+ .mcMetrics{padding:4px 0}
+ .mcLabels .mcChip{font-size:12px;padding:1px 3px}
+}
+.mcShort,.mcLegend{display:none}
+@container(max-width:468px){
+ .mcDense .mcLegend{display:inline-flex;gap:3px}
+ .mcDense .mcShort{display:inline}
+ .mcDense .mcLong{display:none}
+ .mcDense .mcChip{padding-left:3px;padding-right:3px}
+ .mcDense .mcLabels .mcChip{padding-left:1px;padding-right:1px}
+ .mcDense .mcUnit{width:100%}
+}

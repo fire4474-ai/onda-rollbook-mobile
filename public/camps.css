@@ -1,0 +1,107 @@
+#modal:has(.campUI){width:min(580px,96vw);padding:22px;overscroll-behavior:contain}
+.campUI{font-size:15px;overflow-wrap:anywhere;line-height:1.55}
+.campUI [hidden],.campUI[hidden]{display:none!important}
+.campUI label{margin:10px 0 5px}
+.campUI small,.cpSlot small,.campCard small{display:block;color:#53687a;font-size:13px;line-height:1.55;font-weight:450}
+.campUI input:not([type=checkbox]),.campUI select,.campUI textarea{color:var(--ink);display:block;background:#fff;border:1px solid #c6d2da;border-radius:9px;min-height:45px;width:100%;min-width:0;padding:9px 10px;font:inherit;font-size:16px}
+.campUI label input,.campUI label select{margin-top:4px;font-weight:400!important}
+.campUI textarea{resize:vertical;line-height:1.45;min-height:74px}
+.campUI textarea:focus{outline:3px solid #82b8e0}
+.campUI .campPrimary{background:var(--ink);color:white;width:100%;min-height:48px;margin-bottom:8px}
+.campUI .campPrimary:hover{background:#274966}
+.campUI .campLink,.campArrow{color:#215475;font-size:14px;padding:0 5px}
+.campArrow{min-width:50px}
+.campDanger{color:#a43a29;padding:0 5px;font-size:14px}
+.campCard,.campCell,.cpMatch,.cpPerson,.campFoot{display:flex;align-items:center;gap:12px;justify-content:space-between;text-align:left;width:100%}
+.campCard,.campCell,.campBlock{margin:10px 0;padding:13px 14px;border:1px solid #d8e3e8;border-radius:12px;background:white}
+.campCard b{font-size:17px}
+.campPill,.campBadge{display:inline-block;background:#fff3d7;border:1px solid #f2d79a;color:#835008;padding:3px 9px;border-radius:7px;font-size:13px;font-weight:650}
+.campCard .campPill,.campBadge{flex:none}
+.campTime{color:#875509;background:#fff9e8}
+.campCols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.campDays{display:flex;gap:5px}
+.campDays label{flex:1;position:relative;cursor:pointer;margin:4px 0}
+.campDays input{width:1px;height:1px;position:absolute;opacity:0}
+.campDays span{display:grid;place-items:center;border-radius:8px;background:#edf2f6;min-height:40px}
+.campDays input:focus-visible+span{outline:3px solid #82b8e0}
+.campDays input:checked+span{background:var(--ink);color:white}
+.campNote,.campIntro,.cpGuide{padding:13px 15px;margin:10px 0;background:#eef5fa;color:#24465f;border-radius:10px;white-space:pre-line}
+.campNote{color:#0c634f;background:#e7f6f1;font-weight:600}
+.campIntro .spread{margin-top:8px;font-size:14px}
+.campIntro>b{font-size:17px}
+.campIntro progress{width:100%;height:7px;accent-color:#0c806c;display:block;margin-top:5px}
+.campWeek{margin-top:10px}
+.campCell{gap:9px;margin:6px 0;padding:11px 12px}
+.cpDate{flex:none;font-size:14px;min-width:65px;color:#476175}
+.cpSlot{flex:1}
+.cpSeats{color:#0d715d;flex:none;text-align:right}
+.cpSeats small{color:inherit;font-weight:600}
+.cpFocus{border:2px solid #3e927e;background:#effaf6}
+.campFold{border-top:1px solid var(--line);padding:6px 0;margin-top:11px}
+.campUI summary{cursor:pointer;padding:10px 0;font-weight:600}
+.campFold[open] summary{margin-bottom:4px}
+.campFoot{gap:6px;flex-wrap:wrap;margin-top:14px}
+.cpPerson,.cpMatch{padding:9px 5px;border-bottom:1px solid var(--line)}
+.cpGuide{margin-top:1px;padding:10px 12px;font-size:14px;line-height:1.6}
+.cpOptions{border:1px solid #cfdae1;border-radius:10px;max-height:205px;overflow:auto;padding:0 5px}
+.cpOptions .cpMatch:last-child{border:0}
+.cpMatch strong{color:#0d715d}
+.cpChip{padding:5px 10px;font-size:15px;background:#e3f4ee;color:#145b4c;margin:4px 4px 2px 0;gap:9px}
+.cpChip span{font-size:18px}
+.cpWarning{background:#fff0eb;color:#983b26}
+.campUI .outline{padding:6px 11px}
+#cpUnknown .campBlock{background:#fffbf2}
+#cpUnknown summary{font-size:14px}
+/* Assignment defaults to the whole selected time slot. */
+.cpParticipation{margin:10px 0;border:1px solid #c9dcd9;border-radius:13px;padding:13px 14px 0;overflow:hidden;background:#fff;word-break:keep-all}
+.cpParticipation>.spread b{font-size:16px}
+#cpScopeLabel{padding:3px 9px;color:#116351;background:#e6f5ef;border-radius:7px;font-size:13px;font-weight:650}
+#cpPeriod{margin:4px 0 1px;font-size:16px;font-weight:600}
+.cpPattern{display:flex;flex-wrap:wrap;gap:0 14px;color:#435d71;font-size:14px;margin-bottom:9px}
+#cpRange{border-top:1px solid #dee8e9}
+#cpRange summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;list-style:none;color:#155975}
+#cpRange summary::-webkit-details-marker{display:none}
+#cpRange summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px 0}
+#cpRange[open] summary::after{transform:rotate(225deg);margin:4px 6px 0 0}
+#cpRange[open]{padding-bottom:12px}
+#cpRange .campCols label{margin-top:0;min-width:0}
+#cpRange .cpDayHead{margin-top:6px;font-size:14px}
+#cpRange .campLink{font-size:13px;padding:0;text-decoration:underline;text-underline-offset:3px}
+#cpRange .campDays{margin-bottom:5px}
+#cpRange .campDays label{margin:0}
+#cpRange .campDays span{min-height:44px;background:#f2f5f7;border:1px solid #dce5e9;color:#425e70;font-size:15px}
+#cpRange .campDays input:checked+span{background:#116657;border-color:#116657;color:white;font-weight:700}
+#cpCount{margin:0 -14px;padding:10px 14px;font-size:14px;font-weight:650}
+#cpCount:not(.cpWarning){background:#eaf7f2;color:#105d4e}
+#cpPast{margin:0 -14px;padding:9px 14px;background:#fff6e6;color:#864711;font-weight:550}
+#cpTotal:not(.cpWarning){padding:6px 0;margin:0;color:#34586b;background:transparent;font-size:14px}
+@media(max-width:375px){
+ .cpParticipation{padding:11px 10px 0}
+ #cpCount,#cpPast{margin:0 -10px;padding:9px 10px}
+ #cpRange .campCols{grid-template-columns:1fr}
+ #cpRange .campDays{gap:3px}
+}
+@media(max-width:520px){
+ #modal:has(.campUI){padding:16px 13px}
+ .campUI,.campCell{font-size:14px}
+ .campWeek b,.campArrow{font-size:13px}
+ .campCols{gap:6px}
+ .campCell{gap:6px;padding:11px 7px}
+ .cpDate{min-width:0;font-size:13px}
+ .cpSeats,.cpSeats small{font-size:12px}
+ .campUI input[type=date],.campUI input[type=time]{font-size:14px;padding:7px 4px}
+ .campBlock{padding:10px}
+ .cpSlot b{font-size:13px}
+ .campFoot .outline{padding:6px}
+}
+
+.cpClock{display:grid;align-items:center;grid-template-columns:76px minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin:9px 0;font-weight:650}
+.campUI .cpClock select{font-weight:500;appearance:none;padding-right:27px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M2 2l5 5 5-5' stroke='%2323455b' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") right 9px center no-repeat}
+.campUI .cpClock select:disabled{opacity:.72;background:#edf2f6}
+.cpSummary{padding:7px 10px;border-radius:8px;font-size:14px;font-weight:600}
+.cpSummary:not(.cpWarning){background:#eef5fa;color:#174e6c}
+@media(max-width:390px){
+ .cpClock{grid-template-columns:61px minmax(0,1.35fr) minmax(0,1fr);gap:5px}
+ .campUI .cpClock select{font-size:14px;padding:6px 18px 6px 5px;background-position:right 4px center;background-size:11px}
+ .cpSummary{padding:6px 5px}
+}

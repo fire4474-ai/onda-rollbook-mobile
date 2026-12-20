@@ -1,0 +1,90 @@
+/* Signed-in navigation and explicit print/undo affordances */
+header #rollbookHome{color:inherit;text-align:left;max-width:100%;min-width:0;justify-content:flex-start;min-height:44px}
+header #rollbookHome:disabled{opacity:1}
+header #rollbookHome:hover{background-color:#ffffff12}
+#rollbookHome svg{flex-shrink:0}
+#rollbookHome strong{max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:inherit}
+header .bar{height:auto;min-height:76px;gap:8px;flex-wrap:wrap}
+header .bar>.right{margin-left:auto;flex-wrap:wrap;max-width:100%}
+footer .right{flex-wrap:wrap;gap:6px 12px;max-width:100%}
+#undoInfo{font-size:14px;color:#5b6f80}
+#undo,#printCurrent{min-height:44px;color:#126454;font-size:15px}
+#undo:disabled{opacity:1;color:#7b8995;text-decoration:none}
+#lessonDebt[hidden],#lessonAudit[hidden],#auditNumber[hidden],#lessonAudit:not([hidden])+#area{display:none!important}
+#lessonDebt{width:100%;padding:10px 16px;min-height:51px;justify-content:flex-start;gap:9px;flex-wrap:wrap;font-size:16px;text-align:left;margin:12px 0;border:1px solid #efcec2;border-radius:14px;background:#fff6f1;color:#853822}
+#lessonDebt:hover{background:#ffede4}
+.sideBoards #lessonDebt{margin:0;gap:6px;padding:11px 12px;font-size:15px;min-width:0}
+.sideBoards #debtNumber{padding:2px 7px}
+.sideBoards .laShow{white-space:nowrap}
+.laFlag,#debtNumber,#auditNumber{font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:20px;font-size:14px;font-weight:700}
+.laFlag{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border:2px solid currentColor}
+#debtNumber{color:white;background:#a63e2b;padding:2px 10px}
+#auditNumber{background:#ffede8;padding:3px 9px;color:#9c3827}
+.laShow{margin-left:auto;font-size:14px}
+#studentBox #auditBtn{gap:7px;color:#0c6857;border-color:#9cc9be}
+#studentBox #auditBtn[aria-expanded=true]{background:#e1f4ec;border-color:#27886f}
+#lessonAudit{overflow:hidden;border:1px solid #d9e2e8;background:#fff;border-radius:16px;scroll-margin-top:8px;font-size:16px;font-variant-numeric:tabular-nums}
+.laHead,.laTabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 20px}
+.laHead div{flex:1;min-width:155px;overflow-wrap:anywhere}
+.laHead h2{margin:0 0 3px;font-size:20px;line-height:1.4}
+.laHead span,#lessonAudit small,.laNotes{color:#51687c;font-size:14px;font-weight:400}
+.laTabs{padding-top:0;gap:7px}
+.laTabs button{background:#eff3f7;min-height:44px;padding:6px 14px;color:#445a70;gap:3px;font-size:15px}
+.laTabs button b{margin-left:4px}
+.laTabs button:hover{background:#dfeaf0}
+.laTabs button[aria-pressed=true]{background:var(--ink);color:white}
+.laIntro,.laWarn{margin:0 20px 14px;font-size:15px;color:#435d71}
+.laIntro strong{margin-right:8px;color:var(--ink)}
+.laWarn{color:#805212}
+.laEmpty{padding:27px 12px;margin:0;border-top:1px solid var(--line);text-align:center;color:#52677b}
+#lessonAudit table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:16px}
+#lessonAudit th,#lessonAudit td{border-top:1px solid var(--line);padding:11px 8px;text-align:center}
+#lessonAudit thead th{background:#f4f7fa;font-size:15px;color:#4c6375;font-weight:600}
+#lessonAudit th:first-child{width:27%;text-align:left;padding-left:20px}
+#lessonAudit th:nth-child(2){width:22%}
+#lessonAudit small{display:block;overflow-wrap:anywhere}
+#lessonAudit [data-la-row]{font-size:17px;font-weight:700;text-decoration:underline;text-decoration-color:#a3c7be;text-underline-offset:4px;color:#0a6756;overflow-wrap:anywhere;text-align:left;justify-content:flex-start;min-height:35px}
+#lessonAudit td b{display:inline-block;padding:4px 9px;border-radius:6px}
+.laMinus{color:#a53628;background:#ffede7}
+.laPlus{color:#195d96;background:#eaf3ff}
+.laNotes{padding:13px 20px;border-top:1px solid var(--line);line-height:1.65}
+@media(max-width:800px){
+ header .bar{min-height:62px;padding-block:6px}
+ #rollbookHome strong{max-width:77vw}
+}
+@media screen and (max-width:710px){
+ #lessonDebt{gap:6px;padding:10px;font-size:15px}
+ #debtNumber{padding:2px 7px}
+ .laHead{padding:13px 12px}
+ .laHead .outline{padding:5px 9px;font-size:14px;min-height:42px}
+ .laHead h2{font-size:18px}
+ .laTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 11px 12px}
+ .laTabs button{font-size:14px;padding:5px 2px;gap:1px}
+ .laIntro,.laWarn{margin:0 13px 12px;line-height:1.55}
+ .laIntro strong{display:block;margin-bottom:3px}
+ #lessonAudit table,#lessonAudit tbody{display:block}
+ #lessonAudit thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #lessonAudit tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding:9px 10px 13px}
+ #lessonAudit th:first-child,#lessonAudit .laPeriod{grid-column:span 2;width:auto;align-self:center;padding:0 4px 7px}
+ #lessonAudit th,#lessonAudit td{padding:0;border:0}
+ #lessonAudit [data-la-row]{min-height:42px}
+ #lessonAudit .laPeriod{text-align:right;font-size:15px}
+ #lessonAudit td[data-label]{padding:7px 0 6px;background:#f5f8fa;font-weight:600}
+ #lessonAudit td[data-label]::before{content:attr(data-label);display:block;font-size:14px;color:#536779;font-weight:400;margin-bottom:5px}
+ #lessonAudit td b{padding:0 5px}
+ .laNotes{padding:12px}
+}
+@media screen and (max-width:425px){
+ footer .right{width:100%;justify-content:space-between;gap:6px}
+ #undoInfo{font-size:13px}
+ #undo,#printCurrent{font-size:14px}
+ #studentBox .mcExtras{width:100%}
+ #studentBox #auditBtn{min-height:44px}
+}
+@media print{
+ #lessonDebt,#directorDashboard,#usageNotice,#firstSteps,#lessonAudit .laTabs,.laHead button,.laNotes,#rollbookInstallHelp{display:none!important}
+ #lessonAudit{border:0;overflow:visible;print-color-adjust:exact}
+ #lessonAudit tr{break-inside:avoid}
+ #lessonAudit th,#lessonAudit td{padding:4px}
+ #lessonAudit [data-la-row]{text-decoration:none;color:var(--ink);min-height:28px}
+}

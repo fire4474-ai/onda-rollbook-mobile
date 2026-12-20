@@ -1,0 +1,37 @@
+#todayBoard{margin:12px 0 10px;padding:12px 15px;border-radius:16px;background:#f1f8f7;border:1px solid #cfe5e1;line-height:1.48;color:#183e46}
+#todayBoard[hidden],#tbList[hidden]{display:none!important}
+.tbHead,.tbTabs,.tbLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tbHead h2{margin:0 8px 0 0;font-size:15px;color:#194e51}
+.tbTabs{flex:1 1 auto}
+.tbTabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:7px 12px;background:#fff;border:1px solid #d6e5e3;border-radius:11px;font-weight:600;font-size:14px;color:#21434e;white-space:normal;word-break:keep-all}
+.tbTabs button b{color:#096759;font-size:15px;white-space:nowrap}
+.tbTabs [data-tb="last"],.tbTabs [data-tb="waiting"]{background:#fff8ec;border-color:#efdbbb}
+.tbTabs [data-tb="last"] b,.tbTabs [data-tb="waiting"] b{color:#874908}
+.tbTabs button[aria-expanded=true],.tbTabs button[aria-expanded=true] b{color:white;background:#14635e;border-color:#14635e}
+#tbList{margin-top:10px;background:white;border-radius:12px;max-height:min(50vh,410px);overflow:auto;overscroll-behavior:contain}
+#tbList .ticket .right{justify-content:flex-start}
+#tbList .ticket small{display:block;margin:5px 0}
+.tbLine{justify-content:space-between;border-bottom:1px solid #e6eeed;padding:7px 14px;font-size:14px;overflow-wrap:anywhere}
+.tbLine:last-child{border-bottom:0}
+.tbLine>b{font-size:16px}
+.tbLine small{font-weight:500;font-size:13px;color:#48616a;margin-left:4px}
+.tbLine button.tbGo{display:inline-block;color:#006959;background:#f1f8f7;border:0;min-height:36px;padding:6px 10px;font-weight:700;white-space:normal}
+.tbArchive>summary{cursor:pointer;padding:15px 18px;font-weight:700;list-style:revert;color:#3d5669;font-size:14px}
+.tbArchive[open]>summary{border-bottom:1px solid var(--line)}
+.tbArchive .changeBoard{margin:0;border:none}
+#teacherMailOpen.mailNew,#directorMail.mailNew{color:#703d02;border:1px solid #e1bb70;background:#fff1ce}
+#teacherMailOpen,#directorMail{height:auto;white-space:normal;word-break:keep-all;line-height:1.55}
+#planFinal{width:100%;margin-top:8px}
+@media(max-width:620px){
+ #teacherMailOpen.mailNew::after{display:none}
+ #todayBoard{padding:12px 10px}
+ .tbHead h2{font-size:14px;width:100%}
+ .tbTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+ .tbTabs button{width:100%;padding:8px 4px;font-size:13px;min-height:44px;height:100%;gap:4px}
+ .tbTabs button:last-child:nth-child(odd){grid-column:1/-1}
+ .tbTabs button b{font-size:14px}
+ .tbLine{gap:4px;padding:9px 10px}
+ .tbLine>div{font-size:13px}
+ #tbList .ticket{padding:12px}
+}
+@media print{#todayBoard,.tbArchive{display:none!important}}

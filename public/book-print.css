@@ -1,0 +1,92 @@
+#bookSheet{display:none}
+@page{size:A4 portrait;margin:14mm 13mm}
+@media print{
+ body.printingBook>:not(#bookSheet){display:none!important}
+ body.printingBook,body.lessonPrinting{min-width:0!important;background:white;padding:0;margin:0;color:#18334b;line-height:1.4}
+ #bookSheet,#lessonParent{display:block;background:white;font-size:10pt;line-height:1.4;color:#17354d;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .printHeading{display:flex;align-items:flex-end;justify-content:space-between;gap:5mm;border-bottom:1.6pt solid #17354d;padding-bottom:3.5mm;margin-bottom:5mm;break-after:avoid}
+ .printHeading>div:last-child{font-weight:600;color:#3a5467;text-align:right;white-space:pre-wrap;padding-bottom:.4mm}
+ .printSchool,body.lessonPrinting #lessonParent .lc-overline{font-weight:700;font-size:10pt;color:#086d5a;letter-spacing:.15pt}
+ .printHeading h1,body.lessonPrinting #lessonParent h3{font-size:18pt;line-height:1.3;letter-spacing:-.5pt;margin:1mm 0 0;font-weight:750;overflow-wrap:anywhere}
+ .printNumbers{display:flex;border:1px solid #d6e1e6;border-radius:2mm;align-items:center;margin-bottom:4mm;padding:2.5mm 0;break-after:avoid}
+ .printNumbers div{flex:1;text-align:center;font-size:9pt;color:#3e5465}
+ .printNumbers div+div{border-left:1px solid #d6e1e6}
+ .printNumbers b{margin:0 .8mm;color:#17354d;font-size:13pt}
+ #bookSheet table{width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.35;font-size:10pt;color:#18344c}
+ #bookSheet thead{display:table-header-group;break-inside:avoid;break-after:avoid}
+ #bookSheet tr{break-inside:avoid;page-break-inside:avoid}
+ #bookSheet td,#bookSheet th{padding:2.4mm 1.3mm;border-bottom:.55pt solid #ccdae1;text-align:center;font-weight:400;overflow-wrap:anywhere}
+ #bookSheet thead th{background:#eaf1f5;font-size:9pt;font-weight:700;color:#2c4c60;border-top:.65pt solid #aec0cc}
+ #bookSheet tbody tr:nth-child(even){background:#f8fafb}
+ #bookSheet .sectionTitle{padding:4.5mm 0 2mm;background:white;border:none;text-align:left;color:#163a52;font-size:12pt;letter-spacing:-.2pt}
+ #bookSheet .sectionTitle small{font-size:9pt;margin-left:2mm;color:#567080}
+ #bookSheet .roll th:first-child,#bookSheet .people th:first-child{width:11mm}
+ #bookSheet .roll th:nth-child(2){width:18mm}
+ #bookSheet .roll th:nth-child(3){width:26mm}
+ #bookSheet .roll th:nth-child(4){width:43mm}
+ #bookSheet .roll td:nth-child(4){font-size:9pt;color:#3a5366}
+ #bookSheet .roll td:nth-child(n+5){padding:0;border-left:.4pt solid #e0e7eb;font-size:8.5pt}
+ .roll .stamp{display:flex;min-height:9.7mm;align-items:center;justify-content:center}
+ .roll td:has(.selected),#bookSheet .roll th:has(.selected){background:#e4f4f0;color:#0c6756}
+ #bookSheet .roll th:has(.selected){box-shadow:inset 0 -1.4pt #087264}
+ #bookSheet .dash{color:#a7b7c0}
+ #bookSheet .mark{display:inline-block;background:none;width:auto;height:auto;border:0;font:700 13pt/1.1 Arial,sans-serif}
+ .printKey,.printFoot{font-size:8.5pt;text-align:right;color:#425e70;margin:2.8mm 0;break-before:avoid}
+ .printFoot{padding-top:3mm;border-top:.6pt solid #c7d5dc;text-align:left;margin-top:5mm}
+ #bookSheet .makeups th:first-child:not(.sectionTitle){width:30mm}
+ #bookSheet .makeups{font-size:9.5pt}
+ #bookSheet .weekTable td{padding:1.6mm 1mm}
+ #bookSheet .weekTable td small{display:block;font-size:8pt}
+ #bookSheet .weekTable td:first-child{font-weight:700}
+ #bookSheet .weekTable td:first-child small{font-weight:400;color:#4b6271}
+ #bookSheet .people th:nth-child(2){width:40mm}
+ #bookSheet .people td:last-child{text-align:left}
+ #bookSheet.auditSheet td,#bookSheet.auditSheet th{width:auto}
+ #bookSheet.auditSheet th:first-child{width:40mm;text-align:left;padding-left:3mm}
+ #bookSheet.auditSheet th:nth-child(2){width:36mm}
+ #bookSheet.auditSheet small{display:block;color:#486274;font-size:8pt}
+ #bookSheet.auditSheet tbody th span{font-weight:700}
+ #bookSheet .laIntro,#bookSheet .laWarn{font-size:9.5pt;margin:0 0 4mm;break-after:avoid}
+ #bookSheet .laIntro strong{display:block;font-size:13pt;margin-bottom:1mm}
+ #bookSheet .laMinus{background:none;color:#9e341e}
+ #bookSheet .laPlus{background:none;color:#075b51}
+ #bookSheet .mcGrid,#bookSheet .mcProgress,#bookSheet .mcDays,#bookSheet .mcDow{padding:0;margin:0;border-radius:0}
+ #bookSheet .mcProgress{margin-bottom:4mm}
+ #bookSheet .mcProgress .mcLine{border:0;padding:0 0 1.5mm;display:flex}
+ #bookSheet .mcProgress .mcLine span,#bookSheet .mcSchedule{font-size:9.5pt}
+ #bookSheet .mcMetrics{display:grid;grid-template-columns:repeat(4,1fr);padding:2mm 0;border-radius:2mm}
+ #bookSheet .mcMetric{display:flex;flex-direction:row;gap:2mm}
+ #bookSheet .mcMetric span{font-size:9pt}
+ #bookSheet .mcMetric strong{font-size:12pt}
+ #bookSheet .mcNotes,#bookSheet .mcUnit{display:block!important;font-size:8.5pt;color:#475d70;margin-top:2.5mm;line-height:1.45}
+ #bookSheet .mcDow span{padding:2.5mm 0;font-size:10pt}
+ #bookSheet .mcDays{border-left:.6pt solid #cddae0}
+ #bookSheet .mcDays>*{border-bottom:.6pt solid #cddae0!important;border-right:.6pt solid #cddae0!important;padding:1.6mm 1.1mm;min-height:30mm;box-shadow:none;border-radius:0;gap:1.5mm}
+ #bookSheet .mcDays:has(>:nth-child(36))>*{min-height:26mm}
+ #bookSheet .mcDays:not(:has(>:nth-child(29)))>*{min-height:37mm}
+ #bookSheet .mcDays .mcNum{height:auto;min-width:0;font-size:11pt}
+ #bookSheet .mcLabels{display:flex;flex-direction:column;align-items:stretch;gap:.6mm;width:100%}
+ #bookSheet .mcChip{font-size:8.6pt;font-weight:600;text-align:center;padding:.25mm .5mm;line-height:1.25;border-radius:1mm}
+ #bookSheet .mcShort{display:none}
+ #bookSheet .personal{border:none;overflow:visible}
+ #bookSheet .personal .top,#bookSheet .calHint{display:none}
+ #bookSheet .calSummary{font-size:9pt;padding:0 0 3mm}
+ #bookSheet .calGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+ #bookSheet .calCell{min-height:25mm;font-size:10pt}
+ #bookSheet .calDay{display:block;text-align:center}
+ #bookSheet .calEvent{display:block;font-size:8pt;min-height:0}
+ body.lessonPrinting #lessonParent{padding:0;margin:0;border:0}
+ body.lessonPrinting #lessonParent h3{border-bottom:1.6pt solid #17354d;padding-bottom:3.5mm;margin-bottom:4mm}
+ body.lessonPrinting #lessonParent p{font-size:11pt;margin-bottom:3mm}
+ body.lessonPrinting #lessonParent .lc-legend{font-size:9pt;margin-bottom:5mm}
+ body.lessonPrinting #lessonParent .lc-calendars{display:block}
+ body.lessonPrinting #lessonParent .lc-month{border:0;padding:0;margin:0 0 4mm}
+ body.lessonPrinting #lessonParent h4{font-size:12pt;margin:2mm 0}
+ body.lessonPrinting #lessonParent .lc-grid{gap:1mm}
+ body.lessonPrinting #lessonParent .lc-grid>b{background:#ebf1f5;padding:2mm 0;font-size:9.5pt}
+ body.lessonPrinting #lessonParent .lc-date{border:.6pt solid #d5e0e7;border-radius:1mm;min-height:26mm;gap:1mm}
+ body.lessonPrinting #lessonParent .lc-month:not(:only-child) .lc-date{min-height:20mm}
+ body.lessonPrinting #lessonParent .lc-date b{font-size:11pt}
+ body.lessonPrinting #lessonParent .lc-date small{font-size:9pt}
+ body.lessonPrinting #lessonParent p.lessonHelp{font-size:9pt;color:#475f70}
+}

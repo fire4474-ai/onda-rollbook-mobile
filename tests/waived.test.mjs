@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {apiKit,newRow,patch,kst} from './kit.mjs';
+test('waiving and reversing absence is distinct from legacy completion and preserves other subjects',async()=>{
+ const x=apiKit(),d=await x.director(),pw=crypto.randomUUID();
+ const day='2026-12-15',prior='2026-12-08',future='2026-12-22';
+ const r=newRow(1,crypto.randomUUID(),'가상 학생',0,2,'2026-12-01',900);
+ const other=newRow(2,crypto.randomUUID(),'가상 학생 2',1,2,'2026-12-01',900);
+ r.marks={[prior]:'o',[day]:'x',[future]:'x'};
+ await x.mutate(b=>{b.db.push(r,other)});
+ await d('issue',{label:'수학',mask:2,login:'math',password:pw});
+ const math=await x.login({login:'math',pass:pw});await math('read');
+ const waive=(before,date,mark='n')=>patch(before,{...before,marks:{...before.marks,[date]:mark}},x.head().rev);
+ await math('save',waive(r,day),403);
+ await d('save',waive(r,day));
+ let b=await x.fetchBook();
+ assert.deepEqual(b.db[0].marks,{[prior]:'o',[day]:'n',[future]:'x'});
+ assert.deepEqual(b.db[1],other);
+ await d('save',waive(b.db[0],day,'x'));
+ b=await x.fetchBook();assert.equal(b.db[0].marks[day],'x');
+ await d('save',waive(b.db[0],future));
+ b=await x.fetchBook();assert.equal(b.db[0].marks[future],'n');
+ const k={id:1,name:r.name,sub:0,from:day,date:'2026-12-17',start:960,length:50};
+ await x.mutate(b=>b.bookings.push(k));
+ b=await x.fetchBook();const change=waive(b.db[0],day);
+ change.delta.rows[0].before.bookings.push(k);
+ const broken=structuredClone(change);broken.delta.rows[0].after.bookings.push(k);
+ await d('save',broken,422);assert.equal((await x.fetchBook()).bookings.length,1);
+ await d('save',change);
+ b=await x.fetchBook();assert.deepEqual(b.bookings,[]);assert.equal(b.db[0].marks[day],'n');
+ const saved=await d('backup');const y=apiKit(),e=await y.director();
+ const preview=await e('restore',{rev:y.head().rev,archive:saved});
+ await e('restore',{rev:preview.rev,archive:saved,confirm:true});
+ assert.deepEqual((await e('backup')).data,saved.data);
+ x.sql.close();y.sql.close()
+});
+test('restore rejects duplicate makeup links and an emptied but previously edited classroom',async()=>{
+ const x=apiKit(),d=await x.director(),day='2026-12-15';
+ const r=newRow(1,crypto.randomUUID(),'연습',0,2,'2026-12-01',900);r.marks[day]='x';
+ await x.mutate(b=>{b.db.push(r);b.bookings.push({id:1,name:r.name,sub:0,from:day,date:'2026-12-17',start:960,length:50})});
+ const backup=await d('backup'),y=apiKit(),e=await y.director(),bad=structuredClone(backup);
+ bad.data.bookings.push(bad.data.bookings[0]);
+ await e('restore',{rev:y.head().rev,archive:bad,confirm:true},422);
+ assert.equal((await y.fetchBook()).db.length,0);
+ const z=apiKit(),q=await z.director();
+ const start=await z.fetchBook();
+ const changed={...start.settings[0],limit:7};
+ await q('save',{clientRev:z.head().rev,delta:{rows:[],rooms:[{sub:0,before:start.settings[0],after:changed}]}});
+ await q('save',{clientRev:z.head().rev,delta:{rows:[],rooms:[{sub:0,before:changed,after:start.settings[0]}]}});
+ assert.deepEqual(await z.fetchBook(),start);
+ await q('restore',{rev:z.head().rev,archive:backup,confirm:true},409);
+ x.sql.close();y.sql.close();z.sql.close()
+});

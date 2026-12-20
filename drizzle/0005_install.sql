@@ -1,0 +1,7 @@
+CREATE TABLE onda_install(
+ marker TEXT PRIMARY KEY,
+ owner TEXT NOT NULL UNIQUE REFERENCES members(id),
+ recovery TEXT NOT NULL,
+ tries INTEGER DEFAULT 0 NOT NULL,
+ until_ms INTEGER DEFAULT 0 NOT NULL
+);

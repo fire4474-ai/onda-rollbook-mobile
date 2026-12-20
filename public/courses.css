@@ -1,0 +1,41 @@
+/* Director catalog and individual enrollment corrections. */
+#courseTabs{min-width:0;max-width:100%}
+#courseTabs button{max-width:100%;overflow-wrap:anywhere}
+#coursesBtn{color:#115747;border-color:#b5d3cb;background:#e2f2ec}
+#coursesBtn:hover{background:#cde7de}
+.coursePanel,.courseSummary,.courseSuccess,.courseLine,.courseCampTools,.courseRemove,.coursePair{overflow-wrap:anywhere;word-break:keep-all}
+.coursePanel .primary{margin:0 0 6px}
+.courseLine{display:flex;align-items:center;gap:6px;padding:13px 0;border-bottom:1px solid var(--line)}
+.courseLine>:first-child{flex:1;min-width:0}
+.courseLine button{flex:none;min-height:42px;font-size:14px;padding:0 8px}
+.courseLine b,.courseLine small,.courseSummary b,.courseSummary small{display:block}
+.courseLine small,.courseSummary small{color:#566a7a;font-size:13px;line-height:1.5;margin-top:3px}
+.courseRed,button.courseRed{color:var(--red)}
+button.courseRed:hover{background:#ffefed}
+.courseLinks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.courseLinks b{grid-column:1/-1;font-size:14px}
+.courseLinks button,.courseCampTools button{padding:6px;font-size:14px}
+.courseArchive{margin-top:14px;font-size:14px}
+.courseArchive summary{cursor:pointer;font-weight:600;line-height:2.6}
+.courseSuccess,.courseSummary{padding:13px 15px;border-radius:10px;margin:10px 0;font-size:15px}
+.courseSuccess{background:#e6f6ef;color:#125949;font-weight:700}
+.courseSummary{background:#f1f5f8}
+.courseRemove{margin-top:22px;border-top:1px solid var(--line);padding-top:18px;font-size:15px}
+.courseRemove p{font-size:14px;margin:6px 0 12px}
+#courseErase,.courseCorrect{width:100%}
+#courseErase{border-color:#e3b8b8}
+.courseCorrect{margin-top:16px}
+.courseCampTools{display:flex;gap:6px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+.directoryCourses .coursePair{display:inline-flex;align-items:stretch;max-width:100%;border:1px solid #dbe3e9;border-radius:9px;overflow:hidden}
+.directoryCourses .coursePair>*{margin:0;border:0;border-radius:0;min-height:40px}
+.directoryCourses .coursePair>.subject{display:inline-flex;align-items:center;overflow-wrap:anywhere;font-size:14px}
+.directoryCourses .coursePair>[data-correct-course]{font-size:13px;color:#235876;white-space:nowrap;flex:none}
+@media(max-width:660px){
+ #courseTabs{flex:1 1 240px;gap:2px}
+ #courseTabs button{flex:1 0 auto;padding:0 6px}
+ .directorDashboard .right{gap:6px;width:100%}
+ .directorDashboard .right button{flex:1 1 auto;padding:6px 9px}
+ .directoryRow:has(.coursePair){flex-wrap:wrap}
+ .courseLine{gap:4px}
+ .courseLine button{padding:0 7px}
+}

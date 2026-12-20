@@ -1,0 +1,55 @@
+#reviewPanel{margin:12px 0;border:1px solid #e7d6af;border-radius:15px;overflow:hidden;background:#fff;box-shadow:0 2px 4px #39290004}
+#reviewPanel[hidden],#reviewBody[hidden],#reviewPast[hidden]{display:none!important}
+#reviewToggle{width:100%;justify-content:flex-start;text-align:left;border-radius:0;gap:10px;background:#fff8e9;color:#684718;padding:10px 16px;min-height:50px;font-size:16px}
+#reviewToggle:hover{background:#fff2d3}
+#reviewToggle svg{width:21px;height:21px;flex:none;color:#9a600d}
+#reviewCount{background:#94520a;border-radius:16px;color:white;font-weight:700;font-size:14px;padding:2px 10px;white-space:nowrap}
+#reviewCount:empty{display:none}
+#reviewPrompt{margin-left:auto;white-space:nowrap;font-size:14px}
+#reviewToggle::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin:0 2px 0 0;flex:none}
+#reviewToggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#reviewPanel button:focus-visible{outline-offset:-3px}
+.rvTabs{padding:10px 12px;display:flex;gap:6px;overflow:auto;border-top:1px solid #ebe4d6}
+.rvTabs button{font-size:14px;color:#52657a;white-space:nowrap;min-height:36px;padding:6px 12px;background:#f2f5f8;border-radius:20px}
+.rvTabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.rvList{max-height:min(480px,55vh);overflow-y:auto}
+button.rvItem{display:flex;justify-content:space-between;width:100%;gap:14px;text-align:left;padding:13px 17px;border-radius:0;border-top:1px solid var(--line)}
+.rvItem:hover{background:#f9fafb}
+.rvMain{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.rvMain b,.rvPerson strong{font-size:17px}
+.rvKind{font-size:14px;display:inline-block;color:#795616;margin-left:10px}
+.rvMain small,.rvReply small,#reviewForm small{font-size:14px;color:#526578;font-weight:400}
+.rvMain small{line-height:1.5;word-break:keep-all}
+.rvStatus{padding:4px 10px;font-weight:600;font-size:14px;white-space:nowrap;border-radius:8px;background:#f2f4f6;color:#546577}
+.rvStatus.reviewed,.rvStatus.resolve,.rvStatus.distinct{color:#096852;background:#ddf3ed}
+.rvStatus.discuss{color:#1d5a93;background:#e3efff}
+.rvFoot{margin:0;padding:9px 16px;font-size:14px;color:#546577;border-top:1px solid var(--line);word-break:keep-all}
+#modal:has(#reviewForm){width:min(510px,95vw);max-height:92dvh;overflow:auto}
+#reviewForm{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
+#reviewForm p{margin:7px 0 12px;line-height:1.55;color:#4b6174}
+.rvPerson{border-top:1px solid var(--line);margin-top:8px;padding-top:15px}
+#reviewForm ul{max-height:185px;overflow:auto;margin:0 0 10px;list-style:none;padding:0 13px;border-radius:10px;background:#f4f7fa}
+#reviewForm li{padding:10px 0;display:grid;gap:2px;font-size:14px}
+#reviewForm li+li{border-top:1px solid var(--line)}
+#reviewForm fieldset{border:0;padding:0;display:grid;gap:6px;margin:17px 0 11px;min-width:0}
+#reviewForm legend{font-weight:700;margin-bottom:7px;font-size:15px}
+#reviewForm fieldset label{display:flex;align-items:center;gap:10px;border:1px solid #d5dfe6;margin:0;border-radius:10px;padding:10px 12px;background:white;min-height:44px;cursor:pointer;font-size:15px;font-weight:500}
+#reviewForm fieldset label:has(input:checked){border-color:var(--green);background:#eef9f6;color:#08634d;font-weight:700}
+#reviewForm input[type=radio]{width:17px;height:17px;margin:0;accent-color:var(--green);flex:none}
+#reviewNote{width:100%;display:block;font:inherit;font-size:16px;padding:10px;border-radius:9px;border:1px solid #cad5df;resize:vertical;color:var(--ink)}
+#reviewForm .rvExplain{font-size:14px;color:#526578}
+.rvReply{padding:10px 12px;border-left:3px solid #4e9a87;background:#f0f8f6;font-size:15px;margin:8px 0}
+.rvReply small{display:block}
+#reviewForm .rvReply p{white-space:pre-wrap;margin:5px 0 0}
+@media(max-width:570px){
+ #reviewToggle{gap:7px;padding:10px;font-size:15px}
+ #reviewToggle svg{width:18px;height:18px}
+ #reviewCount{padding:1px 7px}
+ #reviewPrompt{font-size:14px}
+ button.rvItem{padding:11px 10px;gap:6px}
+ .rvKind{display:block;margin:3px 0 0}
+ .rvStatus{padding:3px 6px}
+ .rvFoot{padding:10px}
+ #modal:has(#reviewForm){padding:14px}
+}
+@media print{#reviewPanel,#reviewPast,#modal:has(#reviewForm){display:none!important}}

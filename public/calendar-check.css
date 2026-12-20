@@ -1,0 +1,26 @@
+#calendarCheck{background:#fff9ee;border:1px solid #e6c288;border-radius:14px;color:#603d10;margin:10px 0;padding:0 15px;line-height:1.55;overflow-wrap:anywhere;font-size:15px}
+#calendarCheck summary{padding:13px 0;cursor:pointer;font-weight:750}
+#calendarCheck .ccItem{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #ecd6b0}
+#calendarCheck .ccItem div{flex:1 1 210px}
+#calendarCheck small,#calendarCheck p{font-size:14px;display:block;line-height:1.55}
+#calendarCheck button{width:auto;min-height:42px}
+.calGrid .calHoliday{display:block;text-align:center;overflow-wrap:anywhere;background:#fbeae3;color:#8b3426;padding:4px 1px;margin:3px 0;border-radius:5px;font-size:14px;font-weight:650}
+.changePreview{display:grid;gap:8px;margin:14px 0;background:#f1f7f7;padding:14px;border:1px solid #c6e1df;border-radius:12px;color:#183c48;line-height:1.55;font-size:15px;overflow-wrap:anywhere}
+.changePreview div{display:grid;grid-template-columns:4.5em 1fr;gap:6px}
+.changePreview div:last-child{color:#075e51}
+.changePreview b{font-weight:700}
+.changePreview strong{color:#0a5b53}
+.ccWarn{display:block;color:#8a4714;font-size:14px;font-weight:650;line-height:1.5}
+@media print{#calendarCheck{display:none!important}}
+
+/* Confirmation summaries: only the meaningful changes are expanded initially. */
+.confirmDetails{margin:6px 0;line-height:1.65;overflow-wrap:anywhere}
+.confirmDetails>summary{cursor:pointer;font-weight:650;color:#245e68;padding:9px 0;min-height:40px;box-sizing:border-box}
+.confirmDetails>summary:focus-visible{outline:2px solid #147b78;outline-offset:2px;border-radius:4px}
+.confirmDetails[open]>summary{margin-bottom:6px}
+.confirmDetails>ul{margin:6px 0;padding-left:22px}
+.changePreview .confirmCount{font-weight:700}
+.changePreview .confirmDelta{grid-template-columns:minmax(5em,auto) 1fr;align-items:baseline}
+.changePreview .confirmDetails{border-top:1px solid #c6e1df;padding-top:6px;margin:0}
+.changePreview .confirmDetails>div{margin:7px 0 0}
+@media(max-width:480px){.changePreview .confirmDelta{grid-template-columns:1fr;gap:2px}}

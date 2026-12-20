@@ -1,0 +1,57 @@
+:root{font-family:system-ui,sans-serif;color:#19344b;background:#f5f7f9}
+*{box-sizing:border-box}
+[hidden]{display:none!important}body{margin:0}
+header{background:#162f47;color:#fff}header>div,main{max-width:1030px;margin:auto;padding:16px}
+header>div{display:flex;align-items:center;gap:10px;font-weight:700}
+h1{margin:10px 0;font-size:clamp(25px,5vw,38px);letter-spacing:-.04em}
+#calendarStatus{color:#455d6e;line-height:1.65}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 17px}
+.legend span,.date small{border-radius:5px;padding:2px 4px}
+.regular{background:#dcefe8;color:#145346}.closure{background:#fae8e2;color:#7f3727}.makeup{background:#e1ebfb;color:#224e85}
+#calendarMonths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:14px}
+.month{border:1px solid #dce5eb;border-radius:12px;padding:12px 9px;background:#fff}
+.month h2{font-size:19px;margin:0 0 9px 3px}
+.calendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.calendarGrid>b{font-size:13px;padding:5px 0;color:#496474}
+.date{border:1px solid #e5ebef;border-radius:5px;min-height:55px;padding:2px 1px;font-size:14px}
+.date>span{display:block;font-weight:650}.date small{display:block;font-size:11px;line-height:1.2;padding:2px 1px;margin-top:2px}
+#backToBook{border:1px solid #8699a8;color:white;font:inherit;background:transparent;border-radius:8px;padding:9px 10px;cursor:pointer;min-height:44px}
+@media(max-width:410px){header:has(#backToBook:not([hidden])) img{display:none}}
+.heading{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;justify-content:space-between}
+#yearPrint{padding:10px 15px;min-height:44px;border:1px solid #cadbd9;background:white;color:#126354;border-radius:9px;font:inherit;font-weight:650;cursor:pointer}
+#yearPrint:hover{background:#e8f6f1}
+.half,.months{display:contents}
+.yearLine,.yearNote{display:none}
+.date small{white-space:nowrap}
+@media(max-width:370px){main{padding:10px}.month{padding:10px 5px}.calendarGrid{gap:2px}.date{min-height:48px}}
+@page{size:A4 portrait;margin:13mm 12mm}
+@media print{
+ :root,body,main{margin:0;padding:0;background:white;max-width:none;color:#18344b;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header,.heading,#calendarDetails>.legend,main:has(#calendarDetails:not([hidden])) #calendarStatus{display:none}
+ #calendarMonths,.half{display:block}
+ .half+.half{break-before:page}
+ .yearLine{display:flex;gap:4mm;align-items:baseline;padding:1mm 0 3mm;margin-bottom:5mm;border-bottom:1pt solid #173853}
+ .yearLine strong{font-size:17pt;letter-spacing:-.6pt}
+ .yearLine b{font-size:10pt;color:#076450}
+ .yearLine .legend{margin:0 0 0 auto;font-weight:600;font-size:8.5pt;gap:2mm}
+ .months{display:grid;grid-template-columns:1fr 1fr;gap:5mm 6mm;grid-template-rows:repeat(3,77mm)}
+ .month{border:0;border-radius:0;padding:0;break-inside:avoid}
+ .month h2{font-size:12pt;margin:0 0 1.4mm;padding-left:2mm;border-left:2.5pt solid #16806e;line-height:1.1}
+ .calendarGrid{gap:.6mm;grid-template-rows:6mm;grid-auto-rows:9.8mm}
+ .calendarGrid>b{color:#405c6a;background:#edf3f6;padding:1mm 0;font-size:8pt}
+ .calendarGrid>b:nth-child(7){color:#914938}
+ .date{display:flex;flex-direction:column;justify-content:center;min-height:0;border:.45pt solid #dae4e9;border-radius:1mm;padding:0;line-height:1.05}
+ .date span{font-size:9pt}
+ .date small{font-size:7pt;line-height:1.15;font-weight:600;padding:0;margin:0 1px;border-radius:0}
+ .date:has(small){border-color:#acc7c0}
+ .date:has(.regular){background:#dcefe8}
+ .date:has(.closure){background:#fae8e2}
+ .date:has(.makeup){background:#e1ebfb}
+ .date:has(small+small) small{font-size:6.5pt}
+ .date:has(small+small+small) small{font-size:5.5pt}
+ .yearNote{display:block;font-size:8pt;margin:2mm 0 0;color:#475b6e}
+}
+@media print{
+ .date:has(small+small+small) span{font-size:8pt}
+ .date:has(small+small+small) small{line-height:1.03}
+}
