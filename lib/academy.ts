@@ -1,4 +1,4 @@
-import {cardSchema,cardVersion,cardPath} from './school-link.ts';
+import {tagSchema,cardSchema,cardVersion,cardPath} from './school-link.ts';
 import {retentionStart,cleanDueSchools,retentionStatus} from './retention.ts';
 import {schema as driveSchema} from './drive.ts';
 import {handleBook,dailyDrive} from './register.ts';
@@ -60,6 +60,7 @@ export class SchoolLedger{
    setup(state.storage,env);
    state.storage.sql.exec(driveSchema);
    state.storage.sql.exec(cardSchema);
+   state.storage.sql.exec(tagSchema);
    state.storage.sql.exec(ONDA_REVIEW_SQL);
    state.storage.sql.exec(ONDA_MESSAGE_SQL);
    state.storage.sql.exec("CREATE TABLE IF NOT EXISTS onda_book_written (school TEXT PRIMARY KEY);");
@@ -86,12 +87,12 @@ export class SchoolLedger{
   // Worker-only lookup. Never serialize an entire schools row.
   if(req.method==='GET'&&(path==='/internal/link'||path===cardPath)){
    const image=path===cardPath;
-   const col=image?'c.jpeg':'c.school IS NOT NULL AS ready';
+   const col=image?'c.jpeg':"c.school IS NOT NULL AS ready,COALESCE(r.tag,'') AS tag";
    const rows=this.state.storage.sql.exec('SELECT s.label,'+col+
-    ' FROM schools s LEFT JOIN school_link_card c ON c.school=s.id AND c.label=s.label AND c.version=? WHERE s.active=1 LIMIT 2',cardVersion).toArray();
+    ' FROM schools s LEFT JOIN school_link_card c ON c.school=s.id AND c.label=s.label AND c.version=? LEFT JOIN school_link_tag r ON r.school=s.id WHERE s.active=1 LIMIT 2',cardVersion).toArray();
    if(rows.length!==1)return new Response(null,{status:404});
    const row=rows[0];
-   if(!image)return Response.json({label:row.label,ready:!!row.ready});
+   if(!image)return Response.json({label:row.label,ready:!!row.ready,tag:row.tag});
    if(typeof row.jpeg!=='string')return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
    const data=atob(row.jpeg),bytes=new Uint8Array(data.length);
    for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i);
@@ -103,7 +104,7 @@ export class SchoolLedger{
    const check=await retentionStatus(this.db);
    return Response.json({version:'3.3',marker,ready:check.ready,from:check.from,alarm:(await this.state.storage.getAlarm())!==null},{headers:publicCalendarHeaders})
   }
-  if(path==='/api/book'&&req.method==='POST')return handleBook(req,this.db,this.env.KASI_HOLIDAY_SERVICE_KEY,this.env.ONDA_BOOT);
+  if(path==='/api/book'&&req.method==='POST')return handleBook(req,this.db,this.env.KASI_HOLIDAY_SERVICE_KEY,this.env.ONDA_BOOT,true);
   if(path==='/api/parent-calendar'&&req.method==='POST'){
    try{
     if(!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length'))>180)throw Error();

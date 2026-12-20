@@ -1,10 +1,11 @@
 // Only the label registered for this installation is public. No book, user,
 // recovery data, installation secret or URL parameters enter the template.
-export type SchoolLink={label:string;ready:boolean};
+export type SchoolLink={label:string;ready:boolean;tag?:string};
 export const cardPath='/api/school-card.jpg';
 export const legacyCard='/onda-rollbook-share-v1.jpg';
 export const manifestPath='/rollbook.webmanifest';
 export const cardVersion=2;
+export const tagSchema='CREATE TABLE IF NOT EXISTS school_link_tag (school TEXT PRIMARY KEY,tag TEXT NOT NULL)';
 export const cardSchema='CREATE TABLE IF NOT EXISTS school_link_card (school TEXT PRIMARY KEY,label TEXT NOT NULL,version INTEGER NOT NULL,jpeg TEXT NOT NULL)';
 
 function escapeHtml(value:string){
@@ -13,8 +14,10 @@ function escapeHtml(value:string){
 export function brandedPage(source:string,origin:string,info:SchoolLink){
  const label=escapeHtml(info.label);
  const title=label+' 출석부';
- const home=escapeHtml(origin)+'/';
- const image=escapeHtml(origin+cardPath+'?v='+cardVersion);
+ // Only a server-issued revision is added. Never reflect caller query strings.
+ const tag=info.tag&&/^[0-9a-f]{16}$/.test(info.tag)?info.tag:'';
+ const home=escapeHtml(origin+'/'+(tag?'?card='+tag:''));
+ const image=escapeHtml(origin+cardPath+'?v='+cardVersion+(tag?'&card='+tag:''));
  const tags=[
   '<meta property="og:site_name" content="'+label+'">',
   '<meta property="og:title" content="'+title+'">',

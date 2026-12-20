@@ -2056,7 +2056,7 @@ async function recoverOwner(db:D1Database,body:Record<string,unknown>){
  return reply({code:owner.handle.split('/')[0],login:owner.handle.split('/')[1]})
 }
 
-export async function handleBook(req:Request,db:D1Database|undefined,holidayServiceKey?:string,driveSecret=''){
+export async function handleBook(req:Request,db:D1Database|undefined,holidayServiceKey?:string,driveSecret='',webCards=false){
  try{
  if(!db)return reply({error:'저장소 연결을 확인해 주세요.'},503);
  if(req.method!=='POST'||req.headers.get('x-rollbook')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('sec-fetch-site')==='cross-site')deny();
@@ -2091,15 +2091,49 @@ export async function handleBook(req:Request,db:D1Database|undefined,holidayServ
  }
  const p=await db.prepare("SELECT m.*,l.handle FROM sessions x JOIN members m ON x.member=m.id JOIN schools s ON s.id=m.school LEFT JOIN logins l ON l.member=m.id WHERE x.digest=? AND x.expires>? AND s.active=1").bind(token,Date.now()).first<Person&{handle:string}>();
  if(!p)return reply({error:'로그인이 필요해요.'},401);
+ if(body.action==='schoolLink'){
+  if(!webCards||body.stamp!==p.stamp)deny();
+  const info=await db.prepare("SELECT s.label,COALESCE(t.tag,'') AS tag,c.school IS NOT NULL AS ready FROM schools s LEFT JOIN school_link_tag t ON t.school=s.id LEFT JOIN school_link_card c ON c.school=s.id AND c.label=s.label AND c.version=? WHERE s.id=? AND s.active=1").bind(cardVersion,p.school).first();
+  if(!info)deny();
+  return reply(info)
+ }
+ if(body.action==='renameSchool'){
+  if(!owns(p)||body.stamp!==p.stamp)deny();
+  if(text.length>182000||typeof body.label!=='string'||typeof body.previous!=='string')invalid();
+  const label=body.label.normalize('NFC').trim().replace(/ +/g,' ');
+  if(!label||label.length>40||/[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(label)||!/[\p{L}\p{N}]/u.test(label))
+   reject(422,'학원 이름은 한글, 영문 또는 숫자를 포함해 40자 이내로 입력해 주세요.');
+  if(body.previous===label)reject(422,'현재 학원 이름과 같아요.');
+  if(webCards&&(!validCard(body.jpeg)||typeof body.tag!=='string'))reject(422,'새 공유 그림을 만들지 못했어요. 다시 시도해 주세요.');
+  const tag=webCards?uuid().replaceAll('-','').slice(0,16):'';
+  // Compare the old name and revision inside the transaction. The ID, book,
+  // attendance revision, logins and backup keys never change on a rename.
+  const tagGuard=webCards?" AND COALESCE((SELECT tag FROM school_link_tag WHERE school=schools.id),'')=?":"";
+  const update=db.prepare("UPDATE schools SET label=? WHERE id=? AND active=1 AND label=? AND EXISTS(SELECT 1 FROM members WHERE id=? AND school=schools.id AND role='director' AND stamp=?)"+tagGuard)
+   .bind(label,p.school,body.previous,p.id,p.stamp,...(webCards?[body.tag as string]:[]));
+  // The single-school SQLite adapter runs every statement in this batch
+  // synchronously. changes() propagates a failed comparison to both upserts.
+  const ops=[update];
+  if(webCards){
+   ops.push(db.prepare('INSERT INTO school_link_card(school,label,version,jpeg) SELECT ?,?,?,? WHERE changes()=1 ON CONFLICT(school) DO UPDATE SET label=excluded.label,version=excluded.version,jpeg=excluded.jpeg')
+    .bind(p.school,label,cardVersion,body.jpeg as string));
+   ops.push(db.prepare('INSERT INTO school_link_tag(school,tag) SELECT ?,? WHERE changes()=1 ON CONFLICT(school) DO UPDATE SET tag=excluded.tag').bind(p.school,tag))
+  }
+  const changed=await db.batch(ops);
+  if(!changed[0].meta.changes)reject(409,'다른 기기에서 이름이 바뀌었어요. 새 이름을 확인한 뒤 다시 시도해 주세요.');
+  return reply({label,tag,ready:webCards})
+ }
  if(body.action==='saveSchoolCard'){
   if(!owns(p)||body.stamp!==p.stamp)deny();
   if(text.length>181000||typeof body.label!=='string'||!validCard(body.jpeg))invalid();
-  // Keep one public asset per installation, outside all attendance revisions,
-  // archives and restores. Do not overwrite an already prepared image.
-  const label=await db.prepare('SELECT label FROM schools WHERE id=? AND active=1').bind(p.school).first<{label:string}>();
-  if(!label||label.label!==body.label)deny();
-  await db.prepare('INSERT INTO school_link_card(school,label,version,jpeg) VALUES(?,?,?,?) ON CONFLICT(school) DO UPDATE SET label=excluded.label, version=excluded.version, jpeg=excluded.jpeg WHERE school_link_card.label<>excluded.label OR school_link_card.version<excluded.version')
-   .bind(p.school,label.label,cardVersion,body.jpeg as string).run();
+  if(!webCards)deny();
+  // A first-login image prepared before a rename must not replace a new card.
+  const saved=await db.prepare("INSERT INTO school_link_card(school,label,version,jpeg) SELECT s.id,s.label,?,? FROM schools s JOIN members m ON m.school=s.id WHERE s.id=? AND s.label=? AND s.active=1 AND m.id=? AND m.stamp=? AND m.role='director' ON CONFLICT(school) DO UPDATE SET label=excluded.label,version=excluded.version,jpeg=excluded.jpeg WHERE school_link_card.label<>excluded.label OR school_link_card.version<excluded.version")
+   .bind(cardVersion,body.jpeg as string,p.school,body.label,p.id,p.stamp).run();
+  if(!saved.meta.changes){
+   const current=await db.prepare('SELECT label FROM schools WHERE id=? AND active=1').bind(p.school).first<{label:string}>();
+   if(current?.label!==body.label)reject(409,'학원 이름이 바뀌었어요. 새로고침해 주세요.')
+  }
   return reply({ready:true})
  }
  if(typeof body.action==='string'&&body.action.startsWith('drive')){
