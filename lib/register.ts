@@ -1,3 +1,5 @@
+import {driveRequest,driveTick} from './drive.ts';
+import {DriveFailure} from './drive-api.ts';
 import {messageRequest} from './messages.ts';
 import {reviewRequest} from './reviews.ts';
 import { loadParts, fullBook, laneFor, persist, usage, SectionTooLarge } from "./parts.ts";
@@ -1996,21 +1998,30 @@ function freshArchiveTarget(school:School,data:Book){
   !data.lessonUpdates?.length&&!data.enrollmentEvents?.length&&!data.closures?.length&&
   !data.pastCourses?.length&&!data.originals?.length&&!data.roomPlans?.length&&!data.holidayOpenDays?.length&&!data.removedSubjects?.length&&(data.needsSetup?data.settings.length===0:eq(data.settings,empty().settings))
 }
+function verifiedArchive(label:string,book:Book){
+ if(book.needsSetup)reject(409,'먼저 학원 설정을 끝내 주세요.');
+ const payload={format:'onda-classroom-1',created:Date.now(),label,data:trimBook(book,retentionStart())};
+ const checked=backupSchema.safeParse(payload);
+ if(!checked.success)reject(422,'복원 가능한 백업 형식을 확인하지 못했어요. 원본 기록은 그대로예요.');
+ validatedArchiveData(checked.data.data);
+ return payload
+}
+async function automaticArchive(db:D1Database,school:string){
+ const h=await db.prepare('SELECT * FROM schools WHERE id=? AND active=1').bind(school).first<School>();
+ const snapshot=h&&await loadParts(db,h);
+ if(!h||!snapshot)conflict();
+ return verifiedArchive(h.label,snapshot.data)
+}
+export function dailyDrive(db:D1Database,secret:string){
+ return driveTick(db,secret,school=>automaticArchive(db,school))
+}
 async function archiveAction(db:D1Database,p:Person,body:Record<string,unknown>){
  if(!owns(p)||body.stamp!==p.stamp)deny();
  const header=await db.prepare("SELECT * FROM schools WHERE id=? AND active=1").bind(p.school).first<School>();
  if(!header)deny();
  const snapshot=await loadParts(db,header,undefined,p);
  if(!snapshot)conflict();
- if(body.action==='backup'){
-  if(snapshot.data.needsSetup)reject(409,'먼저 학원 설정을 끝내 주세요.');
-  const data=trimBook(snapshot.data,retentionStart());
-  const payload={format:'onda-classroom-1',created:Date.now(),label:header.label,data};
-  const checked=backupSchema.safeParse(payload);
-  if(!checked.success)reject(422,'복원 가능한 백업 형식을 확인하지 못했어요. 원본 기록은 그대로예요.');
-  validatedArchiveData(checked.data.data);
-  return reply(payload)
- }
+ if(body.action==='backup')return reply(verifiedArchive(header.label,snapshot.data));
  if(header.rev!==body.rev||!freshArchiveTarget(header,snapshot.data)||await db.prepare('SELECT school FROM onda_book_written WHERE school=?').bind(p.school).first())reject(409,'등록·수정 이력이 없는 새 빈 출석부에서만 복원할 수 있어요.');
  if(await db.prepare("SELECT id FROM members WHERE school=? AND role='teacher' LIMIT 1").bind(p.school).first())reject(409,'선생님을 등록하기 전의 새 출석부에서만 복원할 수 있어요.');
  const parsed=backupSchema.safeParse(body.archive);
@@ -2044,7 +2055,7 @@ async function recoverOwner(db:D1Database,body:Record<string,unknown>){
  return reply({code:owner.handle.split('/')[0],login:owner.handle.split('/')[1]})
 }
 
-export async function handleBook(req:Request,db:D1Database|undefined,holidayServiceKey?:string){
+export async function handleBook(req:Request,db:D1Database|undefined,holidayServiceKey?:string,driveSecret=''){
  try{
  if(!db)return reply({error:'저장소 연결을 확인해 주세요.'},503);
  if(req.method!=='POST'||req.headers.get('x-rollbook')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('sec-fetch-site')==='cross-site')deny();
@@ -2079,6 +2090,18 @@ export async function handleBook(req:Request,db:D1Database|undefined,holidayServ
  }
  const p=await db.prepare("SELECT m.*,l.handle FROM sessions x JOIN members m ON x.member=m.id JOIN schools s ON s.id=m.school LEFT JOIN logins l ON l.member=m.id WHERE x.digest=? AND x.expires>? AND s.active=1").bind(token,Date.now()).first<Person&{handle:string}>();
  if(!p)return reply({error:'로그인이 필요해요.'},401);
+ if(typeof body.action==='string'&&body.action.startsWith('drive')){
+  if(!owns(p)||body.stamp!==p.stamp)deny();
+  if(!driveSecret||text.length>10000)invalid();
+  if(await db.prepare("SELECT id FROM schools WHERE id=? AND json_extract(book,'$.needsSetup')=1").bind(p.school).first())
+   reject(409,'먼저 학원 설정을 끝내 주세요.');
+  try{
+   const info=await driveRequest(db,p.school,driveSecret,token+p.stamp,new URL(req.url).origin,body,()=>automaticArchive(db,p.school));
+   return reply(info)
+  }catch(e){
+   return reply({error:e instanceof DriveFailure?e.message:'구글 연결을 완료하지 못했어요. 연결 설정을 확인해 주세요.'},422)
+  }
+ }
  if(['messageCount','messageList','messageSend','messageConfirm'].includes(String(body.action))){
   const status=await db.prepare("SELECT json_extract(book,'$.features.mail') AS enabled,json_extract(book,'$.needsSetup') AS pending FROM schools WHERE id=?").bind(p.school).first<{enabled:number|null;pending:number|null}>();
   if(!status||status.enabled===0||status.pending)reject(409,'학원 관리에서 선생님 메시지를 먼저 켜세요.');

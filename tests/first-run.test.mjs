@@ -161,7 +161,7 @@ test('mobile codes provision two isolated ledgers, one of which restores an encr
   const password=crypto.randomUUID();
   const {boot}=await globalThis.ondaInstall.makeBootstrap('가상 학교 '+suffix,password,password);
   const app=makeLedger(boot);
-  const status=await (await app('status')).json();assert.equal(status.version,'3.2');assert.ok(status.alarm);
+  const status=await (await app('status')).json();assert.equal(status.version,'3.3');assert.ok(status.alarm);
   const call=client(init=>app('book',init));await call('login',{login:'director',password});
   const first=await call('read');assert.deepEqual(first.book.settings,[]);assert.equal(first.needsSetup,true);
   accounts.push(call)

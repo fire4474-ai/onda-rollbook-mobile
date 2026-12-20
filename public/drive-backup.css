@@ -1,0 +1,14 @@
+.drv{margin:14px 0 0;font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.drv .outline,#driveSettings{display:block;width:100%;min-height:44px;height:auto;margin:10px 0;white-space:normal;padding:10px}
+#driveSettings,.drv #drvSetup,.drv #drvRun,.drvInfo{background:#e9f6f2;color:#105e54;border-color:#aed9cf}
+.drvInfo,.drvError,#driveWarning{padding:13px 14px;border-radius:12px}
+.drv .drvError,#driveWarning{background:#fff3dd;color:#814810}
+.drv a,.drv summary{color:#125f59;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.drv li+li{margin-top:12px}.drv ol{padding-left:20px}
+.drv details{margin:16px 0;padding:12px;background:#f3f6f8;border-radius:10px}.drv summary{cursor:pointer}
+.drv .drvFine,.drv details p,.drv li{font-size:14px}
+.drv input:not([type=checkbox]){width:100%;max-width:100%;margin:6px 0;font-size:16px;box-sizing:border-box}
+.drv input[type=file]{height:auto;padding:8px 2px;font-size:14px}
+.drv label.drvCheck{display:flex;align-items:flex-start;gap:9px;cursor:pointer}.drv .drvCheck input{width:20px;height:20px;flex:none;margin:1px 0;accent-color:#105e54}
+#driveWarning:not([hidden]){display:block;margin:12px 0;width:100%;height:auto;white-space:normal;text-align:left}
+@media print{#driveWarning{display:none!important}}

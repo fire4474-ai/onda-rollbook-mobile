@@ -1,8 +1,8 @@
-import { handleBook } from './lib/register.ts';
+import { handleBook,dailyDrive } from './lib/register.ts';
 import { cleanDueSchools,retentionStart,retentionStatus } from './lib/retention.ts';
 import { publicCalendarHeaders, readParentShare,trimCalendar } from './lib/parent-share.ts';
 export {SchoolLedger} from './lib/academy.ts';
-type Env={LEDGER?:DurableObjectNamespace; DB:D1Database; ASSETS:Fetcher; KASI_HOLIDAY_SERVICE_KEY?:string};
+type Env={DRIVE_SECRET?:string;LEDGER?:DurableObjectNamespace; DB:D1Database; ASSETS:Fetcher; KASI_HOLIDAY_SERVICE_KEY?:string};
 const security={
  'Cache-Control':'private, no-store',
  'X-Content-Type-Options':'nosniff',
@@ -40,7 +40,7 @@ export default {
     try{return await ledger.fetch(req)}catch{return Response.json({error:'저장소에 연결하지 못했어요. 잠시 뒤 다시 확인해 주세요.'},{status:503,headers:publicCalendarHeaders})}
    }
    if(!env.DB)return unavailable(503);
-   if(path==='/api/book')return handleBook(req,env.DB,env.KASI_HOLIDAY_SERVICE_KEY);
+   if(path==='/api/book')return handleBook(req,env.DB,env.KASI_HOLIDAY_SERVICE_KEY,env.DRIVE_SECRET);
    if(path==='/api/parent-calendar')return calendar(req,env.DB);
    return unavailable()
   }
@@ -53,6 +53,7 @@ export default {
  async scheduled(_event:ScheduledController,env:Env){
   await cleanDueSchools(env.DB);
   const status=await retentionStatus(env.DB);
-  if(!status.ready)throw Error('Maintenance pending')
+  if(!status.ready)throw Error('Maintenance pending');
+  if(env.DRIVE_SECRET)await dailyDrive(env.DB,env.DRIVE_SECRET)
  }
 };

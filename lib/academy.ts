@@ -1,5 +1,6 @@
 import {retentionStart,cleanDueSchools,retentionStatus} from './retention.ts';
-import {handleBook} from './register.ts';
+import {schema as driveSchema} from './drive.ts';
+import {handleBook,dailyDrive} from './register.ts';
 import {readParentShare,trimCalendar,publicCalendarHeaders} from './parent-share.ts';
 declare const ONDA_SCHEMA:string;
 declare const ONDA_REVIEW_SQL:string;
@@ -56,6 +57,7 @@ export class SchoolLedger{
   this.state=state;this.env=env;this.db=sqliteAdapter(state.storage);
   state.blockConcurrencyWhile(async()=>{
    setup(state.storage,env);
+   state.storage.sql.exec(driveSchema);
    state.storage.sql.exec(ONDA_REVIEW_SQL);
    state.storage.sql.exec(ONDA_MESSAGE_SQL);
    state.storage.sql.exec("CREATE TABLE IF NOT EXISTS onda_book_written (school TEXT PRIMARY KEY);");
@@ -68,7 +70,11 @@ export class SchoolLedger{
    await cleanDueSchools(this.db);
    if(!(await retentionStatus(this.db)).ready)throw Error('Maintenance pending');
    storage.sql.exec('DELETE FROM sessions WHERE expires<=?',Date.now());
-   await storage.setAlarm(nextAlarm())
+   // Book maintenance has its own deadline, even if Drive is unavailable.
+   await storage.setAlarm(nextAlarm());
+   if(await dailyDrive(this.db,this.env.ONDA_BOOT||'')){
+    await storage.setAlarm(Math.min(nextAlarm(),Date.now()+15*60000))
+   }
   }catch{
    await storage.setAlarm(Date.now()+15*60000)
   }
@@ -78,9 +84,9 @@ export class SchoolLedger{
   if(path==='/api/status'&&req.method==='GET'){
    const marker=this.state.storage.sql.exec('SELECT marker FROM onda_install').one().marker;
    const check=await retentionStatus(this.db);
-   return Response.json({version:'3.2',marker,ready:check.ready,from:check.from,alarm:(await this.state.storage.getAlarm())!==null},{headers:publicCalendarHeaders})
+   return Response.json({version:'3.3',marker,ready:check.ready,from:check.from,alarm:(await this.state.storage.getAlarm())!==null},{headers:publicCalendarHeaders})
   }
-  if(path==='/api/book'&&req.method==='POST')return handleBook(req,this.db,this.env.KASI_HOLIDAY_SERVICE_KEY);
+  if(path==='/api/book'&&req.method==='POST')return handleBook(req,this.db,this.env.KASI_HOLIDAY_SERVICE_KEY,this.env.ONDA_BOOT);
   if(path==='/api/parent-calendar'&&req.method==='POST'){
    try{
     if(!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length'))>180)throw Error();

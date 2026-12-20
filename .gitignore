@@ -9,3 +9,5 @@ node_modules/
 *.onda
 cloud.json
 boot.json
+drive-local.key
+client_secret*.json

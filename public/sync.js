@@ -6,7 +6,7 @@ const courseText=mask=>subjects.filter((_,i)=>mask&(1<<i)).join(' · ');
 const firstCourse=()=>isTeacher()?subjects.findIndex((_,i)=>allowSubject(i)):-1;
 const apiError=(status,message)=>Object.assign(new Error(message),{status});
 async function rpc(action,params={}){
- const timer=new AbortController(),limit=setTimeout(()=>timer.abort(),['restore','backup'].includes(action)?60000:18000);
+ const timer=new AbortController(),limit=setTimeout(()=>timer.abort(),action.startsWith('drive')?120000:['restore','backup'].includes(action)?60000:18000);
  try{
   const r=await fetch('/api/book',{method:'POST',cache:'no-store',credentials:'same-origin',signal:timer.signal,headers:{'Content-Type':'application/json','X-Rollbook':'1',...(action==='restore'?{'X-Onda-Restore':'1'}:{})},body:JSON.stringify({action,...(account?{stamp:account.stamp}:{}),...params})});
   if(r.redirected)throw apiError(401,'로그인이 필요해요.');
@@ -25,6 +25,7 @@ function linkedRollbookDay(search){
  return d&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='1900-01-01'&&d<='2200-12-31'&&Number.isFinite(+date(d))&&ymd(date(d))===d?d:''
 }
 function goGate(err){
+ if(typeof ondaDrive!=='undefined')ondaDrive.reset();
  if(typeof academyStart!=='undefined')academyStart.reset();
  weeklyMode=false;
  if(typeof memoNav!=='undefined')memoNav.reset();
@@ -67,6 +68,7 @@ function syncState(label,kind){
 function syncBar(){
  if(!account||account.needsSetup)return;
  const teacher=isTeacher();
+ if(typeof ondaDrive!=='undefined')ondaDrive.notice();
  $('#help').hidden=false;$('#mode').hidden=teacher;$('#staffBtn').hidden=teacher||demo;
  $('#schoolName').textContent=account.school;document.title=account.school+' 출석부';
  if(typeof lessonAudit!=='undefined')lessonAudit.updateFooter();
@@ -126,7 +128,8 @@ async function connect(){
    history.replaceState(null,'','/')
   }
   selectedSub=firstCourse();legacyCandidate();
-  $('#gate').hidden=true;$('main').hidden=false;render()
+  $('#gate').hidden=true;$('main').hidden=false;render();
+  if(typeof ondaDrive!=='undefined')ondaDrive.returned()
  }catch(e){goGate(e)}finally{polling=false}
 }
 function switchMode(){
@@ -147,6 +150,7 @@ async function refreshShared(force=false){
    historyList=[];
    if(!demo&&!modal.open)render()
   }
+  if(typeof ondaDrive!=='undefined')ondaDrive.notice();
   if(typeof teacherMail!=='undefined'&&(result.same||account.stamp===result.stamp))teacherMail.sync(force);
   if(!result.same){
    const changed=result.stamp!==account.stamp;

@@ -34,7 +34,8 @@ async function archiveCipher(pass,buf,opening){
  return new Blob([prefix,salt,iv,await crypto.subtle.encrypt(spec,key,buf)],{type:'application/octet-stream'})
 }
 function archiveScreen(){
- show('백업 및 복원','<p>학생 명단, 시간표, 출결과 보강 기록을 한 파일에 담아요. 선생님 메시지와 확인 기록은 포함되지 않아요. 선생님 계정과 학부모 공유 링크는 새로 만들어 주세요.</p><div class="explain">백업 파일은 자동으로 지워지지 않아요. 원장님만 접근할 수 있는 곳에 보관하고 오래된 파일은 직접 지워 주세요.</div><button class="primary" id="takeArchive" type="button">백업 파일 받기</button><button class="outline" type="button" id="openArchive">빈 출석부에 복원하기</button>');
+ show('백업 및 복원','<p>학생 명단, 시간표, 출결과 보강 기록을 한 파일에 담아요. 선생님 메시지와 확인 기록은 포함되지 않아요. 선생님 계정과 학부모 공유 링크는 새로 만들어 주세요.</p><button type="button" id="driveSettings" class="outline">구글 드라이브 자동 백업</button><div class="explain">직접 내려받은 파일은 자동으로 지워지지 않아요. 원장님만 접근할 수 있는 곳에 보관하고 오래된 파일은 직접 지워 주세요.</div><button class="primary" id="takeArchive" type="button">백업 파일 받기</button><button class="outline" type="button" id="openArchive">빈 출석부에 복원하기</button>');
+ $('#driveSettings').onclick=()=>ondaDrive.open();
  $('#takeArchive').onclick=()=>archiveForm(false);
  if(account?.features)$('#openArchive').replaceWith(Object.assign(document.createElement('p'),{textContent:'기존 기록을 옮기려면 새로 설치한 출석부의 처음 설정 화면에서 ‘백업 파일로 복원’을 선택하세요. 이 학원의 기록은 덮어쓰지 않아요.'}));
  else $('#openArchive').onclick=()=>archiveForm(true)

@@ -1,7 +1,7 @@
 import {createServer} from 'node:http';
 import {existsSync,linkSync,rmSync,writeFileSync,readFileSync} from 'node:fs';
 import {join,extname} from 'node:path';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,randomBytes} from 'node:crypto';
 import {database} from './sqlite.mjs';
 import worker from '../dist/worker.mjs';
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
@@ -38,8 +38,11 @@ export async function runLocal(base,t){
  if(!existsSync(file))throw Error('missing');
  const {db,sql}=database(file);
  // Optional server-side setting only. No key is embedded in the UI or the book.
- const env={ASSETS:assets,DB:db,KASI_HOLIDAY_SERVICE_KEY:process.env.KASI_HOLIDAY_SERVICE_KEY};let origin,cookie,record;
+ const keyFile=join(base,'drive-local.key');
+ if(!existsSync(keyFile))writeFileSync(keyFile,randomBytes(32).toString('hex'),{flag:'wx',mode:0o600});
+ const env={ASSETS:assets,DB:db,DRIVE_SECRET:readFileSync(keyFile,'utf8'),KASI_HOLIDAY_SERVICE_KEY:process.env.KASI_HOLIDAY_SERVICE_KEY};let origin,cookie,record;
  try{
+  sql.exec('CREATE TABLE IF NOT EXISTS onda_drive (school TEXT PRIMARY KEY, payload TEXT NOT NULL, lease INTEGER NOT NULL, ticket TEXT NOT NULL)');
   record=sql.prepare('SELECT label,upper(id) AS code FROM schools WHERE active=1').get();
   if(!record)throw Error('school');
   sql.exec('CREATE TABLE IF NOT EXISTS onda_book_written (school TEXT PRIMARY KEY);');
