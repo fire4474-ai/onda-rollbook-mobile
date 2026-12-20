@@ -7,7 +7,8 @@
  async function makeBootstrap(label,password,repeat){
   label=String(label||'').normalize('NFC').trim();
   if(!label||label.length>40||/[<>\x00-\x1f]/.test(label))throw Error('학원 이름을 40자 이내로 적어 주세요.');
-  if(typeof password!=='string'||Array.from(password.normalize('NFC').trim()).length<8||password.length>128||password!==repeat)throw Error('비밀번호를 8자 이상으로 입력하고 확인해 주세요.');
+  if(typeof password!=='string'||Array.from(password.normalize('NFC').trim()).length<6||password.length>128)throw Error('원장님 비밀번호를 6자 이상 128자 이하로 입력해 주세요.');
+  if(password!==repeat)throw Error('두 비밀번호가 달라요. 같은 비밀번호를 다시 적어 주세요.');
   if(!crypto.subtle||!crypto.randomUUID)throw Error('보안 연결이 필요해요. HTTPS 설치 안내를 브라우저에서 다시 열어 주세요.');
   const salt=crypto.randomUUID();
   let key=encoder.encode(password.normalize('NFC'));
