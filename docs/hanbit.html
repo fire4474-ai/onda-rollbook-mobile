@@ -516,7 +516,7 @@ const bannerGuide=(()=>{
  const ivory=$('ivoryScene'),navy=$('navyScene');
  const [cord,charm,wipe,eyes,glints,cast,hint]=['cord','charm','wipe','eyes','sparkles','cast','tapHint'].map($);
  let tab='',side=1,pos=1,frame=0,timer=0,drag=null,suppressClick=false;
- const control=$('autoSwing'),period=5000;
+ const control=$('autoSwing'),moveMs=1000,holdMs=1500,settlingMs=250;
  let paused=false,inView=true,held=null;
  const move=(node,transform)=>node.setAttribute('transform',transform);
  function label(){
@@ -554,25 +554,26 @@ const bannerGuide=(()=>{
  function ready(){
   return tab&&!paused&&!reduce.matches&&!document.hidden&&inView&&held===null&&!drag&&!sheet.open&&!document.activeElement?.matches('input,textarea,select')
  }
- function schedule(delay=period){
+ function schedule(){
   clearTimeout(timer);timer=0;
   if(!frame&&ready())timer=setTimeout(()=>{
    timer=0;
    if(ready())swing(-side)
-  },delay)
+  },holdMs)
  }
- function settle(delay=period){
-  stop();pose(side);label();schedule(delay)
+ function settle(){
+  stop();pose(side);label();schedule()
  }
  function swing(to){
   stop();side=to;
   const from=pos,dist=to-from;
   if(reduce.matches||document.hidden||!inView||Math.abs(dist)<.001){settle();return}
-  const travel=410+265*Math.abs(dist);
-  let start;
+  // Include the small bounce in the one-second move. Time the hold separately.
+  const start=performance.now(),travel=moveMs-settlingMs;
+  timer=setTimeout(settle,moveMs);
   function step(now){
-   start??=now;
-   const dt=now-start;
+   const dt=Math.max(0,now-start);
+   if(dt>=moveMs){settle();return}
    if(dt<travel){
     const t=dt/travel,phase=Math.PI*t;
     const p=from+dist*(1-Math.cos(phase))*.5;
@@ -580,9 +581,7 @@ const bannerGuide=(()=>{
     const blink=1-.91*Math.exp(-(((t-.62)/.053)**2));
     pose(p,tilt,blink)
    }else{
-    const t=(dt-travel)/510;
-    // Count travel time in the five-second cycle without queuing missed swings.
-    if(t>=1){settle(Math.max(3000,period-dt));return}
+    const t=(dt-travel)/settlingMs;
     const wobble=Math.sin(t*Math.PI*2)*(1-t)**2;
     pose(to+dist*.019*wobble,-dist*3.8*wobble,1,Math.sin(t*Math.PI))
    }
@@ -600,7 +599,7 @@ const bannerGuide=(()=>{
   }
   [a,b,c,d].forEach((line,i)=>$('line'+'ABCD'[i]).textContent=line);
   if(first){
-   hero.hidden=false;control.hidden=reduce.matches;settle(2400)
+   hero.hidden=false;control.hidden=reduce.matches;settle()
   }else{if(!drag)settle();else label()}
  }
  hero.addEventListener('pointerdown',e=>{
