@@ -1,0 +1,33 @@
+{
+ "name": "onda-attendance-independent",
+ "version": "3.1.0",
+ "private": true,
+ "type": "module",
+ "engines": {
+  "node": ">=24"
+ },
+ "scripts": {
+  "build": "node tools/build.mjs",
+  "start": "node tools/start.mjs",
+  "test": "node --test tests/*.test.mjs",
+  "check": "tsc --noEmit",
+  "deploy": "wrangler deploy"
+ },
+ "dependencies": {
+  "zod": "3.25.76"
+ },
+ "devDependencies": {
+  "esbuild": "0.28.0",
+  "wrangler": "4.92.0",
+  "typescript": "5.9.3",
+  "miniflare": "4.20260515.0",
+  "@cloudflare/workers-types": "4.20260515.1"
+ },
+ "cloudflare": {
+  "bindings": {
+   "ONDA_BOOT": {
+    "description": "휴대폰 설치 안내에서 만든 설치 코드를 붙여 넣으세요. 설치 코드 및 복구 코드는 공유하지 마세요."
+   }
+  }
+ }
+}
