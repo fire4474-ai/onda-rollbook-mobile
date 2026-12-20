@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한빛영어학원 출석부</title>
+<meta name="description" content="오늘 수업과 보강 일정을 한눈에">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="한빛영어학원">
+<meta property="og:title" content="한빛영어학원 출석부">
+<meta property="og:description" content="오늘 수업과 보강 일정을 한눈에">
+<meta property="og:url" content="https://fire4474-ai.github.io/onda-rollbook-mobile/hanbit.html">
+<meta property="og:image" content="https://fire4474-ai.github.io/onda-rollbook-mobile/hanbit.jpg">
+<meta property="og:image:secure_url" content="https://fire4474-ai.github.io/onda-rollbook-mobile/hanbit.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="한빛영어학원 출석부">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="한빛영어학원 출석부">
+<meta name="twitter:description" content="오늘 수업과 보강 일정을 한눈에">
+<meta name="twitter:image" content="https://fire4474-ai.github.io/onda-rollbook-mobile/hanbit.jpg">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#142e46">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.png">
+<link rel="canonical" href="https://fire4474-ai.github.io/onda-rollbook-mobile/hanbit.html">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#142e46;font:16px/1.55 system-ui,sans-serif;word-break:keep-all}header{background:#142e46;color:white}
+.bar,main{width:min(100% - 28px,620px);margin:auto}.bar,.top,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}.bar{padding:15px 0}h1,h2,p{margin:0}h1,h2{font-size:clamp(16px,4.4vw,19px);letter-spacing:-.04em}.bar span{font-size:13px;color:#f2d296;font-weight:700}.hero{display:block;width:100%;height:auto;border-radius:16px;margin:18px 0 14px}
+section,nav{background:#fff;border:1px solid #dce3e8;border-radius:16px;overflow:hidden}.top{padding:15px 16px;background:#f9fbfb}.top span{font-size:14px;color:#08735f;font-weight:700}.row{padding:14px 16px;border-top:1px solid #e4eaee}.row small{display:block;font-size:13px;color:#516875}.row b{font-size:16px}button{cursor:pointer;border-radius:10px;border:1px solid #ccd8df;font:inherit;font-size:14px;font-weight:700;padding:0 14px;background:white;color:#243e53;min-height:44px;touch-action:manipulation}.row div+div{display:flex;gap:5px}button[aria-pressed=true]{color:white;background:#08735f;border-color:#08735f}button+button[aria-pressed=true]{background:#ae463b;border-color:#ae463b}p{color:#526773;font-size:14px;margin:12px 4px 16px}nav{background:transparent;border:none;margin:0 0 30px}nav button{flex:1}#copy{background:#142e46;color:white;flex:2}#url{width:100%;font:inherit;min-height:44px}#status{display:block;font-size:14px;color:#086454;text-align:center;margin:0 auto 15px}@media(max-width:360px){.row,.top{padding:12px 10px}button{padding:0 11px}}
+</style>
+</head><body>
+<header><div class="bar"><h1>한빛영어학원 출석부</h1><span>가상 학원 체험</span></div></header>
+<main>
+<img class="hero" src="hanbit.jpg" alt="한빛영어학원 출석부 · 오늘 수업과 보강 일정을 한눈에" width="1200" height="600">
+<section aria-label="출결 연습">
+<div class="top"><h2>오늘 수업 · 영어</h2><span id="count" aria-live="polite">출석 1명 · 결석 0명</span></div>
+<div class="row" role="group" aria-label="샘플 가"><div><b>샘플 가</b><small>오후 3시 · 1교실</small></div><div><button aria-pressed="true">출석</button><button aria-pressed="false">결석</button></div></div>
+<div class="row" role="group" aria-label="샘플 나"><div><b>샘플 나</b><small>오후 4시 · 2교실</small></div><div><button aria-pressed="false">출석</button><button aria-pressed="false">결석</button></div></div>
+<div class="row" role="group" aria-label="샘플 다"><div><b>샘플 다</b><small>오후 5시 · 1교실 · 보강</small></div><div><button aria-pressed="false">출석</button><button aria-pressed="false">결석</button></div></div>
+</section>
+<p>가상 학생의 출석과 결석을 눌러 보세요. 연습한 내용은 새로고침하면 사라져요.</p>
+<nav aria-label="예시 화면 도구"><button id="copy">링크 복사</button><button id="reset">처음으로</button></nav>
+<output id="status" role="status"></output><input readonly hidden id="url" aria-label="가상 학원 링크">
+</main>
+<script>
+const buttons=[...document.querySelectorAll('.row button')],message=document.getElementById('status'),url=document.getElementById('url');
+function count(){
+ const n=i=>document.querySelectorAll('.row button:nth-child('+i+')[aria-pressed="true"]').length;
+ document.getElementById('count').textContent='출석 '+n(1)+'명 · 결석 '+n(2)+'명'
+}
+for(const btn of buttons)btn.onclick=()=>{
+ const selected=btn.getAttribute('aria-pressed')==='true';
+ for(const other of btn.parentElement.children)other.setAttribute('aria-pressed',String(other===btn&&!selected));
+ count()
+};
+document.getElementById('reset').onclick=()=>{
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));count();url.hidden=true;message.textContent=''
+};
+document.getElementById('copy').onclick=async()=>{
+ url.value=document.querySelector('link[rel="canonical"]').href;
+ try{await navigator.clipboard.writeText(url.value);message.textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.';url.hidden=true}
+ catch{message.textContent='아래 주소를 길게 눌러 복사하세요.';url.hidden=false;url.select()}
+};
+</script></body></html>
