@@ -4,7 +4,7 @@ export type SchoolLink={label:string;ready:boolean};
 export const cardPath='/api/school-card.jpg';
 export const legacyCard='/onda-rollbook-share-v1.jpg';
 export const manifestPath='/rollbook.webmanifest';
-export const cardVersion=1;
+export const cardVersion=2;
 export const cardSchema='CREATE TABLE IF NOT EXISTS school_link_card (school TEXT PRIMARY KEY,label TEXT NOT NULL,version INTEGER NOT NULL,jpeg TEXT NOT NULL)';
 
 function escapeHtml(value:string){
