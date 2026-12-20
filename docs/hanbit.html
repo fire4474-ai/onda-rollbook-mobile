@@ -183,15 +183,26 @@ button.wide small{font-weight:500;font-size:13px}
 .case .actions:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}
 .case .actions:has(button:nth-child(4)) button{padding:6px 4px}
 .modes button{font-size:15px}
-.tool.week,.tool.counts,.tool.settings{grid-column:1/-1}
-.tool.week,.tool.counts{padding:10px 12px;gap:10px;background:#f7fafc}
-.tool.week svg,.tool.counts svg{color:#106d62}
-.tool.week span,.tool.counts span{flex:1;min-width:0}
-.tool.week small,.tool.counts small{display:block;font-size:13px;color:#456275;font-weight:500;margin-top:3px;line-height:1.45}
-.tool.week:after,.tool.counts:after,.tool.settings:after{content:'›';font-size:22px;font-weight:500;color:#5c7686}
-.tool.counts{background:#f1faf7;border-color:#c9e3db}
-.tool.settings{min-height:39px;background:white;border:0;padding:0 5px;font-size:14px;color:#486276}
-.tool.settings:after{margin-left:auto}
+.tools{grid-auto-rows:1fr}
+.tool{min-width:0}
+.tool span{min-width:0;overflow-wrap:anywhere}
+#detail{margin:0}
+#scheduleInfo{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px;margin:4px 0 14px;font-size:13px;line-height:1.52;color:#456275}
+#weekSummary{overflow-wrap:anywhere}
+#countsSummary{color:#0a6b5c;font-weight:600}
+#scheduleInfo.changed{margin:8px 0 12px}
+#scheduleInfo.changed #weekSummary{flex-basis:100%}
+.pastList{list-style:none;padding:0;margin:14px 0 0}
+.pastList li{padding:12px 1px;border-top:1px solid #e3eaf0}
+.pastList strong{font-size:15px}
+.pastList strong small{font-size:13px;font-weight:500;color:#587083;margin-left:7px}
+.pastList .tag.absent{color:#9a412e;background:#fff0eb}
+.pastList .tag.present{color:#046854;background:#e5f7f0}
+.pastList .tag.pending{color:#526675;background:#edf2f6}
+.pastList .minor{margin:4px 0 0;color:#315a75}
+.pastList .todayLabel{font-size:13px;color:#0a675a;font-weight:600;margin-right:6px}
+#recentTotals{font-size:14px;font-weight:600;line-height:1.55;padding:10px 12px;border-radius:10px;background:#ecf6f5;color:#126057}
+@media(max-width:360px){#scheduleInfo{gap:2px 6px;font-size:12px}}
 #planTotal{padding:9px;border-radius:10px;background:#eaf8f3;color:#096554;font-size:15px;font-weight:700;text-align:center;margin:12px 0 8px}
 #dayTimes{display:grid;gap:6px}
 #dayTimes .weekday{display:grid;grid-template-columns:70px 1fr;align-items:center;margin:0 2px}
@@ -214,7 +225,6 @@ button.wide small{font-weight:500;font-size:13px}
 .legend{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;color:#406177;font-size:12px}
 .legend span:before{content:'';margin-right:5px;width:10px;height:10px;border-radius:3px;background:#c8ebe2;display:inline-block}
 #period p{font-size:13px;line-height:1.55}
-@media(max-width:360px){.tool.week,.tool.counts{font-size:14px}.tool.week small,.tool.counts small{font-size:12px}}
 </style>
 </head><body>
 <header><div class="bar"><h1>한빛영어학원 출석부</h1><span>가상 학원 체험</span></div></header>
@@ -249,6 +259,7 @@ button.wide small{font-weight:500;font-size:13px}
  </div>
  <div class="meta"><div class="who"><strong id="who"></strong><small>영어</small></div><button class="linkbtn" id="switch">학생 바꾸기</button></div>
  <p class="detail" id="detail"></p>
+ <div id="scheduleInfo"><span id="weekSummary"></span><span id="countsSummary"></span></div>
  <div id="tools" class="tools"></div>
  <div id="direct" hidden>
   <label for="request">예문을 누르거나 직접 입력해 보세요.</label>
@@ -336,13 +347,13 @@ const memoIcons={
  counts:'M5 20v-7h3v7zM11 20V8h3v12zM17 20V3h3v17z'
 };
 const keys=['layout','attend','memo','make'];
-const names={absent:'결석',book:'보강 예약',week:'정규 요일·시각 변경',counts:'수업 횟수 보기',time:'오늘 등원 시간',bell:'알림 설정',settings:'학생 설정'};
+const names={absent:'결석',book:'보강 예약',week:'수업 요일 변경',time:'등원 시간 변경',counts:'수업 횟수 보기',history:'출결 내역',bell:'알림 설정',settings:'학생 설정'};
+memoIcons.history='M8 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M8 3h8v4H8zM8 14l2.5 2.5L16 11';
 memoIcons.settings='M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4';
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+memoIcons[k]+'"/></svg>';
-$('tools').innerHTML=Object.entries(names).map(([key,name])=>{
- const detail=['week','counts'].includes(key)?'<span>'+name+'<small id="'+key+'Summary"></small></span>':name;
- return '<button class="tool '+key+'" data-tool="'+key+'" aria-label="'+name+'">'+icon(key)+detail+'</button>'
-}).join('');
+$('tools').innerHTML=Object.entries(names).map(([key,name])=>
+ '<button class="tool '+key+'" data-tool="'+key+'">'+icon(key)+'<span>'+name+'</span></button>'
+).join('');
 const sheet=$('sheet'),dayNames='일월화수목금토';
 const base=new Date(Date.now()+9*3600000);
 function dateAt(n){const d=new Date(+base+n*86400000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+'('+dayNames[d.getUTCDay()]+')'}
@@ -355,7 +366,7 @@ const regularTime=i=>hour(confirmed[i])*60;
 const actual=i=>settings[i].time??regularTime(i);
 const lessonLine=i=>clock(actual(i))+' · '+room(confirmed[i])+'교실';
 const statusName={wait:'보강 대기',booked:'예약',done:'보강 완료',none:'보강 없음'};
-const jobLine=j=>j.state==='booked'||j.state==='done'?dateAt(j.day)+' '+clock(j.minute)+' '+statusName[j.state]:statusName[j.state];
+const jobLine=j=>j.state==='booked'||j.state==='done'?dateAt(j.day)+' '+clock(j.minute)+' '+(j.state==='booked'?'보강 예약':statusName[j.state]):statusName[j.state];
 const nameOf=i=>lessons[i].name;
 const settingsFor=()=>({color:0,plan:null,alert:null,time:null});
 function extras(i){
@@ -414,8 +425,9 @@ function memo(){
  const exampleText='오늘 결석 내일 '+(suggestTime(i,1)/60)+'시 보강';
  example.dataset.example=example.textContent=$('request').placeholder=exampleText;
  const plan=upcoming(i),n=sizeOf(plan);
- $('weekSummary').textContent=(settings[i].plan?'다음 주부터 · ':'')+outline(plan);
- $('countsSummary').textContent=(settings[i].plan?'변경 후 ':'')+'주 '+n+'회 · 월 기준 '+(n*4)+'회';
+ $('scheduleInfo').classList.toggle('changed',!!settings[i].plan);
+ $('weekSummary').textContent=settings[i].plan?'다음 주부터 '+outline(plan):'정규 '+weekKeys(plan).map(d=>dayNames[d]).join('·');
+ $('countsSummary').textContent='주 '+n+'회 · 월 기준 '+(n*4)+'회';
  $('records').replaceChildren();
  if(jobs[i]){
   const b=document.createElement('button');b.className='wide';
@@ -580,7 +592,7 @@ function monthReport(i,add){
 }
 function report(i){
  popup(names.counts,'<div class="flex" id="monthNav"><button id="prevMonth" aria-label="이전 달">‹</button><b id="monthName"></b><button id="nextMonth" aria-label="다음 달">›</button></div>'+
-  '<div id="period" aria-live="polite"></div>',[['정규 요일·시각 변경',()=>regularEditor(i)],['확인',()=>sheet.close(),'primary']]);
+  '<div id="period" aria-live="polite"></div>',[[names.week,()=>regularEditor(i)],['확인',()=>sheet.close(),'primary']]);
  let month=0;
  function paint(){
   const {days,start,planned,weekly,target}=monthReport(i,month);
@@ -607,14 +619,40 @@ function report(i){
  $('nextMonth').onclick=()=>{month++;paint()};
  paint()
 }
+// The three previous regular classes are illustrative. Today's data comes
+// directly from this student's attendance and makeup controls.
+function attendanceHistory(i){
+ const job=jobs[i], rows=[{offset:0,minute:actual(i),mark:marks[i],job}];
+ for(let offset=-1;rows.length<4&&offset>=-21;offset--){
+  const minute=regularAt(i,offset)==null?null:hour(lessons[i].slot)*60;
+  if(minute==null)continue;
+  const missed=rows.length===2&&(i===1||i===4);
+  rows.push({offset,minute,mark:missed?'결석':'출석',job:missed?{state:'none'}:null})
+ }
+ const total=mark=>rows.filter(row=>row.mark===mark).length;
+ const totals='출석 '+total('출석')+'회 · 결석 '+total('결석')+'회'+(total('')?' · 미확인 '+total('')+'회':'');
+ const lines=rows.map(({offset,minute,mark,job})=>{
+  const style=mark==='출석'?'present':mark==='결석'?'absent':'pending';
+  const makeup=job?'<p class="minor">'+jobLine(job)+'</p>':'';
+  return '<li><div class="flex"><strong>'+(offset===0?'<span class="todayLabel">오늘</span>':'')+
+   dateAt(offset)+'<small>'+clock(minute)+'</small></strong>'+
+   '<span class="tag '+style+'">'+(mark||'미확인')+'</span></div>'+makeup+'</li>'
+ }).join('');
+ const jump=job?['보강 전광판',()=>refresh('make')]:['출결 체크',()=>refresh('attend')];
+ popup(names.history,'<p><b>'+nameOf(i)+'</b> · 영어 · 최근 정규 수업 4회</p>'+
+  '<div id="recentTotals">'+totals+'</div><ul class="pastList">'+lines+'</ul>'+
+  '<p class="minor">지난 3회는 가상 기록이에요. 오늘의 출결과 보강은 체험한 내용대로 표시돼요.</p>',
+  [jump,['확인',()=>sheet.close(),'primary']])
+}
 function edit(key,i){
+ if(key==='history')return attendanceHistory(i);
  if(key==='absent')return absence(i);
  if(key==='book')return booking(i);
  if(key==='week')return regularEditor(i);
  if(key==='counts')return report(i);
  const a=settings[i];let html,save;
  if(key==='time'){
-  html='<p class="minor">오늘만 바뀌고 정규 배치는 유지돼요.</p>'+minuteField(actual(i));
+  html='<p class="minor">오늘 등원할 시각을 선택하세요. 매주 바꾸려면 ‘수업 요일 변경’에서 시각을 정하세요.</p>'+minuteField(actual(i));
   save=()=>{
    const t=+$('minute').value;
    if(jobs[i]?.day===0&&Math.abs(t-jobs[i].minute)<60)return '오늘 보강 시간과 겹쳐요. 다른 시간을 골라 주세요.';
@@ -751,7 +789,7 @@ document.addEventListener('keydown',e=>{
 });
 reset();
 document.getElementById('copy').onclick=async()=>{
- url.value=document.querySelector('link[rel="canonical"]').href+(current==='layout'?'':'?demo='+current+(current==='memo'?'&view=week':''));
+ url.value=document.querySelector('link[rel="canonical"]').href+(current==='layout'?'':'?demo='+current+(current==='memo'?'&view=grid':''));
  try{await navigator.clipboard.writeText(url.value);message.textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.';url.hidden=true}
  catch{message.textContent='아래 주소를 길게 눌러 복사하세요.';url.hidden=false;url.select()}
 };
