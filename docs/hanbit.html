@@ -23,7 +23,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#142e46">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js; connect-src https://sharer.kakao.com https://kapi.kakao.com; frame-src https://sharer.kakao.com kakaolink:; base-uri 'none'; form-action https://sharer.kakao.com">
 <link rel="icon" href="icon.png">
 <link rel="canonical" href="https://fire4474-ai.github.io/onda-rollbook-mobile/hanbit.html">
 <style>
@@ -44,7 +44,7 @@ button:disabled{cursor:default;color:#87949d;background:#f6f8f9}
 svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}
 .tabs{padding:4px;background:#e5ecf1;border-radius:14px;margin-bottom:10px;gap:3px}
 .tab{background:none;border:0;justify-content:center;font-size:16px;flex:1;color:#506879;gap:6px}
-.tab[aria-pressed=true],#copy{background:#142e46;color:white;border-color:#142e46}
+.tab[aria-pressed=true]{background:#142e46;color:white;border-color:#142e46}
 .tab[aria-pressed=true] svg{color:#f2d296}
 section{background:white;border:1px solid #d9e3e8;border-radius:16px;overflow:hidden}
 .top{padding:8px 14px 0;min-height:49px}
@@ -92,8 +92,15 @@ td{background:var(--tint);vertical-align:middle;height:60px;position:relative}
 #notice{font-size:14px;color:#09624e;background:#e4f7f0;padding:10px 12px;margin-bottom:10px;border-radius:10px}
 #notice.warn{background:#fff2d7;color:#7b4916}
 #note{color:#506879;text-align:center;font-size:13px;margin:11px 0}
-nav button{flex:1}
-#copy{flex:2}
+nav{display:grid;grid-template-columns:1fr 1fr}
+#kakaoShare{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;background:#fee500;color:#191600;border:none;font-size:16px;letter-spacing:-.035em}
+#kakaoShare svg{width:22px;height:22px;fill:#191600;stroke:none}
+#kakaoShare:active{background:#f4d900}
+@media(min-width:530px){
+ nav{grid-template-columns:2fr 1fr 1fr}
+ #kakaoShare{grid-column:auto}
+ nav button{min-height:48px}
+}
 #status{display:block;font-size:14px;color:#086454;text-align:center;margin:8px auto}
 #url{width:100%;font:inherit;min-height:44px}
 main{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -403,7 +410,13 @@ button.wide small{font-weight:500;font-size:13px}
  <div id="form"></div><div class="actions" id="actions"></div>
 </dialog>
 <p id="note">연습한 내용은 새로고침하면 사라져요.</p>
-<nav aria-label="예시 화면 도구"><button id="copy">링크 복사</button><button id="reset">처음으로</button></nav>
+<nav aria-label="체험판 공유 및 초기화">
+ <button type="button" id="kakaoShare">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8C5.93 2.8 1 6.63 1 11.35c0 3.02 2.02 5.66 5.06 7.19l-1.24 4.35c-.08.28.24.48.48.31l5.04-3.42c.54.07 1.1.11 1.66.11 6.08 0 11-3.83 11-8.54S18.08 2.8 12 2.8Z"/></svg>
+  카카오톡으로 공유하기
+ </button>
+ <button id="copy">링크 복사</button><button id="reset">처음으로</button>
+</nav>
 <output id="status" role="status"></output><input readonly hidden id="url" aria-label="가상 학원 링크">
 <noscript>교실 배치를 연습하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
 </main>
@@ -1070,7 +1083,53 @@ document.addEventListener('keydown',e=>{
 reset();
 document.getElementById('copy').onclick=async()=>{
  url.value=document.querySelector('link[rel="canonical"]').href;
- try{await navigator.clipboard.writeText(url.value);message.textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.';url.hidden=true}
+ try{await navigator.clipboard.writeText(url.value);message.textContent='체험판 링크를 복사했어요.';url.hidden=true}
  catch{message.textContent='아래 주소를 길게 눌러 복사하세요.';url.hidden=false;url.select()}
 };
+// Only the public demo card is shared. Never use the current URL, roster or notes.
+(()=>{
+ const key='f7b727cff33ec53741b3ed6e486aaa2d';
+ const button=$('kakaoShare');
+ const destination=document.querySelector('link[rel="canonical"]').href;
+ const og=name=>document.querySelector('meta[property="og:'+name+'"]').content;
+ const title=og('title'),description=og('description'),imageUrl=og('image');
+ const fallback='카카오톡 공유를 열 수 없어요. 아래 ‘링크 복사’를 이용해 주세요.';
+ let sdk=null,state='idle';
+ function load(){
+  if(!key){state='unavailable';return}
+  state='loading';
+  const script=document.createElement('script');
+  script.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';
+  script.integrity='sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj';
+  script.crossOrigin='anonymous';
+  script.referrerPolicy='no-referrer';
+  script.onload=()=>{
+   try{
+    window.Kakao.init(key);
+    if(!window.Kakao.isInitialized()||!window.Kakao.Share?.sendDefault)throw Error();
+    sdk=window.Kakao.Share;state='ready'
+   }catch{state='failed'}
+  };
+  script.onerror=()=>{state='failed';script.remove()};
+  document.head.append(script)
+ }
+ button.addEventListener('click',()=>{
+  url.hidden=true;message.textContent='';
+  if(state!=='ready'){
+   message.textContent=state==='loading'?'공유 기능을 준비 중이에요. 잠시 후 다시 눌러 주세요.':fallback;
+   if(state==='failed')load();
+   return
+  }
+  const link={webUrl:destination,mobileWebUrl:destination};
+  try{
+   const result=sdk.sendDefault({
+    objectType:'feed',
+    content:{title,description,imageUrl,imageWidth:1200,imageHeight:600,link:{...link}},
+    buttons:[{title:'출석부 체험하기',link:{...link}}]
+   });
+   if(result?.catch)result.catch(()=>{message.textContent=fallback})
+  }catch{message.textContent=fallback}
+ });
+ load()
+})();
 </script></body></html>
