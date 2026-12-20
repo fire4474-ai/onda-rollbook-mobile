@@ -27,38 +27,267 @@
 <link rel="icon" href="icon.png">
 <link rel="canonical" href="https://fire4474-ai.github.io/onda-rollbook-mobile/hanbit.html">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#142e46;font:16px/1.55 system-ui,sans-serif;word-break:keep-all}header{background:#142e46;color:white}
-.bar,main{width:min(100% - 28px,620px);margin:auto}.bar,.top,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}.bar{padding:15px 0}h1,h2,p{margin:0}h1,h2{font-size:clamp(16px,4.4vw,19px);letter-spacing:-.04em}.bar span{font-size:13px;color:#f2d296;font-weight:700}.hero{display:block;width:100%;height:auto;border-radius:16px;margin:18px 0 14px}
-section,nav{background:#fff;border:1px solid #dce3e8;border-radius:16px;overflow:hidden}.top{padding:15px 16px;background:#f9fbfb}.top span{font-size:14px;color:#08735f;font-weight:700}.row{padding:14px 16px;border-top:1px solid #e4eaee}.row small{display:block;font-size:13px;color:#516875}.row b{font-size:16px}button{cursor:pointer;border-radius:10px;border:1px solid #ccd8df;font:inherit;font-size:14px;font-weight:700;padding:0 14px;background:white;color:#243e53;min-height:44px;touch-action:manipulation}.row div+div{display:flex;gap:5px}button[aria-pressed=true]{color:white;background:#08735f;border-color:#08735f}button+button[aria-pressed=true]{background:#ae463b;border-color:#ae463b}p{color:#526773;font-size:14px;margin:12px 4px 16px}nav{background:transparent;border:none;margin:0 0 30px}nav button{flex:1}#copy{background:#142e46;color:white;flex:2}#url{width:100%;font:inherit;min-height:44px}#status{display:block;font-size:14px;color:#086454;text-align:center;margin:0 auto 15px}@media(max-width:360px){.row,.top{padding:12px 10px}button{padding:0 11px}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#142e46;background:#f4f6f8;font-size:16px;line-height:1.48;word-break:keep-all;letter-spacing:-.025em}
+body,h1,h2,p{margin:0}
+header{background:#142e46;color:#fff}
+.bar,main{width:min(100% - 24px,620px);margin:auto}
+.bar,.top,.row,nav,.foot,.buttons,.tabs,.tab,.head,.pill,.undo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar{padding:14px 2px}
+h1,h2{font-size:clamp(16px,4.5vw,19px);letter-spacing:-.045em}
+.bar span{color:#f2d296;font-size:13px;font-weight:700}
+.hero{display:block;width:100%;height:auto;border-radius:15px;margin:14px 0}
+button{cursor:pointer;border-radius:10px;border:1px solid #d3dfe6;font:inherit;letter-spacing:inherit;font-size:14px;font-weight:700;color:#244258;background:white;min-height:44px;padding:0 12px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #0f756a;outline-offset:1px}
+button:disabled{cursor:default;color:#87949d;background:#f6f8f9}
+svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}
+.tabs{padding:4px;background:#e5ecf1;border-radius:14px;margin-bottom:10px;gap:3px}
+.tab{background:none;border:0;justify-content:center;font-size:16px;flex:1;color:#506879;gap:6px}
+.tab[aria-pressed=true],#copy{background:#142e46;color:white;border-color:#142e46}
+.tab[aria-pressed=true] svg{color:#f2d296}
+section{background:white;border:1px solid #d9e3e8;border-radius:16px;overflow:hidden}
+.top{padding:8px 14px 0;min-height:49px}
+.head{justify-content:flex-start}
+.head small{font-size:13px;color:#506879;font-weight:500}
+.undo{justify-content:center;gap:5px;padding:0 9px;min-height:38px;font-size:13px}
+.undo svg{width:16px}
+#tip{font-size:14px;margin:4px 14px 12px;color:#486275;line-height:1.55}
+table{width:100%;border-spacing:0;table-layout:fixed;text-align:center}
+th,td{padding:6px;border-top:1px solid #dae4eb;border-left:1px solid #dae4eb}
+th:first-child{border-left:0;width:16%;background:#f3f7fa}
+th{font-size:15px}
+thead th{padding:9px 0}
+th small{font-size:12px;font-weight:500}
+th span{font-weight:600;font-size:13px}
+tbody small{display:block;color:#536977;line-height:1.2;margin-bottom:2px}
+.room1{--tint:#f8f6fe;--tone:#eae3fa;--ink:#4e4283;--handle:#9884ce;--edge:#d9cfef}
+.room2{--tint:#f3fbf8;--tone:#d9f1e7;--ink:#165c52;--handle:#68b39c;--edge:#bedfd3}
+th[class]{background:var(--tone);color:var(--ink)}
+td{background:var(--tint);vertical-align:middle;height:60px;position:relative}
+.pill{width:100%;position:relative;justify-content:center;padding:6px 14px 6px 24px;min-height:46px;border:1px solid var(--edge);border-radius:10px;color:var(--ink);font-size:16px;box-shadow:0 2px 3px #2036580b;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.pill:before{content:"";position:absolute;left:9px;width:10px;height:16px;background:radial-gradient(circle,var(--handle) 1.35px,transparent 1.65px) center/5px 5px}
+.pill+.pill,.pill+.target{margin-top:5px}
+.pill[aria-pressed=true],.ghost{background:#10665f;color:white;border-color:#10665f;--handle:#b9ece1}
+.placeholder{display:block;height:2px;width:15px;border-radius:2px;margin:auto;background:var(--edge)}
+.target{font-size:13px;color:#106358;background:#ffffffa8;min-height:40px;width:100%;padding:0 2px;border:1px dashed #6daaa0}
+.active td{cursor:pointer}
+.over{background:#d9f4eb;box-shadow:inset 0 0 0 2px #0d897b}
+@media(hover:hover){.active td:has(.target:hover){box-shadow:inset 0 0 0 2px #0d897b}}
+.dragging,.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.dragging .moving{opacity:.3}
+.ghost{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-108%) rotate(-3deg);box-shadow:0 6px 14px #0e365037;max-width:175px}
+.foot{padding:11px 14px;border-top:1px solid #dae4eb;min-height:55px;font-size:14px;color:#245364;line-height:1.4}
+.foot strong{font-size:14px;color:#0d6d5d}
+.foot button{flex-shrink:0}
+#apply{background:#096f60;border:1px solid #096f60;color:white}
+#attend .top{padding:14px}
+#count{font-size:14px;color:#08735f;font-weight:700}
+.row{padding:11px 14px;border-top:1px solid #e4eaee}
+.row small{display:block;font-size:13px;color:#516875}
+.row b{font-size:16px}
+.row .buttons{gap:5px}
+.row button[aria-pressed=true]{background:#08735f;color:#fff;border-color:#08735f}
+.row button+button[aria-pressed=true]{background:#ae463b;border-color:#ae463b}
+#notice{font-size:14px;color:#09624e;background:#e4f7f0;padding:10px 12px;margin-bottom:10px;border-radius:10px}
+#notice.warn{background:#fff2d7;color:#7b4916}
+#note{color:#506879;text-align:center;font-size:13px;margin:11px 0}
+nav button{flex:1}
+#copy{flex:2}
+#status{display:block;font-size:14px;color:#086454;text-align:center;margin:8px auto}
+#url{width:100%;font:inherit;min-height:44px}
+main{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+@media(max-width:360px){
+ .bar,main{width:calc(100% - 16px)}.tab{font-size:15px}.top,.foot,.row{padding-left:10px;padding-right:10px}
+ #tip{font-size:13px;margin-left:10px;margin-right:10px}.row button{padding:0 9px}.pill{font-size:15px;padding-right:9px}
+ td{padding:5px}.foot{font-size:13px}.head small{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.land{animation:land .42s ease-out}@keyframes land{from{background:#ffebaf;transform:scale(.96)}}}
 </style>
 </head><body>
 <header><div class="bar"><h1>한빛영어학원 출석부</h1><span>가상 학원 체험</span></div></header>
 <main>
 <img class="hero" src="hanbit.jpg" alt="한빛영어학원 출석부 · 오늘 수업과 보강 일정을 한눈에" width="1200" height="600">
-<section aria-label="출결 연습">
-<div class="top"><h2>오늘 수업 · 영어</h2><span id="count" aria-live="polite">출석 1명 · 결석 0명</span></div>
-<div class="row" role="group" aria-label="샘플 가"><div><b>샘플 가</b><small>오후 3시 · 1교실</small></div><div><button aria-pressed="true">출석</button><button aria-pressed="false">결석</button></div></div>
-<div class="row" role="group" aria-label="샘플 나"><div><b>샘플 나</b><small>오후 4시 · 2교실</small></div><div><button aria-pressed="false">출석</button><button aria-pressed="false">결석</button></div></div>
-<div class="row" role="group" aria-label="샘플 다"><div><b>샘플 다</b><small>오후 5시 · 1교실 · 보강</small></div><div><button aria-pressed="false">출석</button><button aria-pressed="false">결석</button></div></div>
+<div class="tabs" role="group" aria-label="체험 선택">
+ <button class="tab" id="layoutTab" aria-pressed="true" aria-controls="layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M12 9v12M3 15h18"/></svg>교실 배치</button>
+ <button class="tab" id="attendTab" aria-pressed="false" aria-controls="attend"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="17" rx="3"/><rect x="9" y="2" width="6" height="5" rx="1.5" fill="currentColor"/><path d="m8 14 3 3 5-6"/></svg>출결 체크</button>
+</div>
+<p id="notice" role="status" hidden></p>
+<section id="layout" aria-labelledby="editor">
+ <div class="top"><div class="head"><h2 id="editor">배치 편집</h2><small>영어 · 정규 수업</small></div>
+  <button class="undo" id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h12a6 6 0 0 1 0 12h-2"/></svg>되돌리기</button>
+ </div>
+ <p id="tip">‘샘플 가’를 오른쪽 2교실로 끌어 보세요.</p>
+ <table id="board" aria-label="영어 정규 수업 교실 배치" aria-describedby="tip">
+  <thead><tr><th scope="col">시간</th><th scope="col" class="room1">1교실 <span id="r1"></span></th><th scope="col" class="room2">2교실 <span id="r2"></span></th></tr></thead>
+  <tbody id="body"></tbody>
+ </table>
+ <div class="foot"><div id="summary" aria-live="polite"></div><button id="cancel" hidden>선택 해제</button><button id="apply" hidden>배치 확정</button></div>
 </section>
-<p>가상 학생의 출석과 결석을 눌러 보세요. 연습한 내용은 새로고침하면 사라져요.</p>
+<section id="attend" aria-labelledby="roll" hidden>
+ <div class="top"><h2 id="roll">오늘 수업 · 영어</h2><span id="count" aria-live="polite"></span></div>
+ <div id="list"></div>
+</section>
+<p id="note">연습한 내용은 새로고침하면 사라져요.</p>
 <nav aria-label="예시 화면 도구"><button id="copy">링크 복사</button><button id="reset">처음으로</button></nav>
 <output id="status" role="status"></output><input readonly hidden id="url" aria-label="가상 학원 링크">
+<noscript>교실 배치를 연습하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
 </main>
 <script>
-const buttons=[...document.querySelectorAll('.row button')],message=document.getElementById('status'),url=document.getElementById('url');
-function count(){
- const n=i=>document.querySelectorAll('.row button:nth-child('+i+')[aria-pressed="true"]').length;
- document.getElementById('count').textContent='출석 '+n(1)+'명 · 결석 '+n(2)+'명'
+'use strict';
+const $=id=>document.getElementById(id);
+const message=$('status'),url=$('url'),board=$('board');
+// The demo has no accounts or storage. Only regular lessons can be rearranged.
+const lessons=[
+ {name:'샘플 가',slot:31},{name:'샘플 나',slot:42},
+ {name:'샘플 다',slot:51,makeup:true},{name:'샘플 라',slot:41},{name:'샘플 마',slot:52}
+];
+const ids=lessons.map((_,i)=>i),regular=ids.filter(i=>!lessons[i].makeup);
+const hour=s=>Math.floor(s/10),room=s=>s%10,when=s=>'오후 '+hour(s)+'시 · '+room(s)+'교실';
+let confirmed,draft,marks,historyStack,gesture;
+const chosen=new Set();
+const changes=()=>regular.filter(i=>confirmed[i]!==draft[i]);
+function say(text='',warning=false){
+ $('notice').hidden=!text;$('notice').classList.toggle('warn',warning);$('notice').textContent=text
 }
-for(const btn of buttons)btn.onclick=()=>{
- const selected=btn.getAttribute('aria-pressed')==='true';
- for(const other of btn.parentElement.children)other.setAttribute('aria-pressed',String(other===btn&&!selected));
- count()
+function draw(landed=[],feedback=''){
+ const moved=changes(),retimed=moved.filter(i=>hour(confirmed[i])!==hour(draft[i]));
+ const active=chosen.size>0;
+ board.classList.toggle('active',active);
+ for(const r of [1,2])$('r'+r).textContent=regular.filter(i=>room(draft[i])===r).length+'명';
+ $('body').innerHTML=[3,4,5].map(h=>'<tr><th scope="row"><small>오후</small>'+h+'시</th>'+[1,2].map(r=>{
+  const slot=h*10+r,group=regular.filter(i=>draft[i]===slot);
+  const cards=group.map(i=>'<button class="pill'+(landed.includes(i)?' land':'')+'" data-id="'+i+'" aria-pressed="'+chosen.has(i)+'">'+lessons[i].name+'</button>').join('');
+  const target=active&&[...chosen].some(i=>draft[i]!==slot)
+   ?'<button class="target" aria-label="'+when(slot)+'로 이동">이곳으로</button>':'';
+  return '<td class="room'+r+'" data-slot="'+slot+'">'+(cards+target||'<span class="placeholder"></span>')+'</td>'
+ }).join('')+'</tr>').join('');
+ $('undo').disabled=!historyStack.length;$('cancel').hidden=!active;$('apply').hidden=active||!moved.length;
+ $('tip').textContent=active?'옮길 칸에서 ‘이곳으로’를 누르세요.':
+  draft[0]===31&&!moved.length?'‘샘플 가’를 오른쪽 2교실로 끌어 보세요.':'위아래로 옮기면 수업 시간도 바뀌어요.';
+ $('summary').textContent=active?chosen.size+'명 선택 · 여러 명도 가능해요.':
+  moved.length?moved.length+'명 변경'+(retimed.length?' · 시간 변경 '+retimed.length+'명':' · 수업 시간 그대로'):
+  feedback||'이름을 누른 뒤 ‘이곳으로’를 눌러도 돼요.'
+}
+function place(group,slot,keyboard=false){
+ if(!group.length||!board.querySelector('[data-slot="'+slot+'"]'))return;
+ const moved=group.filter(i=>draft[i]!==slot);
+ if(!moved.length)return;
+ historyStack.push(draft.slice());if(historyStack.length>50)historyStack.shift();
+ for(const i of moved)draft[i]=slot;
+ chosen.clear();say();draw(moved,'처음 배치로 돌아왔어요.');
+ if(keyboard)board.querySelector('[data-id="'+moved[0]+'"]').focus()
+}
+function select(id,keyboard){
+ if(chosen.has(id))chosen.delete(id);else chosen.add(id);
+ say();draw();if(keyboard)board.querySelector('[data-id="'+id+'"]').focus()
+}
+function show(attendance){
+ $('layout').hidden=attendance;$('attend').hidden=!attendance;
+ $('layoutTab').setAttribute('aria-pressed',String(!attendance));$('attendTab').setAttribute('aria-pressed',String(attendance));
+ if(attendance)roster()
+}
+function tally(){
+ const n=mark=>marks.filter(v=>v===mark).length;
+ $('count').textContent='출석 '+n('출석')+'명 · 결석 '+n('결석')+'명'
+}
+function roster(){
+ $('list').innerHTML=ids.slice().sort((a,b)=>confirmed[a]-confirmed[b]||a-b).map(i=>{
+  const s=lessons[i];
+  return '<div class="row" data-key="'+i+'" role="group" aria-label="'+s.name+'"><div><b>'+s.name+'</b><small>'+when(confirmed[i])+(s.makeup?' · 보강':'')+'</small></div><div class="buttons">'+
+   ['출석','결석'].map(v=>'<button aria-pressed="'+(marks[i]===v)+'">'+v+'</button>').join('')+'</div></div>'
+ }).join('');tally()
+}
+$('list').onclick=e=>{
+ const button=e.target.closest('button');if(!button)return;
+ const i=+button.closest('.row').dataset.key;
+ marks[i]=marks[i]===button.textContent?'':button.textContent;
+ for(const b of button.parentElement.children)b.setAttribute('aria-pressed',String(marks[i]===b.textContent));
+ tally()
 };
-document.getElementById('reset').onclick=()=>{
- buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));count();url.hidden=true;message.textContent=''
+$('attendTab').onclick=()=>{
+ show(true);
+ if(changes().length)say('아직 확정 전이에요. 교실 배치에서 ‘배치 확정’을 눌러 주세요.',true);else say()
 };
+$('layoutTab').onclick=()=>{show(false);say()};
+$('undo').onclick=()=>{
+ if(!historyStack.length)return;
+ draft=historyStack.pop();chosen.clear();say();draw([],'직전 이동을 되돌렸어요.')
+};
+$('cancel').onclick=()=>{chosen.clear();draw()};
+$('apply').onclick=()=>{
+ const changed=changes();if(!changed.length)return;
+ confirmed=draft.slice();historyStack=[];chosen.clear();draw();show(true);
+ say(changed.length===1?lessons[changed[0]].name+' · '+when(confirmed[changed[0]])+'로 옮겼어요.':changed.length+'명의 새 배치를 출석부에 반영했어요.');
+ $('attendTab').focus({preventScroll:true})
+};
+function reset(){
+ stopDrag();confirmed=lessons.map(s=>s.slot);draft=confirmed.slice();
+ marks=lessons.map((_,i)=>i===0?'출석':'');historyStack=[];chosen.clear();say();draw();roster();show(false);
+ url.hidden=true;message.textContent=''
+}
+$('reset').onclick=reset;
+board.addEventListener('click',e=>{
+ const card=e.target.closest('[data-id]'),cell=e.target.closest('[data-slot]');
+ if(card)select(+card.dataset.id,e.detail===0);
+ else if(chosen.size&&cell)place([...chosen],+cell.dataset.slot,e.detail===0)
+});
+board.addEventListener('contextmenu',e=>{if(e.target.closest('.pill'))e.preventDefault()});
+// Suppress a touch-scroll gesture during a quick drag so the next tap still works.
+board.addEventListener('touchmove',e=>{if(gesture?.ghost&&e.cancelable)e.preventDefault()},{passive:false});
+board.addEventListener('pointerdown',e=>{
+ const node=e.target.closest('.pill');
+ if(!node||!e.isPrimary||e.button!==0||gesture)return;
+ const id=+node.dataset.id;
+ gesture={node,id,p:e.pointerId,x:e.clientX,y:e.clientY,group:chosen.has(id)?[...chosen]:[id]};
+ node.setPointerCapture(e.pointerId)
+});
+function hover(g,x,y){
+ g.ghost.style.left=x+'px';g.ghost.style.top=y+'px';
+ const next=document.elementFromPoint(x,y)?.closest('td[data-slot]');
+ if(g.cell!==next){
+  g.cell?.classList.remove('over');g.cell=next;
+  if(next&&g.group.some(i=>draft[i]!==+next.dataset.slot))next.classList.add('over')
+ }
+}
+board.addEventListener('pointermove',e=>{
+ const g=gesture;if(!g||g.p!==e.pointerId)return;
+ if(!g.ghost){
+  if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<7)return;
+  document.body.classList.add('dragging');
+  g.ghost=document.createElement('div');g.ghost.className='pill ghost';g.ghost.setAttribute('aria-hidden','true');
+  g.ghost.textContent=g.group.length===1?lessons[g.id].name:g.group.length+'명 함께';
+  g.ghost.style.width=g.node.offsetWidth+'px';document.body.append(g.ghost);
+  for(const i of g.group)board.querySelector('[data-id="'+i+'"]').classList.add('moving')
+ }
+ hover(g,e.clientX,e.clientY)
+});
+function stopDrag(){
+ const g=gesture;if(!g)return;
+ gesture=null;g.ghost?.remove();g.cell?.classList.remove('over');document.body.classList.remove('dragging');
+ board.querySelectorAll('.moving').forEach(el=>el.classList.remove('moving'));
+ if(g.node.hasPointerCapture(g.p))g.node.releasePointerCapture(g.p)
+}
+board.addEventListener('pointerup',e=>{
+ const g=gesture;if(!g||g.p!==e.pointerId)return;
+ if(!g.ghost){stopDrag();return}
+ hover(g,e.clientX,e.clientY);
+ const to=g.cell?+g.cell.dataset.slot:null;
+ // A drag also fires a click on the original card (even after a cancelled drop).
+ g.node.addEventListener('click',event=>{event.stopPropagation();event.preventDefault()},{once:true});
+ stopDrag();
+ requestAnimationFrame(()=>{
+  if(!g.node.isConnected)return;
+  if(to!==null&&g.group.some(i=>draft[i]!==to))place(g.group,to);
+  else draw([],to===null?'표 밖에 놓아 원래 자리를 유지했어요.':'다른 칸으로 옮겨 보세요.')
+ })
+});
+for(const event of ['pointercancel','lostpointercapture'])board.addEventListener(event,e=>{if(e.pointerId===gesture?.p)stopDrag()});
+window.addEventListener('blur',stopDrag);
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;stopDrag();chosen.clear();draw();say()
+});
+reset();
 document.getElementById('copy').onclick=async()=>{
  url.value=document.querySelector('link[rel="canonical"]').href;
  try{await navigator.clipboard.writeText(url.value);message.textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.';url.hidden=true}
