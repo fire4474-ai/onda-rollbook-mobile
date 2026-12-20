@@ -232,9 +232,18 @@ button.wide small{font-weight:500;font-size:13px}
 .swingLabel{font-size:24px;font-weight:700;letter-spacing:-.5px}
 .swingTitle{font-size:55px;font-weight:850;letter-spacing:-2.6px;stroke:currentColor;stroke-width:0}
 .swingHint{font-size:23px;letter-spacing:-1px;font-weight:650}
+.bar span{margin-left:auto}
+#autoSwing{display:grid;place-items:center;flex:none;width:40px;min-height:42px;margin:-10px -6px -10px -5px;outline-color:#ffdc96;padding:0;background:none;border:0;color:#ffdc96}
+#autoSwing svg{width:22px;height:22px}
+#autoSwing circle{stroke-width:1.35;opacity:.75}
+#autoSwing:active{transform:scale(.94)}
 </style>
 </head><body>
-<header><div class="bar"><h1>한빛영어학원 출석부</h1><span>가상 학원 체험</span></div></header>
+<header><div class="bar"><h1>한빛영어학원 출석부</h1><span>가상 학원 체험</span>
+<button type="button" id="autoSwing" hidden aria-controls="swing" aria-label="달력 자동 전환 일시정지" title="달력 자동 전환 일시정지">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M9.5 8.5v7m5-7v7" stroke-width="2.5"/></svg>
+</button>
+</div></header>
 <main>
 <button type="button" class="hero" id="swing" aria-label="달력을 눌러 다른 문구 보기" hidden>
  <svg viewBox="0 0 720 318" aria-hidden="true" focusable="false">
@@ -507,6 +516,8 @@ const bannerGuide=(()=>{
  const ivory=$('ivoryScene'),navy=$('navyScene');
  const [cord,charm,wipe,eyes,glints,cast,hint]=['cord','charm','wipe','eyes','sparkles','cast','tapHint'].map($);
  let tab='',side=1,pos=1,frame=0,timer=0,drag=null,suppressClick=false;
+ const control=$('autoSwing'),period=5000;
+ let paused=false,inView=true,held=null;
  const move=(node,transform)=>node.setAttribute('transform',transform);
  function label(){
   const text=slides[tab],k=side>0?2:4;
@@ -540,13 +551,23 @@ const bannerGuide=(()=>{
  function stop(){
   clearTimeout(timer);timer=0;cancelAnimationFrame(frame);frame=0
  }
- function settle(){
-  stop();pose(side);label()
+ function ready(){
+  return tab&&!paused&&!reduce.matches&&!document.hidden&&inView&&held===null&&!drag&&!sheet.open&&!document.activeElement?.matches('input,textarea,select')
+ }
+ function schedule(delay=period){
+  clearTimeout(timer);timer=0;
+  if(!frame&&ready())timer=setTimeout(()=>{
+   timer=0;
+   if(ready())swing(-side)
+  },delay)
+ }
+ function settle(delay=period){
+  stop();pose(side);label();schedule(delay)
  }
  function swing(to){
   stop();side=to;
   const from=pos,dist=to-from;
-  if(reduce.matches||document.hidden||Math.abs(dist)<.001){settle();return}
+  if(reduce.matches||document.hidden||!inView||Math.abs(dist)<.001){settle();return}
   const travel=410+265*Math.abs(dist);
   let start;
   function step(now){
@@ -560,7 +581,8 @@ const bannerGuide=(()=>{
     pose(p,tilt,blink)
    }else{
     const t=(dt-travel)/510;
-    if(t>=1){settle();return}
+    // Count travel time in the five-second cycle without queuing missed swings.
+    if(t>=1){settle(Math.max(3000,period-dt));return}
     const wobble=Math.sin(t*Math.PI*2)*(1-t)**2;
     pose(to+dist*.019*wobble,-dist*3.8*wobble,1,Math.sin(t*Math.PI))
    }
@@ -578,8 +600,7 @@ const bannerGuide=(()=>{
   }
   [a,b,c,d].forEach((line,i)=>$('line'+'ABCD'[i]).textContent=line);
   if(first){
-   hero.hidden=false;settle();
-   if(!reduce.matches&&!document.hidden)timer=setTimeout(()=>swing(-1),1650)
+   hero.hidden=false;control.hidden=reduce.matches;settle(2400)
   }else{if(!drag)settle();else label()}
  }
  hero.addEventListener('pointerdown',e=>{
@@ -599,7 +620,7 @@ const bannerGuide=(()=>{
   if(drag?.id!==e.pointerId)return;
   const d=drag;drag=null;
   if(e.type!=='pointerup'){suppressClick=true;swing(side);return}
-  if(!d.moved)return;
+  if(!d.moved){schedule();return}
   suppressClick=true;
   const dist=e.clientX-d.x;
   const to=Math.abs(dist)>d.width*.11?Math.sign(dist):(pos>=0?1:-1);
@@ -610,11 +631,40 @@ const bannerGuide=(()=>{
   if(suppressClick&&e.detail!==0){suppressClick=false;return}
   suppressClick=false;swing(-side)
  });
+ control.addEventListener('click',()=>{
+  paused=!paused;
+  const title=paused?'달력 자동 전환 재생':'달력 자동 전환 일시정지';
+  control.title=title;control.setAttribute('aria-label',title);
+  const icon=control.querySelector('path');
+  icon.setAttribute('d',paused?'M10 8.4v7.2l5.8-3.6Z':'M9.5 8.5v7m5-7v7');
+  icon.setAttribute('fill',paused?'currentColor':'none');
+  icon.setAttribute('stroke-width',paused?'1.5':'2.5');
+  if(paused)settle();else swing(-side)
+ });
  document.addEventListener('pointerdown',e=>{
-  if(!hero.contains(e.target)&&(frame||timer))settle()
+  if(!e.isPrimary||hero.contains(e.target))return;
+  held=e.pointerId;
+  if(frame||timer)settle()
  },true);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){drag=null;settle()}});
- reduce.addEventListener?.('change',()=>{drag=null;settle()});
+ for(const name of ['pointerup','pointercancel'])document.addEventListener(name,e=>{
+  if(held===e.pointerId){held=null;schedule()}
+ },true);
+ document.addEventListener('focusin',e=>{
+  if(sheet.open||e.target.matches('input,textarea,select'))settle()
+ });
+ document.addEventListener('focusout',e=>{
+  if(e.target.matches('input,textarea,select'))setTimeout(()=>schedule(),0)
+ });
+ sheet.addEventListener('close',()=>schedule());
+ document.addEventListener('visibilitychange',()=>{held=drag=null;settle()});
+ window.addEventListener('blur',()=>{if(held!==null||drag){held=drag=null;settle()}});
+ if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
+  const visible=entries[entries.length-1].isIntersecting;
+  if(visible===inView)return;
+  inView=visible;
+  if(!drag)settle()
+ }).observe(hero);
+ reduce.addEventListener?.('change',()=>{control.hidden=reduce.matches;drag=null;settle()});
  return change
 })();
 function view(key){
