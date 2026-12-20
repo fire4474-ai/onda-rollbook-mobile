@@ -20,7 +20,7 @@ jobs:
       - name: Verify source and test in isolation
         shell: bash
         run: |
-          echo "d0311b96e12c91a76e0f9dae93c8555c5872541d09edff05bab47da7126da86c  onda-source-3.2.zip" | sha256sum -c -
+          echo "109cd549e1e66c1c0c1564f231eb61f0aa5f38fa7b6f1e837ce94984b8ed2870  onda-source-3.2.zip" | sha256sum -c -
           mkdir "$RUNNER_TEMP/onda-check"
           unzip -q onda-source-3.2.zip -d "$RUNNER_TEMP/onda-check"
           cd "$RUNNER_TEMP/onda-check"
@@ -38,11 +38,11 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check source still matches the reviewed version
-        run: git diff --exit-code --quiet fbcde8d9ccb6c01c7cf06ad33da7a48ef31a5b6f HEAD -- dist docs drizzle lib public setup tests tools README.md package.json package-lock.json tsconfig.json worker.ts wrangler.json
+        run: git diff --exit-code --quiet b5c897279d41a0166b32e34af0249d683e9f961b HEAD -- dist docs drizzle lib public setup tests tools README.md package.json package-lock.json tsconfig.json worker.ts wrangler.json
       - name: Verify and unpack exact approved source
         shell: bash
         run: |
-          echo "d0311b96e12c91a76e0f9dae93c8555c5872541d09edff05bab47da7126da86c  onda-source-3.2.zip" | sha256sum -c -
+          echo "109cd549e1e66c1c0c1564f231eb61f0aa5f38fa7b6f1e837ce94984b8ed2870  onda-source-3.2.zip" | sha256sum -c -
           python - <<'PY'
           import pathlib, zipfile, subprocess
           allowed_dirs={"dist","docs","drizzle","lib","public","setup","tests","tools"}
@@ -70,6 +70,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Register verified ONDA independent 3.2 source"
+          git commit -m "Simplify first setup and generalize optional schedule labels"
           git push origin HEAD:main
 
