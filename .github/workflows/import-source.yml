@@ -1,26 +1,55 @@
-name: Register verified ONDA 3.1 source
+name: Register verified ONDA 3.2 source
 on:
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
+  verify:
+    if: github.repository == 'fire4474-ai/onda-rollbook-mobile' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify source and test in isolation
+        shell: bash
+        run: |
+          echo "91fcc17caf748f225f2dd2cfdf3da226a8253006477369d1ac130a5339f031bf  onda-source-3.2.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/onda-check"
+          unzip -q onda-source-3.2.zip -d "$RUNNER_TEMP/onda-check"
+          cd "$RUNNER_TEMP/onda-check"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+          npm run build
+          npm test
   import:
+    needs: verify
     if: github.repository == 'fire4474-ai/onda-rollbook-mobile' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check source still matches the reviewed version
+        run: git diff --exit-code --quiet fbcde8d9ccb6c01c7cf06ad33da7a48ef31a5b6f HEAD -- dist docs drizzle lib public setup tests tools README.md package.json package-lock.json tsconfig.json worker.ts wrangler.json
       - name: Verify and unpack exact approved source
         shell: bash
         run: |
-          echo "daeb9382d567ed0ee9c0e2e703d83d2ce635e87b6cca3e44e80701491e5c67eb  onda-source-3.1.zip" | sha256sum -c -
+          echo "91fcc17caf748f225f2dd2cfdf3da226a8253006477369d1ac130a5339f031bf  onda-source-3.2.zip" | sha256sum -c -
           python - <<'PY'
           import pathlib, zipfile, subprocess
           allowed_dirs={"dist","docs","drizzle","lib","public","setup","tests","tools"}
           roots={".dev.vars.example",".gitignore",".node-version","README.md","ZOD-LICENSE","package.json","package-lock.json","tsconfig.json","worker.ts","wrangler.json"}
-          with zipfile.ZipFile("onda-source-3.1.zip") as z:
+          with zipfile.ZipFile("onda-source-3.2.zip") as z:
               names=z.namelist()
-              assert len(names)==len(set(names))==118
+              assert len(names)==len(set(names))==126
               for n in names:
                   p=pathlib.PurePosixPath(n)
                   assert not p.is_absolute() and '..' not in p.parts and '.git' not in p.parts
@@ -41,5 +70,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Register verified ONDA independent 3.1 source"
+          git commit -m "Register verified ONDA independent 3.2 source"
           git push origin HEAD:main
+
