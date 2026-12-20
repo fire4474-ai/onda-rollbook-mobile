@@ -225,11 +225,130 @@ button.wide small{font-weight:500;font-size:13px}
 .legend{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;color:#406177;font-size:12px}
 .legend span:before{content:'';margin-right:5px;width:10px;height:10px;border-radius:3px;background:#c8ebe2;display:inline-block}
 #period p{font-size:13px;line-height:1.55}
+#swing{overflow:hidden;position:relative;aspect-ratio:720/318;padding:0;border:0;background:#fcf2e2;isolation:isolate;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom;box-shadow:0 1px 2px #162f4812}
+#swing:active{cursor:grabbing}
+#swing svg{display:block;width:100%;height:auto;stroke:none;fill:none;pointer-events:none}
+#swing text{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+.swingLabel{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.swingTitle{font-size:55px;font-weight:850;letter-spacing:-2.6px;stroke:currentColor;stroke-width:0}
+.swingHint{font-size:23px;letter-spacing:-1px;font-weight:650}
 </style>
 </head><body>
 <header><div class="bar"><h1>한빛영어학원 출석부</h1><span>가상 학원 체험</span></div></header>
 <main>
-<img class="hero" src="hanbit.jpg" alt="한빛영어학원 출석부 · 오늘 수업과 보강 일정을 한눈에" width="1200" height="600">
+<button type="button" class="hero" id="swing" aria-label="달력을 눌러 다른 문구 보기" hidden>
+ <svg viewBox="0 0 720 318" aria-hidden="true" focusable="false">
+  <defs>
+   <linearGradient id="paper" x2=".85" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#f8e7cf"/></linearGradient>
+   <linearGradient id="ink" x2="1" y2=".5"><stop stop-color="#234967"/><stop offset=".65" stop-color="#142e48"/><stop offset="1" stop-color="#102840"/></linearGradient>
+   <linearGradient id="brass" x1="0" x2="1" y1=".4" y2=".58"><stop stop-color="#986129"/><stop offset=".19" stop-color="#f2be65"/><stop offset=".39" stop-color="#fff0ba"/><stop offset=".65" stop-color="#e8ac52"/><stop offset=".83" stop-color="#ac6727"/><stop offset="1" stop-color="#ffd788"/></linearGradient>
+   <linearGradient id="blueCover" x1=".1" y1="0" x2=".33" y2="1"><stop stop-color="#547b97"/><stop offset=".26" stop-color="#365c7c"/><stop offset="1" stop-color="#193652"/></linearGradient>
+   <linearGradient id="facePaper" x1=".2" y1="0" x2=".85" y2="1"><stop stop-color="#f2e3c9"/><stop offset=".16" stop-color="#fffcf6"/><stop offset=".7" stop-color="#fff6e3"/><stop offset="1" stop-color="#efd1a5"/></linearGradient>
+   <linearGradient id="badge" x2=".36" y2="1"><stop stop-color="#ffe49c"/><stop offset=".48" stop-color="#f8b842"/><stop offset="1" stop-color="#ea8b28"/></linearGradient>
+   <filter id="blurGround" x="-50%" y="-170%" width="200%" height="440%"><feGaussianBlur stdDeviation="9"/></filter>
+   <filter id="softCharm" x="-40%" y="-40%" width="180%" height="205%"><feGaussianBlur stdDeviation="9"/></filter>
+   <radialGradient id="cheek"><stop stop-color="#ffa288"/><stop offset="1" stop-color="#f99b7c" stop-opacity="0"/></radialGradient>
+   <path id="shine" d="M0-17C2-5 5-2 14 0 5 2 2 6 0 17-2 6-5 2-14 0-5-2-2-5 0-17Z"/>
+   <g id="loops">
+    <ellipse cy="-48" rx="10.5" ry="8.4" fill="#102d49"/>
+    <path d="M-5-49V-70Q-5-83 3-83T11-70V-66" stroke="#825329" stroke-width="12" fill="none"/>
+    <path d="M-5-49V-70Q-5-83 3-83T11-70V-66" stroke="url(#brass)" stroke-width="9" fill="none"/>
+    <path d="M-7-58V-70Q-7-81 0-83" stroke="#ffedb9" stroke-width="2.5" fill="none"/>
+   </g>
+   <g id="tapIcon" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M-8-1a8 8 0 1 1 15-3" opacity=".64"/>
+    <path d="M-2 4V-5a2.2 2.2 0 1 1 4.4 0V0l6 1.5q4 1 3 5l-1 6H0l-7-7q-2-4 2-3z"/>
+   </g>
+   <clipPath id="curtain"><path id="wipe" d="M173 0H720V318H36Z"/></clipPath>
+   <g id="navyBackdrop">
+   <rect width="720" height="318" fill="url(#ink)"/>
+   <path fill="#edc178" opacity=".95" d="M720 0H568Q654 22 720 55Z"/>
+   <path fill="#fff4d9" d="M720 0H617Q676 19 720 39Z"/>
+  <g transform="translate(0 174) scale(1 .46)">
+   <path d="M0 218C68 302 154 245 293 318H0Z" fill="#2e5470"/>
+   <path d="M0 249C74 315 136 266 254 318H0Z" fill="#193650"/>
+   <path d="M0 220C68 304 154 247 293 320M0 242C66 308 166 281 232 318" stroke="#eac37c" opacity=".64" fill="none" stroke-width="1.6"/>
+  </g>
+   </g>
+  </defs>
+  <use href="#navyBackdrop"/>
+  <g id="ivoryScene">
+  <rect width="720" height="318" fill="url(#paper)"/>
+  <path fill="#eed3a1" d="M0 0H120Q56 16 0 44Z"/>
+  <path fill="#183650" d="M0 0H91Q38 19 0 30Z"/>
+  <g transform="translate(0 170) scale(1 .47)">
+  <path d="M461 318C547 268 653 309 720 232V318Z" fill="#e9c78a" opacity=".64"/>
+  <path d="M495 318C578 277 666 310 720 252V318Z" fill="#fff7ea"/>
+  <path d="M548 318Q669 305 720 270V318Z" fill="#23425b"/>
+  <path d="M451 318C542 250 652 301 720 215" fill="none" stroke="#c78e39" stroke-width="1.6" opacity=".52"/>
+  </g>
+  <g transform="translate(50 0)" fill="#142e46">
+   <g class="swingLabel" fill="#83571d"><text x="1" y="80" id="numA">01</text><path d="M42 71h36" stroke="#b18444" stroke-width="2"/><text x="94" y="80" id="topicA">교실 배치</text></g>
+   <text class="swingTitle" y="162" id="lineA">오늘 수업은</text>
+   <text class="swingTitle" y="231" id="lineB">어느 교실에서?</text>
+  </g>
+  </g>
+  <g id="navyScene" clip-path="url(#curtain)">
+   <use href="#navyBackdrop"/>
+   <g transform="translate(264 0)" fill="#fffbf0">
+    <g class="swingLabel" fill="#f6d28e"><text x="1" y="80" id="numB">01</text><path d="M42 71h36" stroke="#eac37c" stroke-width="2"/><text x="94" y="80" id="topicB">교실 배치</text></g>
+    <text class="swingTitle" y="162" id="lineC">이름을 끌어</text>
+    <text class="swingTitle" y="231" id="lineD" fill="#ffda91">교실을 옮겨요</text>
+   </g>
+  </g>
+  <g id="sparkles" fill="#e4af56">
+   <use href="#shine" x="-103" y="-48"/>
+   <use href="#shine" transform="translate(-87 -70) scale(.46)"/>
+   <use href="#shine" transform="translate(102 22) scale(.84)"/>
+   <circle cx="96" cy="48" r="3.5"/>
+  </g>
+  <g id="cord">
+   <path d="M360 -430V104" stroke="#784821" stroke-width="4.7"/>
+   <path d="M360.6 -430V104" stroke="#edc27b" stroke-width="2.7"/>
+   <path d="M361 -430V104" stroke="#fff3c9" stroke-width=".85"/>
+   <rect x="354" y="86" width="12" height="14" rx="5" fill="url(#brass)"/>
+  </g>
+  <ellipse id="cast" cy="275" rx="64" ry="7" fill="#0a1727" opacity=".15" filter="url(#blurGround)"/>
+  <g id="charm">
+   <rect x="-72" y="-52" width="158" height="144" rx="28" fill="#241904" opacity=".24" filter="url(#softCharm)"/>
+   <circle cy="-82" r="10" stroke="#935a2c" stroke-width="7" fill="none"/>
+   <circle cy="-82" r="10" stroke="url(#brass)" stroke-width="5" fill="none"/>
+   <rect x="-8" y="-77" width="16" height="14" rx="4" fill="url(#brass)"/>
+   <rect x="-81" y="-67" width="166" height="150" rx="25" fill="#0c233e"/>
+   <rect x="-82" y="-69" width="163" height="147" rx="24" fill="#cba779" stroke="#f2dbb1" stroke-width="2"/>
+   <rect x="-82" y="-63" width="163" height="136" rx="22" fill="#fff6d9" stroke="#dec49c" stroke-width="2"/>
+   <rect x="-82" y="-64" width="163" height="132" rx="22" fill="#f2d7af" stroke="#d8b78b" stroke-width="1.5"/>
+   <rect x="-83" y="-64" width="163" height="127" rx="22" fill="url(#facePaper)" stroke="#fff9e9" stroke-width="2.8"/>
+   <path d="M-84-28V-47Q-84-70-60-70H58Q82-70 82-47V-28Z" fill="url(#blueCover)" stroke="#172f49" stroke-width="1.4"/>
+   <path d="M-81-45Q-81-67-60-67H56Q74-67 78-54" fill="none" stroke="#91adc1" stroke-width="2.4" opacity=".72"/>
+   <path d="M-82-27H80" stroke="#dba453" stroke-width="3"/>
+   <use href="#loops" x="-48"/><use href="#loops" x="42"/>
+   <g fill="#ffda91"><rect x="-19" y="-53" width="34" height="8" rx="4"/></g>
+   <g fill="#e6d1b4" opacity=".88">
+    <rect x="-60" y="-13" width="13" height="7" rx="3"/><rect x="-34" y="-13" width="13" height="7" rx="3"/>
+    <rect x="-8" y="-13" width="13" height="7" rx="3"/><rect x="18" y="-13" width="13" height="7" rx="3"/>
+    <rect x="44" y="-13" width="13" height="7" rx="3"/>
+   </g>
+   <g id="face" transform="translate(-4 17)">
+    <ellipse cx="-46" cy="14" rx="17" ry="11" fill="url(#cheek)"/>
+    <ellipse cx="46" cy="14" rx="17" ry="11" fill="url(#cheek)"/>
+    <g id="eyes" fill="#162d40">
+      <ellipse cx="-32" rx="6" ry="8"/><ellipse cx="32" rx="6" ry="8"/>
+      <circle cx="-30.5" cy="-3" r="2" fill="#fff"/><circle cx="33.5" cy="-3" r="2" fill="#fff"/>
+    </g>
+    <path d="M-10 11Q0 25 10 11" fill="none" stroke="#172e44" stroke-width="5.2"/>
+   </g>
+   <g transform="translate(67 58)">
+    <circle cy="3" r="25" fill="#a96828"/>
+    <circle r="25" fill="url(#badge)" stroke="#fff0b6" stroke-width="2.5"/>
+    <path d="M-10 0l7 8 14-16" stroke="#a87324" stroke-width="7" fill="none" transform="translate(0 2)"/>
+    <path d="M-10 0l7 8 14-16" stroke="#fffdf0" stroke-width="7" fill="none"/>
+   </g>
+  </g>
+  <g id="tapHint" transform="translate(594 279)" fill="currentColor" color="#72532c"><use href="#tapIcon" x="-68" y="-9"/><text x="-46" class="swingHint">달력을 톡!</text></g>
+ </svg>
+</button>
+<noscript><img class="hero" src="hanbit.jpg" alt="한빛영어학원 출석부 · 오늘 수업과 보강 일정을 한눈에" width="1200" height="600"></noscript>
 <div class="tabs" role="group" aria-label="체험 선택">
  <button class="tab" id="layoutTab" aria-pressed="true" aria-controls="layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M12 9v12M3 15h18"/></svg>교실 배치</button>
  <button class="tab" id="attendTab" aria-pressed="false" aria-controls="attend"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="17" rx="3"/><rect x="9" y="2" width="6" height="5" rx="1.5" fill="currentColor"/><path d="m8 14 3 3 5-6"/></svg>출결 체크</button>
@@ -376,7 +495,130 @@ function extras(i){
 
  return lines
 }
+// The top illustration is a guide only. It never changes a class or a tab.
+const bannerGuide=(()=>{
+ const hero=$('swing'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const slides={
+  layout:['01','교실 배치','오늘 수업은','어느 교실에서?','이름을 끌어','교실을 옮겨요'],
+  attend:['02','출결 체크','오늘은 누가','왔을까요?','이름 옆에서','출결을 체크해요'],
+  memo:['03','메모장','결석 연락이','왔나요?','메모장에서','보강도 예약해요'],
+  make:['04','보강 전광판','남은 보강이','있나요?','보강 대기부터','완료까지 한눈에']
+ };
+ const ivory=$('ivoryScene'),navy=$('navyScene');
+ const [cord,charm,wipe,eyes,glints,cast,hint]=['cord','charm','wipe','eyes','sparkles','cast','tapHint'].map($);
+ let tab='',side=1,pos=1,frame=0,timer=0,drag=null,suppressClick=false;
+ const move=(node,transform)=>node.setAttribute('transform',transform);
+ function label(){
+  const text=slides[tab],k=side>0?2:4;
+  hero.setAttribute('aria-label',text[k]+' '+text[k+1]+' · 달력을 눌러 다른 문구 보기')
+ }
+ // The pendant and the reveal edge use the same straight suspension line.
+ // The pivot is 430 units above the artwork. The calendar lags behind the cord.
+ function pose(p,tilt=0,blink=1,glow=0){
+  pos=p;
+  const a=p*.42,deg=a*180/Math.PI,ux=Math.sin(a),uy=Math.cos(a);
+  const top=360+430*Math.tan(a),bottom=360+748*Math.tan(a);
+  const x=360+534*ux,y=-430+534*uy,lean=-deg*.37+tilt;
+  const cx=x-92*Math.sin(lean*Math.PI/180),cy=y+92*Math.cos(lean*Math.PI/180);
+  const fade=Math.min(1,Math.max(0,(1-Math.abs(p))/.24));
+  ivory.setAttribute('opacity',p<0?fade:1);
+  navy.setAttribute('opacity',p>0?fade:1);
+  wipe.setAttribute('d','M'+top+' 0H720V318H'+bottom+'Z');
+  move(cord,'rotate('+(-deg)+' 360 -430)');
+  move(charm,'translate('+x+' '+y+') rotate('+lean+') translate(0 92)');
+  move(eyes,'scale(1 '+blink+')');
+  move(glints,'translate('+cx+' '+cy+') scale('+(1+glow*.05)+')');
+  glints.setAttribute('fill',p>=0?'#d79b3b':'#ffdb92');
+  glints.setAttribute('opacity',Math.min(1,Math.abs(p)*.84+glow*.25));
+  cast.setAttribute('cx',cx+6);
+  cast.setAttribute('cy',cy+85);
+  const amount=Math.min(1,Math.max(0,(Math.abs(p)-.87)/.13));
+  move(hint,'translate('+(p>0?588:128)+' '+(277+(1-amount)*6)+')');
+  hint.setAttribute('color',p>0?'#735225':'#ffde9e');
+  hint.setAttribute('opacity',amount)
+ }
+ function stop(){
+  clearTimeout(timer);timer=0;cancelAnimationFrame(frame);frame=0
+ }
+ function settle(){
+  stop();pose(side);label()
+ }
+ function swing(to){
+  stop();side=to;
+  const from=pos,dist=to-from;
+  if(reduce.matches||document.hidden||Math.abs(dist)<.001){settle();return}
+  const travel=410+265*Math.abs(dist);
+  let start;
+  function step(now){
+   start??=now;
+   const dt=now-start;
+   if(dt<travel){
+    const t=dt/travel,phase=Math.PI*t;
+    const p=from+dist*(1-Math.cos(phase))*.5;
+    const tilt=dist*4.2*Math.sin(phase);
+    const blink=1-.91*Math.exp(-(((t-.62)/.053)**2));
+    pose(p,tilt,blink)
+   }else{
+    const t=(dt-travel)/510;
+    if(t>=1){settle();return}
+    const wobble=Math.sin(t*Math.PI*2)*(1-t)**2;
+    pose(to+dist*.019*wobble,-dist*3.8*wobble,1,Math.sin(t*Math.PI))
+   }
+   frame=requestAnimationFrame(step)
+  }
+  frame=requestAnimationFrame(step)
+ }
+ function change(key){
+  if(tab===key)return;
+  const first=!tab;
+  tab=key;
+  const [num,topic,a,b,c,d]=slides[key];
+  for(const n of ['A','B']){
+   $('num'+n).textContent=num;$('topic'+n).textContent=topic
+  }
+  [a,b,c,d].forEach((line,i)=>$('line'+'ABCD'[i]).textContent=line);
+  if(first){
+   hero.hidden=false;settle();
+   if(!reduce.matches&&!document.hidden)timer=setTimeout(()=>swing(-1),1650)
+  }else{if(!drag)settle();else label()}
+ }
+ hero.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||drag)return;
+  suppressClick=false;stop();
+  drag={id:e.pointerId,x:e.clientX,from:pos,width:hero.getBoundingClientRect().width,moved:false};
+  hero.setPointerCapture(e.pointerId)
+ });
+ hero.addEventListener('pointermove',e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x;
+  if(!drag.moved&&Math.abs(dx)<6)return;
+  drag.moved=true;
+  if(!reduce.matches)pose(Math.max(-1,Math.min(1,drag.from+dx/(drag.width*.32))))
+ });
+ function release(e){
+  if(drag?.id!==e.pointerId)return;
+  const d=drag;drag=null;
+  if(e.type!=='pointerup'){suppressClick=true;swing(side);return}
+  if(!d.moved)return;
+  suppressClick=true;
+  const dist=e.clientX-d.x;
+  const to=Math.abs(dist)>d.width*.11?Math.sign(dist):(pos>=0?1:-1);
+  swing(to)
+ }
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])hero.addEventListener(name,release);
+ hero.addEventListener('click',e=>{
+  if(suppressClick&&e.detail!==0){suppressClick=false;return}
+  suppressClick=false;swing(-side)
+ });
+ document.addEventListener('pointerdown',e=>{
+  if(!hero.contains(e.target)&&(frame||timer))settle()
+ },true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){drag=null;settle()}});
+ reduce.addEventListener?.('change',()=>{drag=null;settle()});
+ return change
+})();
 function view(key){
+ bannerGuide(key);
  say();message.textContent='';url.hidden=true;
  for(const k of keys){$(k).hidden=k!==key;$(k+'Tab').setAttribute('aria-pressed',String(k===key))}
  if(key==='memo')memo();
