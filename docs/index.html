@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16354a"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>온다 출석부 · 휴대폰으로 시작하기</title><link rel="stylesheet" href="install.css"><link rel="icon" href="icon.png">
+<script defer src="install-code.js"></script><script defer src="install.js"></script>
+</head><body>
+<main>
+<header><img src="icon.png" width="64" height="64" alt=""><div><h1>온다 출석부</h1><p>우리 학원 출석부 만들기</p></div></header>
+<nav aria-label="설치 단계"><span id="step1" aria-current="step">1. 준비</span><span id="step2">2. 학원 등록</span><span id="step3">3. 무료 설치</span></nav>
+<section id="prepare" class="card">
+ <h2>휴대폰으로 준비하기</h2>
+ <p>각 학원은 자기 무료 계정에 출석부를 만들어요. 다른 학원과 기록을 공유하지 않아요.</p>
+ <a class="outline" href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer">Cloudflare 무료 가입</a>
+ <a class="outline" href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare에 로그인 · 무료 요금제 확인</a>
+ <p class="fine">이메일 인증 후 청구 메뉴에서 <b>Workers Free · 활성</b>이라고 표시되는지 확인하세요. 카드 등록이나 유료 전환을 요청하면 중단하세요.</p>
+ <a class="outline" href="https://github.com/signup" target="_blank" rel="noopener noreferrer">GitHub 가입 (이미 가입했다면 건너뛰기)</a>
+ <p class="fine">Cloudflare 공식 배포 기능이 첫 설치에만 GitHub 계정 연결을 요청합니다. 선생님은 GitHub 계정이 필요 없어요.</p>
+ <label class="check"><input id="checkedFree" type="checkbox"> 무료 요금제와 이메일 인증을 확인했어요.</label>
+ <button id="next" class="primary" disabled>학원 등록하기</button>
+</section>
+<section id="registration" class="card" hidden>
+ <h2>우리 학원 정보</h2><p>학원 이름과 원장님 비밀번호를 직접 정하세요.</p>
+ <form id="createForm">
+ <label for="school">학원 이름</label><input id="school" maxlength="40" placeholder="예: 행복 영어학원" autocomplete="organization" required>
+ <label for="password">원장님 비밀번호 (8자 이상)</label><input id="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+ <label for="again">비밀번호 확인</label><input id="again" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+ <p class="fine">비밀번호는 이 휴대폰에서 암호화합니다. 온다 서버로 보내지 않습니다.</p>
+ <button type="submit" id="generate" class="primary">설치 코드 만들기</button>
+ <button type="button" id="back" class="outline">이전</button>
+ <p id="createError" class="error" role="alert"></p>
+ </form>
+</section>
+<section id="install" class="card" hidden>
+ <h2>설치 코드가 준비됐어요</h2>
+ <div class="info"><b id="schoolText"></b><p>원장님 아이디: <b>director</b></p><p>학원 코드: <b id="schoolCode"></b></p></div>
+ <details><summary>비밀번호 복구 코드 확인 · 안전하게 보관</summary><p class="fine">원장님 비밀번호를 잊었을 때만 사용해요. 다른 사람에게 보내지 마세요.</p><output id="recovery"></output><button id="copyRecovery" class="outline">복구 코드 복사</button></details>
+ <label class="check"><input id="savedRecovery" type="checkbox"> 복구 코드를 안전한 곳에 보관했어요.</label>
+ <button id="copyCode" class="outline" disabled>설치 코드 복사</button>
+ <div id="manual" hidden><label for="boot">자동 복사가 안 되면 이 코드를 전체 선택해 복사하세요.</label><textarea id="boot" readonly rows="4" spellcheck="false" autocomplete="off"></textarea><button id="manualCopied" class="outline">직접 복사했어요</button></div>
+ <p class="fine">Cloudflare 공식 설치 화면에 <b>ONDA_BOOT</b> 입력란이 보이면 방금 복사한 코드를 붙여 넣으세요. 다른 사람이나 채팅에 보내지 마세요.</p>
+ <a id="deploy" class="primary disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">내 학원 무료 서버 만들기</a>
+ <p id="publishState" class="fine"></p>
+ <ol class="steps"><li>Cloudflare에서 본인의 무료 계정과 GitHub 계정을 연결하세요.</li><li>ONDA_BOOT에 설치 코드를 붙여 넣으세요. <b>기존 Worker를 선택하거나 업그레이드하지 마세요.</b></li><li>배포 완료 후 제공된 <b>workers.dev 주소</b>를 여세요.</li><li>director와 정한 비밀번호로 로그인해 상단의 <b>앱 설치</b>를 누르세요. 아이폰은 Safari에서 홈 화면에 추가하세요.</li></ol>
+ <p id="status" role="status" aria-live="polite"></p>
+ <button id="clear" class="outline">설치 코드 화면 닫기</button>
+</section>
+<section id="complete" class="card" hidden><h2>준비를 마쳤어요</h2><p>배포 화면에서 받은 새 학원 주소를 저장해 두세요. 설치 도우미는 학생 정보를 저장하지 않아요.</p><button id="restart" class="outline">처음으로</button></section>
+<footer>온다 출석부 독립판 3.1 · 학교별 저장소 · 출석 기록 2년 보관</footer>
+</main></body></html>
