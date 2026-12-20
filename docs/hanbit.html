@@ -231,7 +231,6 @@ button.wide small{font-weight:500;font-size:13px}
 #swing text{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 .swingLabel{font-size:24px;font-weight:700;letter-spacing:-.5px}
 .swingTitle{font-size:55px;font-weight:850;letter-spacing:-2.6px;stroke:currentColor;stroke-width:0}
-.swingHint{font-size:23px;letter-spacing:-1px;font-weight:650}
 .bar span{margin-left:auto}
 #autoSwing{display:grid;place-items:center;flex:none;width:40px;min-height:42px;margin:-10px -6px -10px -5px;outline-color:#ffdc96;padding:0;background:none;border:0;color:#ffdc96}
 #autoSwing svg{width:22px;height:22px}
@@ -264,10 +263,6 @@ button.wide small{font-weight:500;font-size:13px}
     <path d="M-5-49V-70Q-5-83 3-83T11-70V-66" stroke="url(#brass)" stroke-width="9" fill="none"/>
     <path d="M-7-58V-70Q-7-81 0-83" stroke="#ffedb9" stroke-width="2.5" fill="none"/>
    </g>
-   <g id="tapIcon" fill="none" stroke="currentColor" stroke-width="2">
-    <path d="M-8-1a8 8 0 1 1 15-3" opacity=".64"/>
-    <path d="M-2 4V-5a2.2 2.2 0 1 1 4.4 0V0l6 1.5q4 1 3 5l-1 6H0l-7-7q-2-4 2-3z"/>
-   </g>
    <clipPath id="curtain"><path id="wipe" d="M173 0H720V318H36Z"/></clipPath>
    <g id="navyBackdrop">
    <rect width="720" height="318" fill="url(#ink)"/>
@@ -293,16 +288,16 @@ button.wide small{font-weight:500;font-size:13px}
   </g>
   <g transform="translate(50 0)" fill="#142e46">
    <g class="swingLabel" fill="#83571d"><text x="1" y="80" id="numA">01</text><path d="M42 71h36" stroke="#b18444" stroke-width="2"/><text x="94" y="80" id="topicA">교실 배치</text></g>
-   <text class="swingTitle" y="162" id="lineA">오늘 수업은</text>
-   <text class="swingTitle" y="231" id="lineB">어느 교실에서?</text>
+   <text class="swingTitle" y="162" id="lineA">이름을 끌어</text>
+   <text class="swingTitle" y="231" id="lineB">원하는 교실로</text>
   </g>
   </g>
   <g id="navyScene" clip-path="url(#curtain)">
    <use href="#navyBackdrop"/>
    <g transform="translate(264 0)" fill="#fffbf0">
     <g class="swingLabel" fill="#f6d28e"><text x="1" y="80" id="numB">01</text><path d="M42 71h36" stroke="#eac37c" stroke-width="2"/><text x="94" y="80" id="topicB">교실 배치</text></g>
-    <text class="swingTitle" y="162" id="lineC">이름을 끌어</text>
-    <text class="swingTitle" y="231" id="lineD" fill="#ffda91">교실을 옮겨요</text>
+    <text class="swingTitle" y="162" id="lineC">여러 명을 골라</text>
+    <text class="swingTitle" y="231" id="lineD" fill="#ffda91">한 번에 옮겨요</text>
    </g>
   </g>
   <g id="sparkles" fill="#e4af56">
@@ -312,10 +307,10 @@ button.wide small{font-weight:500;font-size:13px}
    <circle cx="96" cy="48" r="3.5"/>
   </g>
   <g id="cord">
-   <path d="M360 -430V104" stroke="#784821" stroke-width="4.7"/>
-   <path d="M360.6 -430V104" stroke="#edc27b" stroke-width="2.7"/>
-   <path d="M361 -430V104" stroke="#fff3c9" stroke-width=".85"/>
-   <rect x="354" y="86" width="12" height="14" rx="5" fill="url(#brass)"/>
+   <path d="M360 -430V114" stroke="#784821" stroke-width="4.7"/>
+   <path d="M360.6 -430V114" stroke="#edc27b" stroke-width="2.7"/>
+   <path d="M361 -430V114" stroke="#fff3c9" stroke-width=".85"/>
+   <rect x="354" y="96" width="12" height="14" rx="5" fill="url(#brass)"/>
   </g>
   <ellipse id="cast" cy="275" rx="64" ry="7" fill="#0a1727" opacity=".15" filter="url(#blurGround)"/>
   <g id="charm">
@@ -354,7 +349,6 @@ button.wide small{font-weight:500;font-size:13px}
     <path d="M-10 0l7 8 14-16" stroke="#fffdf0" stroke-width="7" fill="none"/>
    </g>
   </g>
-  <g id="tapHint" transform="translate(594 279)" fill="currentColor" color="#72532c"><use href="#tapIcon" x="-68" y="-9"/><text x="-46" class="swingHint">달력을 톡!</text></g>
  </svg>
 </button>
 <noscript><img class="hero" src="hanbit.jpg" alt="한빛영어학원 출석부 · 오늘 수업과 보강 일정을 한눈에" width="1200" height="600"></noscript>
@@ -508,13 +502,13 @@ function extras(i){
 const bannerGuide=(()=>{
  const hero=$('swing'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const slides={
-  layout:['01','교실 배치','오늘 수업은','어느 교실에서?','이름을 끌어','교실을 옮겨요'],
+  layout:['01','교실 배치','이름을 끌어','원하는 교실로','여러 명을 골라','한 번에 옮겨요'],
   attend:['02','출결 체크','오늘은 누가','왔을까요?','이름 옆에서','출결을 체크해요'],
   memo:['03','메모장','결석 연락이','왔나요?','메모장에서','보강도 예약해요'],
   make:['04','보강 전광판','남은 보강이','있나요?','보강 대기부터','완료까지 한눈에']
  };
  const ivory=$('ivoryScene'),navy=$('navyScene');
- const [cord,charm,wipe,eyes,glints,cast,hint]=['cord','charm','wipe','eyes','sparkles','cast','tapHint'].map($);
+ const [cord,charm,wipe,eyes,glints,cast]=['cord','charm','wipe','eyes','sparkles','cast'].map($);
  let tab='',side=1,pos=1,frame=0,timer=0,drag=null,suppressClick=false;
  const control=$('autoSwing'),moveMs=1000,holdMs=1500,settlingMs=250;
  let paused=false,inView=true,held=null;
@@ -529,7 +523,7 @@ const bannerGuide=(()=>{
   pos=p;
   const a=p*.42,deg=a*180/Math.PI,ux=Math.sin(a),uy=Math.cos(a);
   const top=360+430*Math.tan(a),bottom=360+748*Math.tan(a);
-  const x=360+534*ux,y=-430+534*uy,lean=-deg*.37+tilt;
+  const x=360+544*ux,y=-430+544*uy,lean=-deg*.37+tilt;
   const cx=x-92*Math.sin(lean*Math.PI/180),cy=y+92*Math.cos(lean*Math.PI/180);
   const fade=Math.min(1,Math.max(0,(1-Math.abs(p))/.24));
   ivory.setAttribute('opacity',p<0?fade:1);
@@ -543,10 +537,6 @@ const bannerGuide=(()=>{
   glints.setAttribute('opacity',Math.min(1,Math.abs(p)*.84+glow*.25));
   cast.setAttribute('cx',cx+6);
   cast.setAttribute('cy',cy+85);
-  const amount=Math.min(1,Math.max(0,(Math.abs(p)-.87)/.13));
-  move(hint,'translate('+(p>0?588:128)+' '+(277+(1-amount)*6)+')');
-  hint.setAttribute('color',p>0?'#735225':'#ffde9e');
-  hint.setAttribute('opacity',amount)
  }
  function stop(){
   clearTimeout(timer);timer=0;cancelAnimationFrame(frame);frame=0
