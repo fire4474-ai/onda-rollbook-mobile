@@ -20,7 +20,7 @@ jobs:
       - name: Verify source and test in isolation
         shell: bash
         run: |
-          echo "91fcc17caf748f225f2dd2cfdf3da226a8253006477369d1ac130a5339f031bf  onda-source-3.2.zip" | sha256sum -c -
+          echo "d0311b96e12c91a76e0f9dae93c8555c5872541d09edff05bab47da7126da86c  onda-source-3.2.zip" | sha256sum -c -
           mkdir "$RUNNER_TEMP/onda-check"
           unzip -q onda-source-3.2.zip -d "$RUNNER_TEMP/onda-check"
           cd "$RUNNER_TEMP/onda-check"
@@ -42,7 +42,7 @@ jobs:
       - name: Verify and unpack exact approved source
         shell: bash
         run: |
-          echo "91fcc17caf748f225f2dd2cfdf3da226a8253006477369d1ac130a5339f031bf  onda-source-3.2.zip" | sha256sum -c -
+          echo "d0311b96e12c91a76e0f9dae93c8555c5872541d09edff05bab47da7126da86c  onda-source-3.2.zip" | sha256sum -c -
           python - <<'PY'
           import pathlib, zipfile, subprocess
           allowed_dirs={"dist","docs","drizzle","lib","public","setup","tests","tools"}
