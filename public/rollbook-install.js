@@ -2,7 +2,11 @@
 (()=>{
  const install=document.getElementById('rollbookInstall'),share=document.getElementById('rollbookShare'),note=document.getElementById('rollbookInstallHelp'),message=document.getElementById('rollbookInstallMessage'),linkBox=document.getElementById('rollbookInstallLink');
  if(pcEdition()){install.hidden=true;share.hidden=true;return}
- const origin=new URL('/',location.origin).href;
+ const home=new URL('/',location.origin).href;
+ const og=name=>document.querySelector('meta[property="og:'+name+'"]');
+ const initialTag=new URL(og('url')?.content||home).searchParams.get('card')||'';
+ let tag=/^[0-9a-f]{16}$/.test(initialTag)?initialTag:'';
+ const linkFor=()=>home+(tag?'?card='+tag:'');
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const actions=document.getElementById('rollbookShareActions');
  const ua=navigator.userAgent||'';
@@ -11,7 +15,7 @@
  let pending,opening;
  function help(text,showShare=false){
   note.hidden=false;message.textContent=text;actions.hidden=!showShare;
-  if(showShare)linkBox.value=origin;
+  if(showShare)linkBox.value=linkFor();
  }
  function manualKakao(){
   help(ios?'카톡 주소창을 눌러 Safari에서 열어 주세요.':'카톡 오른쪽 아래 ⋮ 메뉴에서 ‘다른 브라우저로 열기’를 선택해 주세요.')
@@ -24,7 +28,7 @@
  function openExternal(){
   note.hidden=true;clearTimeout(opening);
   opening=setTimeout(()=>{if(!document.hidden)manualKakao()},1800);
-  location.assign('kakaotalk://web/openExternal?url='+encodeURIComponent(origin));
+  location.assign('kakaotalk://web/openExternal?url='+encodeURIComponent(home));
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(opening)});
  window.addEventListener('pagehide',()=>clearTimeout(opening));
@@ -44,8 +48,8 @@
  const openLink=document.getElementById('schoolOpen'),card=document.getElementById('schoolCard');
  const heading=document.getElementById('schoolLinkTitle'),send=document.getElementById('schoolSend');
  const meta=document.querySelector('meta[name="school-card"]');
- const label=document.querySelector('meta[property="og:site_name"]')?.content;
- const imageURL=document.querySelector('meta[property="og:image"]')?.content;
+ let label=og('site_name')?.content;
+ let imageURL=og('image')?.content;
  let publishing;
  if(meta?.content==='pending')share.hidden=true;
  // A fresh, detached canvas draws only the registered name, never page pixels.
@@ -98,14 +102,49 @@
   }
   throw Error('card')
  }
+ // Changing the displayed name never changes the school's permanent address.
+ window.schoolShareURL=linkFor;
+ window.prepareRenameCard=async(previous,name)=>{
+  if(!meta||label!==previous)throw Error('새로고침 후 학원 이름을 다시 확인해 주세요.');
+  const expected=tag;
+  try{return {tag:expected,jpeg:await drawCard(name)}}
+  catch{throw Error('새 공유 그림을 만들지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.')}
+ };
+ window.applySchoolLink=info=>{
+  if(!meta||!info.label||!/^(?:[0-9a-f]{16})?$/.test(info.tag))return;
+  tag=info.tag;label=info.label;
+  const image=new URL(imageURL);
+  if(tag)image.searchParams.set('card',tag);else image.searchParams.delete('card');
+  imageURL=image.href;
+  const caption=label+' 출석부';
+  meta.content=info.ready?'ready':'pending';
+  og('url').content=linkFor();og('image').content=imageURL;og('site_name').content=label;
+  og('title').content=caption;og('image:alt').content=caption;
+  for(const key of ['twitter:title','apple-mobile-web-app-title','twitter:image:alt','twitter:image']){
+   const el=document.querySelector('meta[name="'+key+'"]');
+   if(el)el.content=key==='twitter:image'?imageURL:caption
+  }
+  card.hidden=true;card.removeAttribute('src');card.alt=caption;
+  openLink.href=linkFor();linkBox.value=linkFor();heading.textContent=caption;
+  if(!note.hidden&&!actions.hidden)showLink()
+ };
+ let refreshing;
+ window.syncSchoolLink=()=>{
+  if(!meta||!account||demo||label===account.school||refreshing)return;
+  const expected=account.school;
+  refreshing=rpc('schoolLink').then(info=>{
+   if(!demo&&account?.school===expected&&info.label===expected)window.applySchoolLink(info)
+  }).catch(()=>{}).finally(()=>{refreshing=null})
+ };
  async function prepare(){
   if(meta?.content==='ready')return true;
   if(!meta||!label||!account||demo||account.role!=='director'||account.school!==label)return false;
   if(!publishing)publishing=(async()=>{
    try{
-    const jpeg=await drawCard(label);
-    if(!account||demo||account.role!=='director'||account.school!==label)return false;
-    const result=await rpc('saveSchoolCard',{label,jpeg});
+    const current=label,revision=tag,jpeg=await drawCard(current);
+    if(!account||demo||account.role!=='director'||account.school!==current||current!==label||revision!==tag)return false;
+    const result=await rpc('saveSchoolCard',{label:current,jpeg});
+    if(current!==label||revision!==tag)return false;
     if(result.ready){meta.content='ready';share.hidden=false}
     return !!result.ready
    }catch{return false}
@@ -114,11 +153,13 @@
  }
  const title=()=>(label||account?.school||'학원')+' 출석부';
  function showLink(){
-  openLink.href=origin;heading.textContent=title();linkBox.value=origin;
+  const requested=linkFor();
+  openLink.href=requested;heading.textContent=title();linkBox.value=requested;
   send.hidden=typeof navigator.share!=='function';
   help('우리 학원 출석부 링크',true);
   note.scrollIntoView({block:'nearest'});
   prepare().then(ready=>{
+   if(requested!==linkFor())return;
    if(ready&&imageURL){
     card.onload=()=>{card.hidden=false};
     card.onerror=()=>{card.hidden=true};
@@ -142,12 +183,12 @@
  if(typeof account!=='undefined'&&account)window.prepareSchoolLink();
  share.onclick=showLink;
  send.onclick=async()=>{
-  try{await navigator.share({title:title(),url:origin})}
+  try{await navigator.share({title:title(),url:linkFor()})}
   catch(e){if(e?.name!=='AbortError'){message.textContent='주소를 복사해 선생님께 보내세요.';linkBox.select()}}
  };
  document.getElementById('rollbookHelpClose').onclick=()=>{clearTimeout(opening);note.hidden=true};
  document.getElementById('rollbookCopyLink').onclick=async()=>{
-  try{await navigator.clipboard.writeText(origin);message.textContent='출석부 주소를 복사했어요.'}
+  try{await navigator.clipboard.writeText(linkFor());message.textContent='출석부 주소를 복사했어요.'}
   catch{linkBox.focus();linkBox.select()}
  }
 })();

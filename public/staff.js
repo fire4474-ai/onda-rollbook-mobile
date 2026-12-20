@@ -31,7 +31,7 @@ function bindCopy(){
  const b=$('#copyBook');
  if(!b)return;
  b.onclick=async()=>{
-  const url=location.origin+'/';
+  const url=window.schoolShareURL?.()||location.origin+'/';
   try{await navigator.clipboard.writeText(url);b.textContent='링크를 복사했어요'}catch{const f=document.createElement('input');f.value=url;f.readOnly=true;b.replaceWith(f);f.select()}
  }
 }
@@ -56,8 +56,9 @@ function teamScreen(data,tab='staff',status=''){
   '<small>지금 다니는 정규수업과 앞으로의 일정은 그대로예요. 보강과 연결된 결석 정보는 보강일 기준으로 보관해요.</small></details>';
  const list=data.staff;
  const rows=list.map((t,i)=>'<div class="personRow"><div><b>'+esc(t.label)+'</b><small>'+esc(t.handle?.split('/').pop()||t.email)+'</small><span>'+courseText(t.mask)+' · '+(t.joined?'로그인 확인':'첫 로그인 전')+'</span></div><button type="button" class="outline" data-member="'+i+'">'+'변경'+'</button></div>').join('');
- show(esc(account.school)+' · 학원 관리','<div class="schoolLine"><button type="button" id="manageSchoolCourses" class="outline">과목 관리</button> <button type="button" id="schoolFeatures" class="outline">추가 기능</button> <button type="button" class="outline" id="courseCapBtn">과목별 정원 설정</button> <button type="button" class="outline" id="pastCoursesBtn">퇴원 기록 보관함</button></div>'+(!account.login?'<button type="button" id="setupOwner" class="outline">원장님 아이디 만들기</button>':'')+(status?'<p class="successNote" role="status">'+esc(status)+'</p>':'') +intro+policy+'<button type="button" class="outline" id="backupClass">백업 및 복원</button><button type="button" class="primary" id="newMember">'+'＋ 선생님 등록'+'</button><div class="personList">'+(rows||'<p>아직 등록한 '+'선생님이'+' 없어요.</p>')+'</div>');
+ show(esc(account.school)+' · 학원 관리','<div class="schoolLine"><button type="button" id="renameSchool" class="outline">학원 이름 변경</button> <button type="button" id="manageSchoolCourses" class="outline">과목 관리</button> <button type="button" id="schoolFeatures" class="outline">추가 기능</button> <button type="button" class="outline" id="courseCapBtn">과목별 정원 설정</button> <button type="button" class="outline" id="pastCoursesBtn">퇴원 기록 보관함</button></div>'+(!account.login?'<button type="button" id="setupOwner" class="outline">원장님 아이디 만들기</button>':'')+(status?'<p class="successNote" role="status">'+esc(status)+'</p>':'') +intro+policy+'<button type="button" class="outline" id="backupClass">백업 및 복원</button><button type="button" class="primary" id="newMember">'+'＋ 선생님 등록'+'</button><div class="personList">'+(rows||'<p>아직 등록한 '+'선생님이'+' 없어요.</p>')+'</div>');
  bindCopy();
+ $('#renameSchool').onclick=schoolNameEditor;
  $('#backupClass').onclick=archiveScreen;
  $('#manageSchoolCourses').onclick=()=>courseManager();
  $('#schoolFeatures').onclick=()=>academyStart.manage();
@@ -66,6 +67,44 @@ function teamScreen(data,tab='staff',status=''){
  if($('#setupOwner'))$('#setupOwner').onclick=()=>setupSelf();
  $('#newMember').onclick=()=>memberEditor(data,tab);
  modal.querySelectorAll('[data-member]').forEach(btn=>btn.onclick=()=>memberEditor(data,tab,list[+btn.dataset.member]))
+}
+function schoolNameEditor(){
+ if(!realDirector())return;
+ const previous=account.school,stamp=account.stamp,local=pcEdition();
+ const note=local?'저장된 수업과 출결 기록은 그대로예요.':'새 이름이 로그인 화면과 공유 그림, 제목에 표시돼요. 기존 링크와 출결 기록은 그대로예요.';
+ show('학원 이름 변경','<label for="newSchoolName">새 학원 이름</label>'+
+  '<input id="newSchoolName" maxlength="40" required autocomplete="off" value="'+esc(previous)+'" aria-describedby="renameNote">'+
+  '<div id="renameNote" class="explain">'+note+'</div>',async()=>{
+   if(!realDirector()||stamp!==account.stamp||saving||submit.disabled)return;
+   const label=field.value.normalize('NFC').trim().replace(/ +/g,' ');
+   if(!label||label.length>40||/[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(label)||!/[\p{L}\p{N}]/u.test(label))
+    return error('학원 이름은 한글, 영문 또는 숫자를 포함해 40자 이내로 입력해 주세요.');
+   if(label===previous)return error('현재 이름과 같아요. 바꿀 이름을 입력해 주세요.');
+   if(previous!==account.school)return error('다른 기기에서 이름이 바뀌었어요. 학원 관리를 다시 열어 주세요.');
+   submit.disabled=true;field.disabled=true;submit.textContent='저장 중…';error('');
+   try{
+    const extra=local?{}:await window.prepareRenameCard(previous,label);
+    if(!field.isConnected||!modal.open||!realDirector()||stamp!==account.stamp)return;
+    const info=await rpc('renameSchool',{previous,label,...extra});
+    if(!account||account.stamp!==stamp)return;
+    account.school=info.label;
+    if(!local)window.applySchoolLink(info);
+    syncBar();
+    if(field.isConnected&&modal.open){
+     modal.close();
+     if(!local)window.showSchoolLink()
+    }
+    toast('학원 이름을 변경했어요.')
+   }catch(e){
+    if(accountError(e))return;
+    if(e.status===409)void refreshShared(true);
+    if(field.isConnected&&modal.open)error(e.message||'새로고침 후 다시 시도해 주세요.')
+   }finally{
+    field.disabled=false;submit.disabled=false;submit.textContent='이름 변경'
+   }
+  },'이름 변경');
+ const field=$('#newSchoolName'),submit=modal.querySelector('[type="submit"]');
+ field.focus();field.select()
 }
 function memberEditor(data,tab,t){
  const back='<button type="button" class="softlink" id="teamBack">목록으로 돌아가기</button>';

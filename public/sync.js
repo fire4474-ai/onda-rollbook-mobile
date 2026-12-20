@@ -72,6 +72,7 @@ function syncBar(){
  if(typeof ondaDrive!=='undefined')ondaDrive.notice();
  $('#help').hidden=false;$('#mode').hidden=teacher;$('#staffBtn').hidden=teacher||demo;
  $('#schoolName').textContent=account.school;document.title=account.school+' 출석부';
+ if(!demo)window.syncSchoolLink?.();
  if(typeof lessonAudit!=='undefined')lessonAudit.updateFooter();
  document.body.classList.toggle('teacher',teacher);
  $('#whoLabel').textContent=teacher?account.label+' 선생님':'원장님';
@@ -147,6 +148,8 @@ async function refreshShared(force=false){
   const result=await rpc('read',{rev:account.rev,partial:true});
   if(token!==cycle||saving)return;
   online=true;lastSync=Date.now();
+  // A school rename is independent of attendance revisions.
+  if(result.same&&result.school&&account.stamp===result.stamp)account.school=result.school;
   if(result.same&&result.retainedFrom&&result.retainedFrom!==account.retainedFrom){
    account.retainedFrom=result.retainedFrom;
    historyList=[];
