@@ -1,6 +1,3336 @@
-var ur=Object.defineProperty;var fr=(t,e)=>{for(var n in e)ur(t,n,{get:e[n],enumerable:!0})};var g={};fr(g,{BRAND:()=>Ur,DIRTY:()=>et,EMPTY_PATH:()=>gr,INVALID:()=>M,NEVER:()=>Eo,OK:()=>be,ParseStatus:()=>ye,Schema:()=>F,ZodAny:()=>Ze,ZodArray:()=>He,ZodBigInt:()=>nt,ZodBoolean:()=>st,ZodBranded:()=>Ut,ZodCatch:()=>pt,ZodDate:()=>rt,ZodDefault:()=>mt,ZodDiscriminatedUnion:()=>Gt,ZodEffects:()=>De,ZodEnum:()=>ut,ZodError:()=>Se,ZodFirstPartyTypeKind:()=>I,ZodFunction:()=>Qt,ZodIntersection:()=>ct,ZodIssueCode:()=>O,ZodLazy:()=>dt,ZodLiteral:()=>lt,ZodMap:()=>Ot,ZodNaN:()=>Dt,ZodNativeEnum:()=>ft,ZodNever:()=>Ne,ZodNull:()=>it,ZodNullable:()=>Le,ZodNumber:()=>tt,ZodObject:()=>xe,ZodOptional:()=>Oe,ZodParsedType:()=>N,ZodPipeline:()=>Bt,ZodPromise:()=>Je,ZodReadonly:()=>ht,ZodRecord:()=>qt,ZodSchema:()=>F,ZodSet:()=>Tt,ZodString:()=>Ke,ZodSymbol:()=>xt,ZodTransformer:()=>De,ZodTuple:()=>Ie,ZodType:()=>F,ZodUndefined:()=>ot,ZodUnion:()=>at,ZodUnknown:()=>We,ZodVoid:()=>Rt,addIssueToContext:()=>D,any:()=>Zr,array:()=>Gr,bigint:()=>Hr,boolean:()=>ms,coerce:()=>_o,custom:()=>ls,date:()=>zr,datetimeRegex:()=>cs,defaultErrorMap:()=>Be,discriminatedUnion:()=>to,effect:()=>po,enum:()=>uo,function:()=>ao,getErrorMap:()=>_t,getParsedType:()=>Me,instanceof:()=>Fr,intersection:()=>no,isAborted:()=>Xt,isAsync:()=>Et,isDirty:()=>Yt,isValid:()=>$e,late:()=>Br,lazy:()=>co,literal:()=>lo,makeIssue:()=>Pt,map:()=>oo,nan:()=>Wr,nativeEnum:()=>fo,never:()=>Xr,null:()=>Kr,nullable:()=>go,number:()=>fs,object:()=>qr,objectUtil:()=>kn,oboolean:()=>vo,onumber:()=>ko,optional:()=>ho,ostring:()=>bo,pipeline:()=>wo,preprocess:()=>yo,promise:()=>mo,quotelessJson:()=>mr,record:()=>ro,set:()=>io,setErrorMap:()=>hr,strictObject:()=>Qr,string:()=>us,symbol:()=>Vr,transformer:()=>po,tuple:()=>so,undefined:()=>$r,union:()=>eo,unknown:()=>Jr,util:()=>$,void:()=>Yr});var $;(function(t){t.assertEqual=r=>{};function e(r){}t.assertIs=e;function n(r){throw new Error}t.assertNever=n,t.arrayToEnum=r=>{let o={};for(let i of r)o[i]=i;return o},t.getValidEnumValues=r=>{let o=t.objectKeys(r).filter(a=>typeof r[r[a]]!="number"),i={};for(let a of o)i[a]=r[a];return t.objectValues(i)},t.objectValues=r=>t.objectKeys(r).map(function(o){return r[o]}),t.objectKeys=typeof Object.keys=="function"?r=>Object.keys(r):r=>{let o=[];for(let i in r)Object.prototype.hasOwnProperty.call(r,i)&&o.push(i);return o},t.find=(r,o)=>{for(let i of r)if(o(i))return i},t.isInteger=typeof Number.isInteger=="function"?r=>Number.isInteger(r):r=>typeof r=="number"&&Number.isFinite(r)&&Math.floor(r)===r;function s(r,o=" | "){return r.map(i=>typeof i=="string"?`'${i}'`:i).join(o)}t.joinValues=s,t.jsonStringifyReplacer=(r,o)=>typeof o=="bigint"?o.toString():o})($||($={}));var kn;(function(t){t.mergeShapes=(e,n)=>({...e,...n})})(kn||(kn={}));var N=$.arrayToEnum(["string","nan","number","integer","float","boolean","date","bigint","symbol","function","undefined","null","array","object","unknown","promise","void","never","map","set"]),Me=t=>{switch(typeof t){case"undefined":return N.undefined;case"string":return N.string;case"number":return Number.isNaN(t)?N.nan:N.number;case"boolean":return N.boolean;case"function":return N.function;case"bigint":return N.bigint;case"symbol":return N.symbol;case"object":return Array.isArray(t)?N.array:t===null?N.null:t.then&&typeof t.then=="function"&&t.catch&&typeof t.catch=="function"?N.promise:typeof Map<"u"&&t instanceof Map?N.map:typeof Set<"u"&&t instanceof Set?N.set:typeof Date<"u"&&t instanceof Date?N.date:N.object;default:return N.unknown}};var O=$.arrayToEnum(["invalid_type","invalid_literal","custom","invalid_union","invalid_union_discriminator","invalid_enum_value","unrecognized_keys","invalid_arguments","invalid_return_type","invalid_date","invalid_string","too_small","too_big","invalid_intersection_types","not_multiple_of","not_finite"]),mr=t=>JSON.stringify(t,null,2).replace(/"([^"]+)":/g,"$1:"),Se=class t extends Error{get errors(){return this.issues}constructor(e){super(),this.issues=[],this.addIssue=s=>{this.issues=[...this.issues,s]},this.addIssues=(s=[])=>{this.issues=[...this.issues,...s]};let n=new.target.prototype;Object.setPrototypeOf?Object.setPrototypeOf(this,n):this.__proto__=n,this.name="ZodError",this.issues=e}format(e){let n=e||function(o){return o.message},s={_errors:[]},r=o=>{for(let i of o.issues)if(i.code==="invalid_union")i.unionErrors.map(r);else if(i.code==="invalid_return_type")r(i.returnTypeError);else if(i.code==="invalid_arguments")r(i.argumentsError);else if(i.path.length===0)s._errors.push(n(i));else{let a=s,c=0;for(;c<i.path.length;){let l=i.path[c];c===i.path.length-1?(a[l]=a[l]||{_errors:[]},a[l]._errors.push(n(i))):a[l]=a[l]||{_errors:[]},a=a[l],c++}}};return r(this),s}static assert(e){if(!(e instanceof t))throw new Error(`Not a ZodError: ${e}`)}toString(){return this.message}get message(){return JSON.stringify(this.issues,$.jsonStringifyReplacer,2)}get isEmpty(){return this.issues.length===0}flatten(e=n=>n.message){let n={},s=[];for(let r of this.issues)if(r.path.length>0){let o=r.path[0];n[o]=n[o]||[],n[o].push(e(r))}else s.push(e(r));return{formErrors:s,fieldErrors:n}}get formErrors(){return this.flatten()}};Se.create=t=>new Se(t);var pr=(t,e)=>{let n;switch(t.code){case O.invalid_type:t.received===N.undefined?n="Required":n=`Expected ${t.expected}, received ${t.received}`;break;case O.invalid_literal:n=`Invalid literal value, expected ${JSON.stringify(t.expected,$.jsonStringifyReplacer)}`;break;case O.unrecognized_keys:n=`Unrecognized key(s) in object: ${$.joinValues(t.keys,", ")}`;break;case O.invalid_union:n="Invalid input";break;case O.invalid_union_discriminator:n=`Invalid discriminator value. Expected ${$.joinValues(t.options)}`;break;case O.invalid_enum_value:n=`Invalid enum value. Expected ${$.joinValues(t.options)}, received '${t.received}'`;break;case O.invalid_arguments:n="Invalid function arguments";break;case O.invalid_return_type:n="Invalid function return type";break;case O.invalid_date:n="Invalid date";break;case O.invalid_string:typeof t.validation=="object"?"includes"in t.validation?(n=`Invalid input: must include "${t.validation.includes}"`,typeof t.validation.position=="number"&&(n=`${n} at one or more positions greater than or equal to ${t.validation.position}`)):"startsWith"in t.validation?n=`Invalid input: must start with "${t.validation.startsWith}"`:"endsWith"in t.validation?n=`Invalid input: must end with "${t.validation.endsWith}"`:$.assertNever(t.validation):t.validation!=="regex"?n=`Invalid ${t.validation}`:n="Invalid";break;case O.too_small:t.type==="array"?n=`Array must contain ${t.exact?"exactly":t.inclusive?"at least":"more than"} ${t.minimum} element(s)`:t.type==="string"?n=`String must contain ${t.exact?"exactly":t.inclusive?"at least":"over"} ${t.minimum} character(s)`:t.type==="number"?n=`Number must be ${t.exact?"exactly equal to ":t.inclusive?"greater than or equal to ":"greater than "}${t.minimum}`:t.type==="bigint"?n=`Number must be ${t.exact?"exactly equal to ":t.inclusive?"greater than or equal to ":"greater than "}${t.minimum}`:t.type==="date"?n=`Date must be ${t.exact?"exactly equal to ":t.inclusive?"greater than or equal to ":"greater than "}${new Date(Number(t.minimum))}`:n="Invalid input";break;case O.too_big:t.type==="array"?n=`Array must contain ${t.exact?"exactly":t.inclusive?"at most":"less than"} ${t.maximum} element(s)`:t.type==="string"?n=`String must contain ${t.exact?"exactly":t.inclusive?"at most":"under"} ${t.maximum} character(s)`:t.type==="number"?n=`Number must be ${t.exact?"exactly":t.inclusive?"less than or equal to":"less than"} ${t.maximum}`:t.type==="bigint"?n=`BigInt must be ${t.exact?"exactly":t.inclusive?"less than or equal to":"less than"} ${t.maximum}`:t.type==="date"?n=`Date must be ${t.exact?"exactly":t.inclusive?"smaller than or equal to":"smaller than"} ${new Date(Number(t.maximum))}`:n="Invalid input";break;case O.custom:n="Invalid input";break;case O.invalid_intersection_types:n="Intersection results could not be merged";break;case O.not_multiple_of:n=`Number must be a multiple of ${t.multipleOf}`;break;case O.not_finite:n="Number must be finite";break;default:n=e.defaultError,$.assertNever(t)}return{message:n}},Be=pr;var ss=Be;function hr(t){ss=t}function _t(){return ss}var Pt=t=>{let{data:e,path:n,errorMaps:s,issueData:r}=t,o=[...n,...r.path||[]],i={...r,path:o};if(r.message!==void 0)return{...r,path:o,message:r.message};let a="",c=s.filter(l=>!!l).slice().reverse();for(let l of c)a=l(i,{data:e,defaultError:a}).message;return{...r,path:o,message:a}},gr=[];function D(t,e){let n=_t(),s=Pt({issueData:e,data:t.data,path:t.path,errorMaps:[t.common.contextualErrorMap,t.schemaErrorMap,n,n===Be?void 0:Be].filter(r=>!!r)});t.common.issues.push(s)}var ye=class t{constructor(){this.value="valid"}dirty(){this.value==="valid"&&(this.value="dirty")}abort(){this.value!=="aborted"&&(this.value="aborted")}static mergeArray(e,n){let s=[];for(let r of n){if(r.status==="aborted")return M;r.status==="dirty"&&e.dirty(),s.push(r.value)}return{status:e.value,value:s}}static async mergeObjectAsync(e,n){let s=[];for(let r of n){let o=await r.key,i=await r.value;s.push({key:o,value:i})}return t.mergeObjectSync(e,s)}static mergeObjectSync(e,n){let s={};for(let r of n){let{key:o,value:i}=r;if(o.status==="aborted"||i.status==="aborted")return M;o.status==="dirty"&&e.dirty(),i.status==="dirty"&&e.dirty(),o.value!=="__proto__"&&(typeof i.value<"u"||r.alwaysSet)&&(s[o.value]=i.value)}return{status:e.value,value:s}}},M=Object.freeze({status:"aborted"}),et=t=>({status:"dirty",value:t}),be=t=>({status:"valid",value:t}),Xt=t=>t.status==="aborted",Yt=t=>t.status==="dirty",$e=t=>t.status==="valid",Et=t=>typeof Promise<"u"&&t instanceof Promise;var A;(function(t){t.errToObj=e=>typeof e=="string"?{message:e}:e||{},t.toString=e=>typeof e=="string"?e:e?.message})(A||(A={}));var Te=class{constructor(e,n,s,r){this._cachedPath=[],this.parent=e,this.data=n,this._path=s,this._key=r}get path(){return this._cachedPath.length||(Array.isArray(this._key)?this._cachedPath.push(...this._path,...this._key):this._cachedPath.push(...this._path,this._key)),this._cachedPath}},rs=(t,e)=>{if($e(e))return{success:!0,data:e.value};if(!t.common.issues.length)throw new Error("Validation failed but no issues detected.");return{success:!1,get error(){if(this._error)return this._error;let n=new Se(t.common.issues);return this._error=n,this._error}}};function B(t){if(!t)return{};let{errorMap:e,invalid_type_error:n,required_error:s,description:r}=t;if(e&&(n||s))throw new Error(`Can't use "invalid_type_error" or "required_error" in conjunction with custom error map.`);return e?{errorMap:e,description:r}:{errorMap:(i,a)=>{let{message:c}=t;return i.code==="invalid_enum_value"?{message:c??a.defaultError}:typeof a.data>"u"?{message:c??s??a.defaultError}:i.code!=="invalid_type"?{message:a.defaultError}:{message:c??n??a.defaultError}},description:r}}var F=class{get description(){return this._def.description}_getType(e){return Me(e.data)}_getOrReturnCtx(e,n){return n||{common:e.parent.common,data:e.data,parsedType:Me(e.data),schemaErrorMap:this._def.errorMap,path:e.path,parent:e.parent}}_processInputParams(e){return{status:new ye,ctx:{common:e.parent.common,data:e.data,parsedType:Me(e.data),schemaErrorMap:this._def.errorMap,path:e.path,parent:e.parent}}}_parseSync(e){let n=this._parse(e);if(Et(n))throw new Error("Synchronous parse encountered promise.");return n}_parseAsync(e){let n=this._parse(e);return Promise.resolve(n)}parse(e,n){let s=this.safeParse(e,n);if(s.success)return s.data;throw s.error}safeParse(e,n){let s={common:{issues:[],async:n?.async??!1,contextualErrorMap:n?.errorMap},path:n?.path||[],schemaErrorMap:this._def.errorMap,parent:null,data:e,parsedType:Me(e)},r=this._parseSync({data:e,path:s.path,parent:s});return rs(s,r)}"~validate"(e){let n={common:{issues:[],async:!!this["~standard"].async},path:[],schemaErrorMap:this._def.errorMap,parent:null,data:e,parsedType:Me(e)};if(!this["~standard"].async)try{let s=this._parseSync({data:e,path:[],parent:n});return $e(s)?{value:s.value}:{issues:n.common.issues}}catch(s){s?.message?.toLowerCase()?.includes("encountered")&&(this["~standard"].async=!0),n.common={issues:[],async:!0}}return this._parseAsync({data:e,path:[],parent:n}).then(s=>$e(s)?{value:s.value}:{issues:n.common.issues})}async parseAsync(e,n){let s=await this.safeParseAsync(e,n);if(s.success)return s.data;throw s.error}async safeParseAsync(e,n){let s={common:{issues:[],contextualErrorMap:n?.errorMap,async:!0},path:n?.path||[],schemaErrorMap:this._def.errorMap,parent:null,data:e,parsedType:Me(e)},r=this._parse({data:e,path:s.path,parent:s}),o=await(Et(r)?r:Promise.resolve(r));return rs(s,o)}refine(e,n){let s=r=>typeof n=="string"||typeof n>"u"?{message:n}:typeof n=="function"?n(r):n;return this._refinement((r,o)=>{let i=e(r),a=()=>o.addIssue({code:O.custom,...s(r)});return typeof Promise<"u"&&i instanceof Promise?i.then(c=>c?!0:(a(),!1)):i?!0:(a(),!1)})}refinement(e,n){return this._refinement((s,r)=>e(s)?!0:(r.addIssue(typeof n=="function"?n(s,r):n),!1))}_refinement(e){return new De({schema:this,typeName:I.ZodEffects,effect:{type:"refinement",refinement:e}})}superRefine(e){return this._refinement(e)}constructor(e){this.spa=this.safeParseAsync,this._def=e,this.parse=this.parse.bind(this),this.safeParse=this.safeParse.bind(this),this.parseAsync=this.parseAsync.bind(this),this.safeParseAsync=this.safeParseAsync.bind(this),this.spa=this.spa.bind(this),this.refine=this.refine.bind(this),this.refinement=this.refinement.bind(this),this.superRefine=this.superRefine.bind(this),this.optional=this.optional.bind(this),this.nullable=this.nullable.bind(this),this.nullish=this.nullish.bind(this),this.array=this.array.bind(this),this.promise=this.promise.bind(this),this.or=this.or.bind(this),this.and=this.and.bind(this),this.transform=this.transform.bind(this),this.brand=this.brand.bind(this),this.default=this.default.bind(this),this.catch=this.catch.bind(this),this.describe=this.describe.bind(this),this.pipe=this.pipe.bind(this),this.readonly=this.readonly.bind(this),this.isNullable=this.isNullable.bind(this),this.isOptional=this.isOptional.bind(this),this["~standard"]={version:1,vendor:"zod",validate:n=>this["~validate"](n)}}optional(){return Oe.create(this,this._def)}nullable(){return Le.create(this,this._def)}nullish(){return this.nullable().optional()}array(){return He.create(this)}promise(){return Je.create(this,this._def)}or(e){return at.create([this,e],this._def)}and(e){return ct.create(this,e,this._def)}transform(e){return new De({...B(this._def),schema:this,typeName:I.ZodEffects,effect:{type:"transform",transform:e}})}default(e){let n=typeof e=="function"?e:()=>e;return new mt({...B(this._def),innerType:this,defaultValue:n,typeName:I.ZodDefault})}brand(){return new Ut({typeName:I.ZodBranded,type:this,...B(this._def)})}catch(e){let n=typeof e=="function"?e:()=>e;return new pt({...B(this._def),innerType:this,catchValue:n,typeName:I.ZodCatch})}describe(e){let n=this.constructor;return new n({...this._def,description:e})}pipe(e){return Bt.create(this,e)}readonly(){return ht.create(this)}isOptional(){return this.safeParse(void 0).success}isNullable(){return this.safeParse(null).success}},yr=/^c[^\s-]{8,}$/i,wr=/^[0-9a-z]+$/,br=/^[0-9A-HJKMNP-TV-Z]{26}$/i,kr=/^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/i,vr=/^[a-z0-9_-]{21}$/i,_r=/^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]*$/,Er=/^[-+]?P(?!$)(?:(?:[-+]?\d+Y)|(?:[-+]?\d+[.,]\d+Y$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:(?:[-+]?\d+W)|(?:[-+]?\d+[.,]\d+W$))?(?:(?:[-+]?\d+D)|(?:[-+]?\d+[.,]\d+D$))?(?:T(?=[\d+-])(?:(?:[-+]?\d+H)|(?:[-+]?\d+[.,]\d+H$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:[-+]?\d+(?:[.,]\d+)?S)?)??$/,Sr=/^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i,xr="^(\\p{Extended_Pictographic}|\\p{Emoji_Component})+$",vn,Rr=/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/,Or=/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/(3[0-2]|[12]?[0-9])$/,Tr=/^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$/,Dr=/^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/,Nr=/^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/,Ar=/^([0-9a-zA-Z-_]{4})*(([0-9a-zA-Z-_]{2}(==)?)|([0-9a-zA-Z-_]{3}(=)?))?$/,is="((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))",Cr=new RegExp(`^${is}$`);function as(t){let e="[0-5]\\d";t.precision?e=`${e}\\.\\d{${t.precision}}`:t.precision==null&&(e=`${e}(\\.\\d+)?`);let n=t.precision?"+":"?";return`([01]\\d|2[0-3]):[0-5]\\d(:${e})${n}`}function jr(t){return new RegExp(`^${as(t)}$`)}function cs(t){let e=`${is}T${as(t)}`,n=[];return n.push(t.local?"Z?":"Z"),t.offset&&n.push("([+-]\\d{2}:?\\d{2})"),e=`${e}(${n.join("|")})`,new RegExp(`^${e}$`)}function Mr(t,e){return!!((e==="v4"||!e)&&Rr.test(t)||(e==="v6"||!e)&&Tr.test(t))}function Ir(t,e){if(!_r.test(t))return!1;try{let[n]=t.split(".");if(!n)return!1;let s=n.replace(/-/g,"+").replace(/_/g,"/").padEnd(n.length+(4-n.length%4)%4,"="),r=JSON.parse(atob(s));return!(typeof r!="object"||r===null||"typ"in r&&r?.typ!=="JWT"||!r.alg||e&&r.alg!==e)}catch{return!1}}function Lr(t,e){return!!((e==="v4"||!e)&&Or.test(t)||(e==="v6"||!e)&&Dr.test(t))}var Ke=class t extends F{_parse(e){if(this._def.coerce&&(e.data=String(e.data)),this._getType(e)!==N.string){let o=this._getOrReturnCtx(e);return D(o,{code:O.invalid_type,expected:N.string,received:o.parsedType}),M}let s=new ye,r;for(let o of this._def.checks)if(o.kind==="min")e.data.length<o.value&&(r=this._getOrReturnCtx(e,r),D(r,{code:O.too_small,minimum:o.value,type:"string",inclusive:!0,exact:!1,message:o.message}),s.dirty());else if(o.kind==="max")e.data.length>o.value&&(r=this._getOrReturnCtx(e,r),D(r,{code:O.too_big,maximum:o.value,type:"string",inclusive:!0,exact:!1,message:o.message}),s.dirty());else if(o.kind==="length"){let i=e.data.length>o.value,a=e.data.length<o.value;(i||a)&&(r=this._getOrReturnCtx(e,r),i?D(r,{code:O.too_big,maximum:o.value,type:"string",inclusive:!0,exact:!0,message:o.message}):a&&D(r,{code:O.too_small,minimum:o.value,type:"string",inclusive:!0,exact:!0,message:o.message}),s.dirty())}else if(o.kind==="email")Sr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"email",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="emoji")vn||(vn=new RegExp(xr,"u")),vn.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"emoji",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="uuid")kr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"uuid",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="nanoid")vr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"nanoid",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="cuid")yr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"cuid",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="cuid2")wr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"cuid2",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="ulid")br.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"ulid",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="url")try{new URL(e.data)}catch{r=this._getOrReturnCtx(e,r),D(r,{validation:"url",code:O.invalid_string,message:o.message}),s.dirty()}else o.kind==="regex"?(o.regex.lastIndex=0,o.regex.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"regex",code:O.invalid_string,message:o.message}),s.dirty())):o.kind==="trim"?e.data=e.data.trim():o.kind==="includes"?e.data.includes(o.value,o.position)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:{includes:o.value,position:o.position},message:o.message}),s.dirty()):o.kind==="toLowerCase"?e.data=e.data.toLowerCase():o.kind==="toUpperCase"?e.data=e.data.toUpperCase():o.kind==="startsWith"?e.data.startsWith(o.value)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:{startsWith:o.value},message:o.message}),s.dirty()):o.kind==="endsWith"?e.data.endsWith(o.value)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:{endsWith:o.value},message:o.message}),s.dirty()):o.kind==="datetime"?cs(o).test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:"datetime",message:o.message}),s.dirty()):o.kind==="date"?Cr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:"date",message:o.message}),s.dirty()):o.kind==="time"?jr(o).test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:"time",message:o.message}),s.dirty()):o.kind==="duration"?Er.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"duration",code:O.invalid_string,message:o.message}),s.dirty()):o.kind==="ip"?Mr(e.data,o.version)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"ip",code:O.invalid_string,message:o.message}),s.dirty()):o.kind==="jwt"?Ir(e.data,o.alg)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"jwt",code:O.invalid_string,message:o.message}),s.dirty()):o.kind==="cidr"?Lr(e.data,o.version)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"cidr",code:O.invalid_string,message:o.message}),s.dirty()):o.kind==="base64"?Nr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"base64",code:O.invalid_string,message:o.message}),s.dirty()):o.kind==="base64url"?Ar.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"base64url",code:O.invalid_string,message:o.message}),s.dirty()):$.assertNever(o);return{status:s.value,value:e.data}}_regex(e,n,s){return this.refinement(r=>e.test(r),{validation:n,code:O.invalid_string,...A.errToObj(s)})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}email(e){return this._addCheck({kind:"email",...A.errToObj(e)})}url(e){return this._addCheck({kind:"url",...A.errToObj(e)})}emoji(e){return this._addCheck({kind:"emoji",...A.errToObj(e)})}uuid(e){return this._addCheck({kind:"uuid",...A.errToObj(e)})}nanoid(e){return this._addCheck({kind:"nanoid",...A.errToObj(e)})}cuid(e){return this._addCheck({kind:"cuid",...A.errToObj(e)})}cuid2(e){return this._addCheck({kind:"cuid2",...A.errToObj(e)})}ulid(e){return this._addCheck({kind:"ulid",...A.errToObj(e)})}base64(e){return this._addCheck({kind:"base64",...A.errToObj(e)})}base64url(e){return this._addCheck({kind:"base64url",...A.errToObj(e)})}jwt(e){return this._addCheck({kind:"jwt",...A.errToObj(e)})}ip(e){return this._addCheck({kind:"ip",...A.errToObj(e)})}cidr(e){return this._addCheck({kind:"cidr",...A.errToObj(e)})}datetime(e){return typeof e=="string"?this._addCheck({kind:"datetime",precision:null,offset:!1,local:!1,message:e}):this._addCheck({kind:"datetime",precision:typeof e?.precision>"u"?null:e?.precision,offset:e?.offset??!1,local:e?.local??!1,...A.errToObj(e?.message)})}date(e){return this._addCheck({kind:"date",message:e})}time(e){return typeof e=="string"?this._addCheck({kind:"time",precision:null,message:e}):this._addCheck({kind:"time",precision:typeof e?.precision>"u"?null:e?.precision,...A.errToObj(e?.message)})}duration(e){return this._addCheck({kind:"duration",...A.errToObj(e)})}regex(e,n){return this._addCheck({kind:"regex",regex:e,...A.errToObj(n)})}includes(e,n){return this._addCheck({kind:"includes",value:e,position:n?.position,...A.errToObj(n?.message)})}startsWith(e,n){return this._addCheck({kind:"startsWith",value:e,...A.errToObj(n)})}endsWith(e,n){return this._addCheck({kind:"endsWith",value:e,...A.errToObj(n)})}min(e,n){return this._addCheck({kind:"min",value:e,...A.errToObj(n)})}max(e,n){return this._addCheck({kind:"max",value:e,...A.errToObj(n)})}length(e,n){return this._addCheck({kind:"length",value:e,...A.errToObj(n)})}nonempty(e){return this.min(1,A.errToObj(e))}trim(){return new t({...this._def,checks:[...this._def.checks,{kind:"trim"}]})}toLowerCase(){return new t({...this._def,checks:[...this._def.checks,{kind:"toLowerCase"}]})}toUpperCase(){return new t({...this._def,checks:[...this._def.checks,{kind:"toUpperCase"}]})}get isDatetime(){return!!this._def.checks.find(e=>e.kind==="datetime")}get isDate(){return!!this._def.checks.find(e=>e.kind==="date")}get isTime(){return!!this._def.checks.find(e=>e.kind==="time")}get isDuration(){return!!this._def.checks.find(e=>e.kind==="duration")}get isEmail(){return!!this._def.checks.find(e=>e.kind==="email")}get isURL(){return!!this._def.checks.find(e=>e.kind==="url")}get isEmoji(){return!!this._def.checks.find(e=>e.kind==="emoji")}get isUUID(){return!!this._def.checks.find(e=>e.kind==="uuid")}get isNANOID(){return!!this._def.checks.find(e=>e.kind==="nanoid")}get isCUID(){return!!this._def.checks.find(e=>e.kind==="cuid")}get isCUID2(){return!!this._def.checks.find(e=>e.kind==="cuid2")}get isULID(){return!!this._def.checks.find(e=>e.kind==="ulid")}get isIP(){return!!this._def.checks.find(e=>e.kind==="ip")}get isCIDR(){return!!this._def.checks.find(e=>e.kind==="cidr")}get isBase64(){return!!this._def.checks.find(e=>e.kind==="base64")}get isBase64url(){return!!this._def.checks.find(e=>e.kind==="base64url")}get minLength(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxLength(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}};Ke.create=t=>new Ke({checks:[],typeName:I.ZodString,coerce:t?.coerce??!1,...B(t)});function Pr(t,e){let n=(t.toString().split(".")[1]||"").length,s=(e.toString().split(".")[1]||"").length,r=n>s?n:s,o=Number.parseInt(t.toFixed(r).replace(".","")),i=Number.parseInt(e.toFixed(r).replace(".",""));return o%i/10**r}var tt=class t extends F{constructor(){super(...arguments),this.min=this.gte,this.max=this.lte,this.step=this.multipleOf}_parse(e){if(this._def.coerce&&(e.data=Number(e.data)),this._getType(e)!==N.number){let o=this._getOrReturnCtx(e);return D(o,{code:O.invalid_type,expected:N.number,received:o.parsedType}),M}let s,r=new ye;for(let o of this._def.checks)o.kind==="int"?$.isInteger(e.data)||(s=this._getOrReturnCtx(e,s),D(s,{code:O.invalid_type,expected:"integer",received:"float",message:o.message}),r.dirty()):o.kind==="min"?(o.inclusive?e.data<o.value:e.data<=o.value)&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.too_small,minimum:o.value,type:"number",inclusive:o.inclusive,exact:!1,message:o.message}),r.dirty()):o.kind==="max"?(o.inclusive?e.data>o.value:e.data>=o.value)&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.too_big,maximum:o.value,type:"number",inclusive:o.inclusive,exact:!1,message:o.message}),r.dirty()):o.kind==="multipleOf"?Pr(e.data,o.value)!==0&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.not_multiple_of,multipleOf:o.value,message:o.message}),r.dirty()):o.kind==="finite"?Number.isFinite(e.data)||(s=this._getOrReturnCtx(e,s),D(s,{code:O.not_finite,message:o.message}),r.dirty()):$.assertNever(o);return{status:r.value,value:e.data}}gte(e,n){return this.setLimit("min",e,!0,A.toString(n))}gt(e,n){return this.setLimit("min",e,!1,A.toString(n))}lte(e,n){return this.setLimit("max",e,!0,A.toString(n))}lt(e,n){return this.setLimit("max",e,!1,A.toString(n))}setLimit(e,n,s,r){return new t({...this._def,checks:[...this._def.checks,{kind:e,value:n,inclusive:s,message:A.toString(r)}]})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}int(e){return this._addCheck({kind:"int",message:A.toString(e)})}positive(e){return this._addCheck({kind:"min",value:0,inclusive:!1,message:A.toString(e)})}negative(e){return this._addCheck({kind:"max",value:0,inclusive:!1,message:A.toString(e)})}nonpositive(e){return this._addCheck({kind:"max",value:0,inclusive:!0,message:A.toString(e)})}nonnegative(e){return this._addCheck({kind:"min",value:0,inclusive:!0,message:A.toString(e)})}multipleOf(e,n){return this._addCheck({kind:"multipleOf",value:e,message:A.toString(n)})}finite(e){return this._addCheck({kind:"finite",message:A.toString(e)})}safe(e){return this._addCheck({kind:"min",inclusive:!0,value:Number.MIN_SAFE_INTEGER,message:A.toString(e)})._addCheck({kind:"max",inclusive:!0,value:Number.MAX_SAFE_INTEGER,message:A.toString(e)})}get minValue(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxValue(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}get isInt(){return!!this._def.checks.find(e=>e.kind==="int"||e.kind==="multipleOf"&&$.isInteger(e.value))}get isFinite(){let e=null,n=null;for(let s of this._def.checks){if(s.kind==="finite"||s.kind==="int"||s.kind==="multipleOf")return!0;s.kind==="min"?(n===null||s.value>n)&&(n=s.value):s.kind==="max"&&(e===null||s.value<e)&&(e=s.value)}return Number.isFinite(n)&&Number.isFinite(e)}};tt.create=t=>new tt({checks:[],typeName:I.ZodNumber,coerce:t?.coerce||!1,...B(t)});var nt=class t extends F{constructor(){super(...arguments),this.min=this.gte,this.max=this.lte}_parse(e){if(this._def.coerce)try{e.data=BigInt(e.data)}catch{return this._getInvalidInput(e)}if(this._getType(e)!==N.bigint)return this._getInvalidInput(e);let s,r=new ye;for(let o of this._def.checks)o.kind==="min"?(o.inclusive?e.data<o.value:e.data<=o.value)&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.too_small,type:"bigint",minimum:o.value,inclusive:o.inclusive,message:o.message}),r.dirty()):o.kind==="max"?(o.inclusive?e.data>o.value:e.data>=o.value)&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.too_big,type:"bigint",maximum:o.value,inclusive:o.inclusive,message:o.message}),r.dirty()):o.kind==="multipleOf"?e.data%o.value!==BigInt(0)&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.not_multiple_of,multipleOf:o.value,message:o.message}),r.dirty()):$.assertNever(o);return{status:r.value,value:e.data}}_getInvalidInput(e){let n=this._getOrReturnCtx(e);return D(n,{code:O.invalid_type,expected:N.bigint,received:n.parsedType}),M}gte(e,n){return this.setLimit("min",e,!0,A.toString(n))}gt(e,n){return this.setLimit("min",e,!1,A.toString(n))}lte(e,n){return this.setLimit("max",e,!0,A.toString(n))}lt(e,n){return this.setLimit("max",e,!1,A.toString(n))}setLimit(e,n,s,r){return new t({...this._def,checks:[...this._def.checks,{kind:e,value:n,inclusive:s,message:A.toString(r)}]})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}positive(e){return this._addCheck({kind:"min",value:BigInt(0),inclusive:!1,message:A.toString(e)})}negative(e){return this._addCheck({kind:"max",value:BigInt(0),inclusive:!1,message:A.toString(e)})}nonpositive(e){return this._addCheck({kind:"max",value:BigInt(0),inclusive:!0,message:A.toString(e)})}nonnegative(e){return this._addCheck({kind:"min",value:BigInt(0),inclusive:!0,message:A.toString(e)})}multipleOf(e,n){return this._addCheck({kind:"multipleOf",value:e,message:A.toString(n)})}get minValue(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxValue(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}};nt.create=t=>new nt({checks:[],typeName:I.ZodBigInt,coerce:t?.coerce??!1,...B(t)});var st=class extends F{_parse(e){if(this._def.coerce&&(e.data=!!e.data),this._getType(e)!==N.boolean){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.boolean,received:s.parsedType}),M}return be(e.data)}};st.create=t=>new st({typeName:I.ZodBoolean,coerce:t?.coerce||!1,...B(t)});var rt=class t extends F{_parse(e){if(this._def.coerce&&(e.data=new Date(e.data)),this._getType(e)!==N.date){let o=this._getOrReturnCtx(e);return D(o,{code:O.invalid_type,expected:N.date,received:o.parsedType}),M}if(Number.isNaN(e.data.getTime())){let o=this._getOrReturnCtx(e);return D(o,{code:O.invalid_date}),M}let s=new ye,r;for(let o of this._def.checks)o.kind==="min"?e.data.getTime()<o.value&&(r=this._getOrReturnCtx(e,r),D(r,{code:O.too_small,message:o.message,inclusive:!0,exact:!1,minimum:o.value,type:"date"}),s.dirty()):o.kind==="max"?e.data.getTime()>o.value&&(r=this._getOrReturnCtx(e,r),D(r,{code:O.too_big,message:o.message,inclusive:!0,exact:!1,maximum:o.value,type:"date"}),s.dirty()):$.assertNever(o);return{status:s.value,value:new Date(e.data.getTime())}}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}min(e,n){return this._addCheck({kind:"min",value:e.getTime(),message:A.toString(n)})}max(e,n){return this._addCheck({kind:"max",value:e.getTime(),message:A.toString(n)})}get minDate(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e!=null?new Date(e):null}get maxDate(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e!=null?new Date(e):null}};rt.create=t=>new rt({checks:[],coerce:t?.coerce||!1,typeName:I.ZodDate,...B(t)});var xt=class extends F{_parse(e){if(this._getType(e)!==N.symbol){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.symbol,received:s.parsedType}),M}return be(e.data)}};xt.create=t=>new xt({typeName:I.ZodSymbol,...B(t)});var ot=class extends F{_parse(e){if(this._getType(e)!==N.undefined){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.undefined,received:s.parsedType}),M}return be(e.data)}};ot.create=t=>new ot({typeName:I.ZodUndefined,...B(t)});var it=class extends F{_parse(e){if(this._getType(e)!==N.null){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.null,received:s.parsedType}),M}return be(e.data)}};it.create=t=>new it({typeName:I.ZodNull,...B(t)});var Ze=class extends F{constructor(){super(...arguments),this._any=!0}_parse(e){return be(e.data)}};Ze.create=t=>new Ze({typeName:I.ZodAny,...B(t)});var We=class extends F{constructor(){super(...arguments),this._unknown=!0}_parse(e){return be(e.data)}};We.create=t=>new We({typeName:I.ZodUnknown,...B(t)});var Ne=class extends F{_parse(e){let n=this._getOrReturnCtx(e);return D(n,{code:O.invalid_type,expected:N.never,received:n.parsedType}),M}};Ne.create=t=>new Ne({typeName:I.ZodNever,...B(t)});var Rt=class extends F{_parse(e){if(this._getType(e)!==N.undefined){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.void,received:s.parsedType}),M}return be(e.data)}};Rt.create=t=>new Rt({typeName:I.ZodVoid,...B(t)});var He=class t extends F{_parse(e){let{ctx:n,status:s}=this._processInputParams(e),r=this._def;if(n.parsedType!==N.array)return D(n,{code:O.invalid_type,expected:N.array,received:n.parsedType}),M;if(r.exactLength!==null){let i=n.data.length>r.exactLength.value,a=n.data.length<r.exactLength.value;(i||a)&&(D(n,{code:i?O.too_big:O.too_small,minimum:a?r.exactLength.value:void 0,maximum:i?r.exactLength.value:void 0,type:"array",inclusive:!0,exact:!0,message:r.exactLength.message}),s.dirty())}if(r.minLength!==null&&n.data.length<r.minLength.value&&(D(n,{code:O.too_small,minimum:r.minLength.value,type:"array",inclusive:!0,exact:!1,message:r.minLength.message}),s.dirty()),r.maxLength!==null&&n.data.length>r.maxLength.value&&(D(n,{code:O.too_big,maximum:r.maxLength.value,type:"array",inclusive:!0,exact:!1,message:r.maxLength.message}),s.dirty()),n.common.async)return Promise.all([...n.data].map((i,a)=>r.type._parseAsync(new Te(n,i,n.path,a)))).then(i=>ye.mergeArray(s,i));let o=[...n.data].map((i,a)=>r.type._parseSync(new Te(n,i,n.path,a)));return ye.mergeArray(s,o)}get element(){return this._def.type}min(e,n){return new t({...this._def,minLength:{value:e,message:A.toString(n)}})}max(e,n){return new t({...this._def,maxLength:{value:e,message:A.toString(n)}})}length(e,n){return new t({...this._def,exactLength:{value:e,message:A.toString(n)}})}nonempty(e){return this.min(1,e)}};He.create=(t,e)=>new He({type:t,minLength:null,maxLength:null,exactLength:null,typeName:I.ZodArray,...B(e)});function St(t){if(t instanceof xe){let e={};for(let n in t.shape){let s=t.shape[n];e[n]=Oe.create(St(s))}return new xe({...t._def,shape:()=>e})}else return t instanceof He?new He({...t._def,type:St(t.element)}):t instanceof Oe?Oe.create(St(t.unwrap())):t instanceof Le?Le.create(St(t.unwrap())):t instanceof Ie?Ie.create(t.items.map(e=>St(e))):t}var xe=class t extends F{constructor(){super(...arguments),this._cached=null,this.nonstrict=this.passthrough,this.augment=this.extend}_getCached(){if(this._cached!==null)return this._cached;let e=this._def.shape(),n=$.objectKeys(e);return this._cached={shape:e,keys:n},this._cached}_parse(e){if(this._getType(e)!==N.object){let l=this._getOrReturnCtx(e);return D(l,{code:O.invalid_type,expected:N.object,received:l.parsedType}),M}let{status:s,ctx:r}=this._processInputParams(e),{shape:o,keys:i}=this._getCached(),a=[];if(!(this._def.catchall instanceof Ne&&this._def.unknownKeys==="strip"))for(let l in r.data)i.includes(l)||a.push(l);let c=[];for(let l of i){let y=o[l],u=r.data[l];c.push({key:{status:"valid",value:l},value:y._parse(new Te(r,u,r.path,l)),alwaysSet:l in r.data})}if(this._def.catchall instanceof Ne){let l=this._def.unknownKeys;if(l==="passthrough")for(let y of a)c.push({key:{status:"valid",value:y},value:{status:"valid",value:r.data[y]}});else if(l==="strict")a.length>0&&(D(r,{code:O.unrecognized_keys,keys:a}),s.dirty());else if(l!=="strip")throw new Error("Internal ZodObject error: invalid unknownKeys value.")}else{let l=this._def.catchall;for(let y of a){let u=r.data[y];c.push({key:{status:"valid",value:y},value:l._parse(new Te(r,u,r.path,y)),alwaysSet:y in r.data})}}return r.common.async?Promise.resolve().then(async()=>{let l=[];for(let y of c){let u=await y.key,h=await y.value;l.push({key:u,value:h,alwaysSet:y.alwaysSet})}return l}).then(l=>ye.mergeObjectSync(s,l)):ye.mergeObjectSync(s,c)}get shape(){return this._def.shape()}strict(e){return A.errToObj,new t({...this._def,unknownKeys:"strict",...e!==void 0?{errorMap:(n,s)=>{let r=this._def.errorMap?.(n,s).message??s.defaultError;return n.code==="unrecognized_keys"?{message:A.errToObj(e).message??r}:{message:r}}}:{}})}strip(){return new t({...this._def,unknownKeys:"strip"})}passthrough(){return new t({...this._def,unknownKeys:"passthrough"})}extend(e){return new t({...this._def,shape:()=>({...this._def.shape(),...e})})}merge(e){return new t({unknownKeys:e._def.unknownKeys,catchall:e._def.catchall,shape:()=>({...this._def.shape(),...e._def.shape()}),typeName:I.ZodObject})}setKey(e,n){return this.augment({[e]:n})}catchall(e){return new t({...this._def,catchall:e})}pick(e){let n={};for(let s of $.objectKeys(e))e[s]&&this.shape[s]&&(n[s]=this.shape[s]);return new t({...this._def,shape:()=>n})}omit(e){let n={};for(let s of $.objectKeys(this.shape))e[s]||(n[s]=this.shape[s]);return new t({...this._def,shape:()=>n})}deepPartial(){return St(this)}partial(e){let n={};for(let s of $.objectKeys(this.shape)){let r=this.shape[s];e&&!e[s]?n[s]=r:n[s]=r.optional()}return new t({...this._def,shape:()=>n})}required(e){let n={};for(let s of $.objectKeys(this.shape))if(e&&!e[s])n[s]=this.shape[s];else{let o=this.shape[s];for(;o instanceof Oe;)o=o._def.innerType;n[s]=o}return new t({...this._def,shape:()=>n})}keyof(){return ds($.objectKeys(this.shape))}};xe.create=(t,e)=>new xe({shape:()=>t,unknownKeys:"strip",catchall:Ne.create(),typeName:I.ZodObject,...B(e)});xe.strictCreate=(t,e)=>new xe({shape:()=>t,unknownKeys:"strict",catchall:Ne.create(),typeName:I.ZodObject,...B(e)});xe.lazycreate=(t,e)=>new xe({shape:t,unknownKeys:"strip",catchall:Ne.create(),typeName:I.ZodObject,...B(e)});var at=class extends F{_parse(e){let{ctx:n}=this._processInputParams(e),s=this._def.options;function r(o){for(let a of o)if(a.result.status==="valid")return a.result;for(let a of o)if(a.result.status==="dirty")return n.common.issues.push(...a.ctx.common.issues),a.result;let i=o.map(a=>new Se(a.ctx.common.issues));return D(n,{code:O.invalid_union,unionErrors:i}),M}if(n.common.async)return Promise.all(s.map(async o=>{let i={...n,common:{...n.common,issues:[]},parent:null};return{result:await o._parseAsync({data:n.data,path:n.path,parent:i}),ctx:i}})).then(r);{let o,i=[];for(let c of s){let l={...n,common:{...n.common,issues:[]},parent:null},y=c._parseSync({data:n.data,path:n.path,parent:l});if(y.status==="valid")return y;y.status==="dirty"&&!o&&(o={result:y,ctx:l}),l.common.issues.length&&i.push(l.common.issues)}if(o)return n.common.issues.push(...o.ctx.common.issues),o.result;let a=i.map(c=>new Se(c));return D(n,{code:O.invalid_union,unionErrors:a}),M}}get options(){return this._def.options}};at.create=(t,e)=>new at({options:t,typeName:I.ZodUnion,...B(e)});var Fe=t=>t instanceof dt?Fe(t.schema):t instanceof De?Fe(t.innerType()):t instanceof lt?[t.value]:t instanceof ut?t.options:t instanceof ft?$.objectValues(t.enum):t instanceof mt?Fe(t._def.innerType):t instanceof ot?[void 0]:t instanceof it?[null]:t instanceof Oe?[void 0,...Fe(t.unwrap())]:t instanceof Le?[null,...Fe(t.unwrap())]:t instanceof Ut||t instanceof ht?Fe(t.unwrap()):t instanceof pt?Fe(t._def.innerType):[],Gt=class t extends F{_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==N.object)return D(n,{code:O.invalid_type,expected:N.object,received:n.parsedType}),M;let s=this.discriminator,r=n.data[s],o=this.optionsMap.get(r);return o?n.common.async?o._parseAsync({data:n.data,path:n.path,parent:n}):o._parseSync({data:n.data,path:n.path,parent:n}):(D(n,{code:O.invalid_union_discriminator,options:Array.from(this.optionsMap.keys()),path:[s]}),M)}get discriminator(){return this._def.discriminator}get options(){return this._def.options}get optionsMap(){return this._def.optionsMap}static create(e,n,s){let r=new Map;for(let o of n){let i=Fe(o.shape[e]);if(!i.length)throw new Error(`A discriminator value for key \`${e}\` could not be extracted from all schema options`);for(let a of i){if(r.has(a))throw new Error(`Discriminator property ${String(e)} has duplicate value ${String(a)}`);r.set(a,o)}}return new t({typeName:I.ZodDiscriminatedUnion,discriminator:e,options:n,optionsMap:r,...B(s)})}};function _n(t,e){let n=Me(t),s=Me(e);if(t===e)return{valid:!0,data:t};if(n===N.object&&s===N.object){let r=$.objectKeys(e),o=$.objectKeys(t).filter(a=>r.indexOf(a)!==-1),i={...t,...e};for(let a of o){let c=_n(t[a],e[a]);if(!c.valid)return{valid:!1};i[a]=c.data}return{valid:!0,data:i}}else if(n===N.array&&s===N.array){if(t.length!==e.length)return{valid:!1};let r=[];for(let o=0;o<t.length;o++){let i=t[o],a=e[o],c=_n(i,a);if(!c.valid)return{valid:!1};r.push(c.data)}return{valid:!0,data:r}}else return n===N.date&&s===N.date&&+t==+e?{valid:!0,data:t}:{valid:!1}}var ct=class extends F{_parse(e){let{status:n,ctx:s}=this._processInputParams(e),r=(o,i)=>{if(Xt(o)||Xt(i))return M;let a=_n(o.value,i.value);return a.valid?((Yt(o)||Yt(i))&&n.dirty(),{status:n.value,value:a.data}):(D(s,{code:O.invalid_intersection_types}),M)};return s.common.async?Promise.all([this._def.left._parseAsync({data:s.data,path:s.path,parent:s}),this._def.right._parseAsync({data:s.data,path:s.path,parent:s})]).then(([o,i])=>r(o,i)):r(this._def.left._parseSync({data:s.data,path:s.path,parent:s}),this._def.right._parseSync({data:s.data,path:s.path,parent:s}))}};ct.create=(t,e,n)=>new ct({left:t,right:e,typeName:I.ZodIntersection,...B(n)});var Ie=class t extends F{_parse(e){let{status:n,ctx:s}=this._processInputParams(e);if(s.parsedType!==N.array)return D(s,{code:O.invalid_type,expected:N.array,received:s.parsedType}),M;if(s.data.length<this._def.items.length)return D(s,{code:O.too_small,minimum:this._def.items.length,inclusive:!0,exact:!1,type:"array"}),M;!this._def.rest&&s.data.length>this._def.items.length&&(D(s,{code:O.too_big,maximum:this._def.items.length,inclusive:!0,exact:!1,type:"array"}),n.dirty());let o=[...s.data].map((i,a)=>{let c=this._def.items[a]||this._def.rest;return c?c._parse(new Te(s,i,s.path,a)):null}).filter(i=>!!i);return s.common.async?Promise.all(o).then(i=>ye.mergeArray(n,i)):ye.mergeArray(n,o)}get items(){return this._def.items}rest(e){return new t({...this._def,rest:e})}};Ie.create=(t,e)=>{if(!Array.isArray(t))throw new Error("You must pass an array of schemas to z.tuple([ ... ])");return new Ie({items:t,typeName:I.ZodTuple,rest:null,...B(e)})};var qt=class t extends F{get keySchema(){return this._def.keyType}get valueSchema(){return this._def.valueType}_parse(e){let{status:n,ctx:s}=this._processInputParams(e);if(s.parsedType!==N.object)return D(s,{code:O.invalid_type,expected:N.object,received:s.parsedType}),M;let r=[],o=this._def.keyType,i=this._def.valueType;for(let a in s.data)r.push({key:o._parse(new Te(s,a,s.path,a)),value:i._parse(new Te(s,s.data[a],s.path,a)),alwaysSet:a in s.data});return s.common.async?ye.mergeObjectAsync(n,r):ye.mergeObjectSync(n,r)}get element(){return this._def.valueType}static create(e,n,s){return n instanceof F?new t({keyType:e,valueType:n,typeName:I.ZodRecord,...B(s)}):new t({keyType:Ke.create(),valueType:e,typeName:I.ZodRecord,...B(n)})}},Ot=class extends F{get keySchema(){return this._def.keyType}get valueSchema(){return this._def.valueType}_parse(e){let{status:n,ctx:s}=this._processInputParams(e);if(s.parsedType!==N.map)return D(s,{code:O.invalid_type,expected:N.map,received:s.parsedType}),M;let r=this._def.keyType,o=this._def.valueType,i=[...s.data.entries()].map(([a,c],l)=>({key:r._parse(new Te(s,a,s.path,[l,"key"])),value:o._parse(new Te(s,c,s.path,[l,"value"]))}));if(s.common.async){let a=new Map;return Promise.resolve().then(async()=>{for(let c of i){let l=await c.key,y=await c.value;if(l.status==="aborted"||y.status==="aborted")return M;(l.status==="dirty"||y.status==="dirty")&&n.dirty(),a.set(l.value,y.value)}return{status:n.value,value:a}})}else{let a=new Map;for(let c of i){let l=c.key,y=c.value;if(l.status==="aborted"||y.status==="aborted")return M;(l.status==="dirty"||y.status==="dirty")&&n.dirty(),a.set(l.value,y.value)}return{status:n.value,value:a}}}};Ot.create=(t,e,n)=>new Ot({valueType:e,keyType:t,typeName:I.ZodMap,...B(n)});var Tt=class t extends F{_parse(e){let{status:n,ctx:s}=this._processInputParams(e);if(s.parsedType!==N.set)return D(s,{code:O.invalid_type,expected:N.set,received:s.parsedType}),M;let r=this._def;r.minSize!==null&&s.data.size<r.minSize.value&&(D(s,{code:O.too_small,minimum:r.minSize.value,type:"set",inclusive:!0,exact:!1,message:r.minSize.message}),n.dirty()),r.maxSize!==null&&s.data.size>r.maxSize.value&&(D(s,{code:O.too_big,maximum:r.maxSize.value,type:"set",inclusive:!0,exact:!1,message:r.maxSize.message}),n.dirty());let o=this._def.valueType;function i(c){let l=new Set;for(let y of c){if(y.status==="aborted")return M;y.status==="dirty"&&n.dirty(),l.add(y.value)}return{status:n.value,value:l}}let a=[...s.data.values()].map((c,l)=>o._parse(new Te(s,c,s.path,l)));return s.common.async?Promise.all(a).then(c=>i(c)):i(a)}min(e,n){return new t({...this._def,minSize:{value:e,message:A.toString(n)}})}max(e,n){return new t({...this._def,maxSize:{value:e,message:A.toString(n)}})}size(e,n){return this.min(e,n).max(e,n)}nonempty(e){return this.min(1,e)}};Tt.create=(t,e)=>new Tt({valueType:t,minSize:null,maxSize:null,typeName:I.ZodSet,...B(e)});var Qt=class t extends F{constructor(){super(...arguments),this.validate=this.implement}_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==N.function)return D(n,{code:O.invalid_type,expected:N.function,received:n.parsedType}),M;function s(a,c){return Pt({data:a,path:n.path,errorMaps:[n.common.contextualErrorMap,n.schemaErrorMap,_t(),Be].filter(l=>!!l),issueData:{code:O.invalid_arguments,argumentsError:c}})}function r(a,c){return Pt({data:a,path:n.path,errorMaps:[n.common.contextualErrorMap,n.schemaErrorMap,_t(),Be].filter(l=>!!l),issueData:{code:O.invalid_return_type,returnTypeError:c}})}let o={errorMap:n.common.contextualErrorMap},i=n.data;if(this._def.returns instanceof Je){let a=this;return be(async function(...c){let l=new Se([]),y=await a._def.args.parseAsync(c,o).catch(b=>{throw l.addIssue(s(c,b)),l}),u=await Reflect.apply(i,this,y);return await a._def.returns._def.type.parseAsync(u,o).catch(b=>{throw l.addIssue(r(u,b)),l})})}else{let a=this;return be(function(...c){let l=a._def.args.safeParse(c,o);if(!l.success)throw new Se([s(c,l.error)]);let y=Reflect.apply(i,this,l.data),u=a._def.returns.safeParse(y,o);if(!u.success)throw new Se([r(y,u.error)]);return u.data})}}parameters(){return this._def.args}returnType(){return this._def.returns}args(...e){return new t({...this._def,args:Ie.create(e).rest(We.create())})}returns(e){return new t({...this._def,returns:e})}implement(e){return this.parse(e)}strictImplement(e){return this.parse(e)}static create(e,n,s){return new t({args:e||Ie.create([]).rest(We.create()),returns:n||We.create(),typeName:I.ZodFunction,...B(s)})}},dt=class extends F{get schema(){return this._def.getter()}_parse(e){let{ctx:n}=this._processInputParams(e);return this._def.getter()._parse({data:n.data,path:n.path,parent:n})}};dt.create=(t,e)=>new dt({getter:t,typeName:I.ZodLazy,...B(e)});var lt=class extends F{_parse(e){if(e.data!==this._def.value){let n=this._getOrReturnCtx(e);return D(n,{received:n.data,code:O.invalid_literal,expected:this._def.value}),M}return{status:"valid",value:e.data}}get value(){return this._def.value}};lt.create=(t,e)=>new lt({value:t,typeName:I.ZodLiteral,...B(e)});function ds(t,e){return new ut({values:t,typeName:I.ZodEnum,...B(e)})}var ut=class t extends F{_parse(e){if(typeof e.data!="string"){let n=this._getOrReturnCtx(e),s=this._def.values;return D(n,{expected:$.joinValues(s),received:n.parsedType,code:O.invalid_type}),M}if(this._cache||(this._cache=new Set(this._def.values)),!this._cache.has(e.data)){let n=this._getOrReturnCtx(e),s=this._def.values;return D(n,{received:n.data,code:O.invalid_enum_value,options:s}),M}return be(e.data)}get options(){return this._def.values}get enum(){let e={};for(let n of this._def.values)e[n]=n;return e}get Values(){let e={};for(let n of this._def.values)e[n]=n;return e}get Enum(){let e={};for(let n of this._def.values)e[n]=n;return e}extract(e,n=this._def){return t.create(e,{...this._def,...n})}exclude(e,n=this._def){return t.create(this.options.filter(s=>!e.includes(s)),{...this._def,...n})}};ut.create=ds;var ft=class extends F{_parse(e){let n=$.getValidEnumValues(this._def.values),s=this._getOrReturnCtx(e);if(s.parsedType!==N.string&&s.parsedType!==N.number){let r=$.objectValues(n);return D(s,{expected:$.joinValues(r),received:s.parsedType,code:O.invalid_type}),M}if(this._cache||(this._cache=new Set($.getValidEnumValues(this._def.values))),!this._cache.has(e.data)){let r=$.objectValues(n);return D(s,{received:s.data,code:O.invalid_enum_value,options:r}),M}return be(e.data)}get enum(){return this._def.values}};ft.create=(t,e)=>new ft({values:t,typeName:I.ZodNativeEnum,...B(e)});var Je=class extends F{unwrap(){return this._def.type}_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==N.promise&&n.common.async===!1)return D(n,{code:O.invalid_type,expected:N.promise,received:n.parsedType}),M;let s=n.parsedType===N.promise?n.data:Promise.resolve(n.data);return be(s.then(r=>this._def.type.parseAsync(r,{path:n.path,errorMap:n.common.contextualErrorMap})))}};Je.create=(t,e)=>new Je({type:t,typeName:I.ZodPromise,...B(e)});var De=class extends F{innerType(){return this._def.schema}sourceType(){return this._def.schema._def.typeName===I.ZodEffects?this._def.schema.sourceType():this._def.schema}_parse(e){let{status:n,ctx:s}=this._processInputParams(e),r=this._def.effect||null,o={addIssue:i=>{D(s,i),i.fatal?n.abort():n.dirty()},get path(){return s.path}};if(o.addIssue=o.addIssue.bind(o),r.type==="preprocess"){let i=r.transform(s.data,o);if(s.common.async)return Promise.resolve(i).then(async a=>{if(n.value==="aborted")return M;let c=await this._def.schema._parseAsync({data:a,path:s.path,parent:s});return c.status==="aborted"?M:c.status==="dirty"?et(c.value):n.value==="dirty"?et(c.value):c});{if(n.value==="aborted")return M;let a=this._def.schema._parseSync({data:i,path:s.path,parent:s});return a.status==="aborted"?M:a.status==="dirty"?et(a.value):n.value==="dirty"?et(a.value):a}}if(r.type==="refinement"){let i=a=>{let c=r.refinement(a,o);if(s.common.async)return Promise.resolve(c);if(c instanceof Promise)throw new Error("Async refinement encountered during synchronous parse operation. Use .parseAsync instead.");return a};if(s.common.async===!1){let a=this._def.schema._parseSync({data:s.data,path:s.path,parent:s});return a.status==="aborted"?M:(a.status==="dirty"&&n.dirty(),i(a.value),{status:n.value,value:a.value})}else return this._def.schema._parseAsync({data:s.data,path:s.path,parent:s}).then(a=>a.status==="aborted"?M:(a.status==="dirty"&&n.dirty(),i(a.value).then(()=>({status:n.value,value:a.value}))))}if(r.type==="transform")if(s.common.async===!1){let i=this._def.schema._parseSync({data:s.data,path:s.path,parent:s});if(!$e(i))return M;let a=r.transform(i.value,o);if(a instanceof Promise)throw new Error("Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.");return{status:n.value,value:a}}else return this._def.schema._parseAsync({data:s.data,path:s.path,parent:s}).then(i=>$e(i)?Promise.resolve(r.transform(i.value,o)).then(a=>({status:n.value,value:a})):M);$.assertNever(r)}};De.create=(t,e,n)=>new De({schema:t,typeName:I.ZodEffects,effect:e,...B(n)});De.createWithPreprocess=(t,e,n)=>new De({schema:e,effect:{type:"preprocess",transform:t},typeName:I.ZodEffects,...B(n)});var Oe=class extends F{_parse(e){return this._getType(e)===N.undefined?be(void 0):this._def.innerType._parse(e)}unwrap(){return this._def.innerType}};Oe.create=(t,e)=>new Oe({innerType:t,typeName:I.ZodOptional,...B(e)});var Le=class extends F{_parse(e){return this._getType(e)===N.null?be(null):this._def.innerType._parse(e)}unwrap(){return this._def.innerType}};Le.create=(t,e)=>new Le({innerType:t,typeName:I.ZodNullable,...B(e)});var mt=class extends F{_parse(e){let{ctx:n}=this._processInputParams(e),s=n.data;return n.parsedType===N.undefined&&(s=this._def.defaultValue()),this._def.innerType._parse({data:s,path:n.path,parent:n})}removeDefault(){return this._def.innerType}};mt.create=(t,e)=>new mt({innerType:t,typeName:I.ZodDefault,defaultValue:typeof e.default=="function"?e.default:()=>e.default,...B(e)});var pt=class extends F{_parse(e){let{ctx:n}=this._processInputParams(e),s={...n,common:{...n.common,issues:[]}},r=this._def.innerType._parse({data:s.data,path:s.path,parent:{...s}});return Et(r)?r.then(o=>({status:"valid",value:o.status==="valid"?o.value:this._def.catchValue({get error(){return new Se(s.common.issues)},input:s.data})})):{status:"valid",value:r.status==="valid"?r.value:this._def.catchValue({get error(){return new Se(s.common.issues)},input:s.data})}}removeCatch(){return this._def.innerType}};pt.create=(t,e)=>new pt({innerType:t,typeName:I.ZodCatch,catchValue:typeof e.catch=="function"?e.catch:()=>e.catch,...B(e)});var Dt=class extends F{_parse(e){if(this._getType(e)!==N.nan){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.nan,received:s.parsedType}),M}return{status:"valid",value:e.data}}};Dt.create=t=>new Dt({typeName:I.ZodNaN,...B(t)});var Ur=Symbol("zod_brand"),Ut=class extends F{_parse(e){let{ctx:n}=this._processInputParams(e),s=n.data;return this._def.type._parse({data:s,path:n.path,parent:n})}unwrap(){return this._def.type}},Bt=class t extends F{_parse(e){let{status:n,ctx:s}=this._processInputParams(e);if(s.common.async)return(async()=>{let o=await this._def.in._parseAsync({data:s.data,path:s.path,parent:s});return o.status==="aborted"?M:o.status==="dirty"?(n.dirty(),et(o.value)):this._def.out._parseAsync({data:o.value,path:s.path,parent:s})})();{let r=this._def.in._parseSync({data:s.data,path:s.path,parent:s});return r.status==="aborted"?M:r.status==="dirty"?(n.dirty(),{status:"dirty",value:r.value}):this._def.out._parseSync({data:r.value,path:s.path,parent:s})}}static create(e,n){return new t({in:e,out:n,typeName:I.ZodPipeline})}},ht=class extends F{_parse(e){let n=this._def.innerType._parse(e),s=r=>($e(r)&&(r.value=Object.freeze(r.value)),r);return Et(n)?n.then(r=>s(r)):s(n)}unwrap(){return this._def.innerType}};ht.create=(t,e)=>new ht({innerType:t,typeName:I.ZodReadonly,...B(e)});function os(t,e){let n=typeof t=="function"?t(e):typeof t=="string"?{message:t}:t;return typeof n=="string"?{message:n}:n}function ls(t,e={},n){return t?Ze.create().superRefine((s,r)=>{let o=t(s);if(o instanceof Promise)return o.then(i=>{if(!i){let a=os(e,s),c=a.fatal??n??!0;r.addIssue({code:"custom",...a,fatal:c})}});if(!o){let i=os(e,s),a=i.fatal??n??!0;r.addIssue({code:"custom",...i,fatal:a})}}):Ze.create()}var Br={object:xe.lazycreate},I;(function(t){t.ZodString="ZodString",t.ZodNumber="ZodNumber",t.ZodNaN="ZodNaN",t.ZodBigInt="ZodBigInt",t.ZodBoolean="ZodBoolean",t.ZodDate="ZodDate",t.ZodSymbol="ZodSymbol",t.ZodUndefined="ZodUndefined",t.ZodNull="ZodNull",t.ZodAny="ZodAny",t.ZodUnknown="ZodUnknown",t.ZodNever="ZodNever",t.ZodVoid="ZodVoid",t.ZodArray="ZodArray",t.ZodObject="ZodObject",t.ZodUnion="ZodUnion",t.ZodDiscriminatedUnion="ZodDiscriminatedUnion",t.ZodIntersection="ZodIntersection",t.ZodTuple="ZodTuple",t.ZodRecord="ZodRecord",t.ZodMap="ZodMap",t.ZodSet="ZodSet",t.ZodFunction="ZodFunction",t.ZodLazy="ZodLazy",t.ZodLiteral="ZodLiteral",t.ZodEnum="ZodEnum",t.ZodEffects="ZodEffects",t.ZodNativeEnum="ZodNativeEnum",t.ZodOptional="ZodOptional",t.ZodNullable="ZodNullable",t.ZodDefault="ZodDefault",t.ZodCatch="ZodCatch",t.ZodPromise="ZodPromise",t.ZodBranded="ZodBranded",t.ZodPipeline="ZodPipeline",t.ZodReadonly="ZodReadonly"})(I||(I={}));var Fr=(t,e={message:`Input not instance of ${t.name}`})=>ls(n=>n instanceof t,e),us=Ke.create,fs=tt.create,Wr=Dt.create,Hr=nt.create,ms=st.create,zr=rt.create,Vr=xt.create,$r=ot.create,Kr=it.create,Zr=Ze.create,Jr=We.create,Xr=Ne.create,Yr=Rt.create,Gr=He.create,qr=xe.create,Qr=xe.strictCreate,eo=at.create,to=Gt.create,no=ct.create,so=Ie.create,ro=qt.create,oo=Ot.create,io=Tt.create,ao=Qt.create,co=dt.create,lo=lt.create,uo=ut.create,fo=ft.create,mo=Je.create,po=De.create,ho=Oe.create,go=Le.create,yo=De.createWithPreprocess,wo=Bt.create,bo=()=>us().optional(),ko=()=>fs().optional(),vo=()=>ms().optional(),_o={string:(t=>Ke.create({...t,coerce:!0})),number:(t=>tt.create({...t,coerce:!0})),boolean:(t=>st.create({...t,coerce:!0})),bigint:(t=>nt.create({...t,coerce:!0})),date:(t=>rt.create({...t,coerce:!0}))};var Eo=M;var Xe=g.string().uuid(),So=g.object({sent:g.number().int().nonnegative(),id:Xe}).strict(),xo=g.discriminatedUnion("action",[g.object({action:g.literal("messageCount"),stamp:Xe}).strict(),g.object({action:g.literal("messageList"),stamp:Xe,pending:g.boolean().optional(),before:So.optional()}).strict(),g.object({action:g.literal("messageSend"),stamp:Xe,id:Xe,target:Xe,text:g.string().trim().min(1).max(500).refine(t=>!t.includes("\0"))}).strict(),g.object({action:g.literal("messageConfirm"),stamp:Xe,id:Xe}).strict()]);async function ps(t,e,n,s){let r=e.role==="director";(!r&&e.role!=="teacher"||n.stamp!==e.stamp)&&s(403,"\uB85C\uADF8\uC778 \uC815\uBCF4\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let o=xo.safeParse(n);if(!o.success)return s(422,"\uBC1B\uB294 \uC120\uC0DD\uB2D8\uACFC \uBA54\uC2DC\uC9C0 \uB0B4\uC6A9(1~500\uC790)\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let i=o.data,a="EXISTS (SELECT 1 FROM members m JOIN schools s ON s.id=m.school WHERE m.id=? AND m.school=? AND m.stamp=? AND m.role=? AND s.active=1)",c=[e.id,e.school,e.stamp,e.role];if(i.action==="messageSend")return r||s(403,"\uC6D0\uC7A5\uB2D8\uB9CC \uBCF4\uB0BC \uC218 \uC788\uC5B4\uC694."),await t.prepare("INSERT INTO teacher_messages(id,school,sender,recipient,body,sent) SELECT ?,?,?,t.id,?,? FROM members t WHERE t.id=? AND t.role='teacher' AND t.school=? AND "+a+" ON CONFLICT(id) DO NOTHING").bind(i.id,e.school,e.id,i.text,Date.now(),i.target,e.school,...c).run(),await t.prepare("SELECT sent FROM teacher_messages WHERE id=? AND school=? AND sender=? AND recipient=? AND body=? AND "+a).bind(i.id,e.school,e.id,i.target,i.text,...c).first()||s(409,"\uC804\uC1A1\uB418\uC9C0 \uC54A\uC558\uC5B4\uC694. \uBC1B\uB294 \uC120\uC0DD\uB2D8\uC744 \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694.");if(i.action==="messageConfirm"){r&&s(403,"\uBC1B\uC740 \uC120\uC0DD\uB2D8\uB9CC \uD655\uC778\uD560 \uC218 \uC788\uC5B4\uC694.");let f="id=? AND school=? AND recipient=? AND "+a,w=[i.id,e.school,e.id,...c];return await t.prepare("UPDATE teacher_messages SET confirmed=MAX(sent,?) WHERE confirmed IS NULL AND "+f).bind(Date.now(),...w).run(),await t.prepare("SELECT confirmed FROM teacher_messages WHERE "+f).bind(...w).first()||s(404,"\uBC1B\uC740 \uBA54\uC2DC\uC9C0\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC5B4\uC694.")}let l="a.school=? AND a."+(r?"sender":"recipient")+"=? AND "+a,y=[e.school,e.id,...c],u=await t.prepare("SELECT COUNT(*) AS pending FROM teacher_messages a WHERE "+l+" AND a.confirmed IS NULL").bind(...y).first();if(i.action==="messageCount")return u;let h=r?(await t.prepare("SELECT t.id,t.label,t.mask,COALESCE(l.handle,t.email) AS handle FROM members t LEFT JOIN logins l ON l.member=t.id WHERE t.school=? AND t.role='teacher' AND "+a+" ORDER BY t.label,t.id").bind(e.school,...c).all()).results:[],b=i.before,k=(await t.prepare("SELECT a.id,a.body,a.sent,a.confirmed,t.label,COALESCE(l.handle,t.email) AS handle FROM teacher_messages a JOIN members t ON t.id=a.recipient AND t.school=a.school LEFT JOIN logins l ON l.member=t.id WHERE "+l+(i.pending?" AND a.confirmed IS NULL":"")+(b?" AND (a.sent,a.id)<(?,?)":"")+" ORDER BY a.sent DESC,a.id DESC LIMIT 21").bind(...y,...b?[b.sent,b.id]:[]).all()).results;return{...u,roster:h,items:k.slice(0,20),more:k.length>20}}var gt=(t,e)=>new Date(Date.parse(t)+e*864e5).toISOString().slice(0,10),hs=t=>new Date(t).getUTCDay(),vs=t=>t.name.normalize("NFC").trim().replace(/\s+/g,""),en=t=>JSON.stringify([t.sub,vs(t),t.tag||"",t.studentKey||t.family||t.id]),Ro=t=>t.name+(t.tag?" ("+t.tag+")":""),Oo=(t,e)=>["x","o","n"].includes(t.marks[e]),gs=(t,e)=>t.removedSubjects?.includes(e.sub)||!t.settings[e.sub],ys=async t=>{let e=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(t)));return Array.from(new Uint8Array(e),n=>n.toString(16).padStart(2,"0")).join("")},nn=(t,e,n,s)=>({sub:t.sub,name:Ro(t),what:e,time:n,length:s}),ws=t=>nn(t.row,t.from?"\uBCF4\uAC15":t.row.camp?"\uD2B9\uAC15":t.row.once?"1\uD68C":"\uC815\uADDC",t.time,t.end-t.time);function tn(t,e,n){let s=t.get(e);s?s.push(n):t.set(e,[n])}function To(t,e,n,s){let r=new Set((t.separateStudents||[]).map(([m,x])=>m+"/"+x)),o=new Map,i=new Map(t.db.map(m=>[m.id,m])),a=Array.from({length:7},()=>[]),c=new Map,l=new Map,y=new Set,u=gt(e,90),h=gt(e,83);for(let m=0;m<90;m++)y.add(gt(e,m));let b=m=>{m>=e&&(y.add(m),m>=h&&y.add(gt(m,7)))},k=m=>{if(m>=u)for(let x=0;x<7;x++)y.add(gt(m,x))},f=t.settings.map(()=>new Map),w=(m,x)=>{let v=f[m];return v.has(x)||v.set(x,s.isClosed(t,m,x)),v.get(x)};for(let m of t.closures||[])k(m.start),k(gt(m.end,1));for(let m of t.holidayOpenDays||[])b(m);function d(m,x,v,R,E,T=!1){let U=JSON.stringify([m,x]),j=o.get(U);j||(j={kind:m,people:new Set,subjects:new Set,patterns:new Set,examples:[],dates:new Set,distinct:!0},o.set(U,j));for(let C of v)j.people.add(en(C)),j.subjects.add(C.sub);for(let C of R.parts)j.subjects.add(C.sub);j.distinct&&=T,j.patterns.add(JSON.stringify(E)),j.dates.add(R.date),j.examples.length<120&&j.examples.push(R)}function p(m,x,v,R,E,T){x<n||!w(m.sub,x)||d("closed",en(m),[m],{date:x,parts:[nn(m,v,R,E)],from:T},[x,m.id,v,R,E,T])}for(let m of t.db){if(gs(t,m))continue;let x=new Set;for(let[E,T]of Object.entries(m.marks))(T==="o"||T==="x"||T==="n")&&b(E),x.add(E),w(m.sub,E)&&p(m,E,T==="p"?"\uCD9C\uC11D":T==="o"?"\uBCF4\uAC15 \uC644\uB8CC \uD45C\uC2DC":T==="n"?"\uBCF4\uAC15 \uC5C6\uC74C \uD45C\uC2DC":"\uACB0\uC11D",s.at(m,E),m.duration);for(let[E,T]of Object.entries(m.videoMarks||{}))p(m,E,T==="p"?"\uD654\uC0C1 \uCD9C\uC11D":"\uD654\uC0C1 \uACB0\uC11D");if(m.withdrawn)continue;for(let[E,T]of Object.entries(m.special))b(E),x.has(E)||p(m,E,"\uAC1C\uBCC4 \uC218\uC5C5",T,m.duration),x.add(E);if(m.once&&!x.has(m.start)&&p(m,m.start,"1\uD68C \uC218\uC5C5",s.at(m,m.start),m.duration),m.camp){for(let E of m.camp.dates)E>=e&&(tn(c,E,m),b(E)),x.has(E)||p(m,E,"\uD2B9\uAC15",s.at(m,E),m.duration);continue}if(m.end&&m.end<=e||m.once&&m.start<e)continue;let v=m.start<e?e:m.start,R=gt(v,(m.w+7-hs(v))%7);if(!(m.end&&R>=m.end)){(m.provisional||m.unknown||s.at(m,R)<0)&&d("unknown",en(m),[m],{date:R,parts:[nn(m,"\uC2DC\uAC04 \uBBF8\uD655\uC815")]},[m.id,m.w,m.start,m.end,m.provisional,m.unknown]),a[m.w].push(m),k(m.start),m.end&&k(m.end);for(let E of Object.keys(m.times))k(E)}}for(let m of t.bookings){let x=i.get(m.id);if(!(!x||gs(t,x)||m.sub!==x.sub)){if(p(x,m.date,"\uBCF4\uAC15 \uC608\uC57D",m.start,m.length,m.from),m.date<e){m.date>=n&&x.marks[m.from]==="x"&&d("overdue",en(x),[x],{date:m.date,parts:[nn(x,"\uBCF4\uAC15",m.start,m.length)],from:m.from},[m.id,m.date,m.from,m.start,m.length]);continue}b(m.date),tn(l,m.date,{row:x,time:m.start,end:m.start+m.length,from:m.from})}}for(let m of[...y].sort()){let j=function(C){U(C.row.sub)||(tn(R,vs(C.row),C),t.settings[C.row.sub].limit&&tn(E,String(C.row.sub),C))};var S=j;if(m>"2200-12-31")continue;let x=hs(m),v=c.get(m)||[],R=new Map,E=new Map,T=new Map,U=C=>(T.has(C)||T.set(C,w(C,m)),T.get(C));for(let C of[...a[x],...v]){if(U(C.sub)||Oo(C,m)||!C.camp&&(C.start>m||C.end&&C.end<=m||C.once&&C.start!==m))continue;let oe=C.once||C.camp?void 0:v.find(K=>K.sub===C.sub&&K.camp?.mode!=="keep"&&s.sameLearner(K,C))?.camp;if(oe?.mode==="skip"||(C.provisional||C.unknown)&&C.special[m]===void 0&&oe?.time===void 0)continue;let Y=oe?.time??s.at(C,m);Y>=0&&j({row:C,time:Y,end:Y+C.duration})}for(let C of l.get(m)||[])j(C);for(let[C,oe]of R)if(!(oe.length<2)){oe.sort((Y,K)=>Y.time-K.time||Y.row.id-K.row.id);for(let Y=0;Y<oe.length;Y++){let K=oe[Y];for(let de=Y+1;de<oe.length&&oe[de].time<K.end;de++){let ne=oe[de],Z=K.row,G=ne.row;if(K.from&&ne.from||!K.from&&!ne.from&&Z.sub===G.sub||r.size&&Z.studentKey&&G.studentKey&&r.has([Z.studentKey,G.studentKey].sort().join("/")))continue;let me=K.from||ne.from;if(me&&!s.sameLearner(Z,G)&&Z.sub===G.sub)continue;let X=me||Z.camp||G.camp||Z.once||G.once||Z.special[m]!==void 0||G.special[m]!==void 0,V={date:m,parts:[ws(K),ws(ne)],minutes:Math.min(K.end,ne.end)-ne.time};d(me?"makeup":"names",C,[Z,G],V,[X?m:x,Z.id,G.id,K.time,K.end,ne.time,ne.end,K.from,ne.from],!me&&(!Z.studentKey||Z.studentKey!==G.studentKey))}}}for(let[C,oe]of E){let Y=Number(C),K=t.settings[Y].limit;if(oe.length<=K)continue;let de=oe.flatMap(V=>[[V.time,1],[V.end,-1]]).sort((V,je)=>V[0]-je[0]||V[1]-je[1]),ne=0,Z=0,G=0;for(let[V,je]of de)ne+=je,ne>Z&&(Z=ne,G=V);if(Z<=K)continue;let me=oe.filter(V=>V.time<=G&&G<V.end),X=me.some(V=>V.from||V.row.once||V.row.camp||V.row.special[m]!==void 0);d("capacity",Y,[],{date:m,count:Z,limit:K,parts:[{sub:Y,what:"\uC815\uC6D0 \uCD08\uACFC",time:G}]},[X?m:x,K,G,me.map(V=>[V.row.id,V.time,V.end,V.from]).sort()])}}return[...o.values()]}var Do=["different","time","adjust","talk"],No=["resolve","distinct","discuss","reopen"],bs=(t,e)=>!!(t.mask&1<<e),Ao=t=>t==="resolve"||t==="distinct",ks={overdue:0,names:1,makeup:2,capacity:3,closed:4,unknown:5};async function _s(t,e,n,s,r,o,i,a){let c=n.action==="reviewSave",l=e.role==="director",y=()=>a(403,"\uB2F4\uB2F9 \uACFC\uBAA9\uACFC \uD655\uC778 \uAD8C\uD55C\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),u=()=>a(409,"\uC77C\uC815\uC774\uB098 \uC758\uACAC\uC774 \uBC14\uB00C\uC5C8\uC5B4\uC694. \uCC3D\uC744 \uB2EB\uACE0 \uCD5C\uC2E0 \uB0B4\uC6A9\uC744 \uD655\uC778\uD55C \uB4A4 \uB2E4\uC2DC \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");if(n.stamp!==e.stamp||!l&&e.role!=="teacher")return y();let h=String(n.operation||"");if(c&&!(l?No:Do).includes(h))return y();if(c&&(typeof n.note!="string"||n.note.length>160||typeof n.topic!="string"||typeof n.signature!="string"))return a(422,"\uC758\uACAC\uC740 160\uC790 \uC774\uB0B4\uB85C \uC801\uC5B4 \uC8FC\uC138\uC694.");let b=await t.prepare("SELECT rev,(SELECT MAX(updated) FROM schedule_reviews WHERE school=?) AS latest FROM schools WHERE id=? AND active=1").bind(e.school,e.school).first();if(!b)return y();if(c&&b.rev!==n.rev)return u();let k=[s,b.rev,b.latest||0,e.stamp].join("/");if(!c&&n.seen===k)return{same:!0,token:k,rev:b.rev};let f=await o(b.rev);if(!f)return u();let{book:w,actor:d}=f,p=To(w,s,r,i).filter(x=>[...x.subjects].some(v=>bs(d,v))),S=new Map;if(p.length){let x=await t.prepare("SELECT topic,version,state,updated FROM schedule_reviews WHERE school=?").bind(d.school).all();for(let v of x.results)S.set(v.topic,v)}let m=[];for(let x of p){let{kind:v,subjects:R,patterns:E,people:T,distinct:U}=x,j=await ys([d.school,v,[...T].sort(),[...R].sort()]);if(c&&n.topic!==j)continue;let C=await ys([...E].sort()),oe=S.get(j),Y=oe&&JSON.parse(oe.state),K=oe?.version||0,de=Y&&(Y.signature===C||Y.decision==="distinct"&&U)?Y:{signature:C,decision:"",responses:[]},ne=Ao(de.decision);if(c){if(!l&&ne||n.signature!==C||n.version!==K||ne!==(h==="reopen"))return u();if(h==="distinct"&&!U)return y();let X={by:d.id,label:d.label,choice:h,note:n.note.trim(),at:Date.now()};return l&&(de.decision=h==="reopen"?"":h),de.signature=C,de.responses=de.responses.filter(je=>je.by!==d.id),h!=="reopen"&&de.responses.push(X),(await t.prepare(`INSERT INTO schedule_reviews(school,topic,version,updated,state)
+// ONDA independent 3.2 · offline package. Bundled Zod 3.25.76, see ZOD-LICENSE.
+const ZOD=(()=>{var ur=Object.defineProperty;var fr=(t,e)=>{for(var n in e)ur(t,n,{get:e[n],enumerable:!0})};var g={};fr(g,{BRAND:()=>Ur,DIRTY:()=>et,EMPTY_PATH:()=>gr,INVALID:()=>M,NEVER:()=>Eo,OK:()=>be,ParseStatus:()=>ye,Schema:()=>F,ZodAny:()=>Ze,ZodArray:()=>He,ZodBigInt:()=>nt,ZodBoolean:()=>st,ZodBranded:()=>Ut,ZodCatch:()=>pt,ZodDate:()=>rt,ZodDefault:()=>mt,ZodDiscriminatedUnion:()=>Gt,ZodEffects:()=>De,ZodEnum:()=>ut,ZodError:()=>Se,ZodFirstPartyTypeKind:()=>I,ZodFunction:()=>Qt,ZodIntersection:()=>ct,ZodIssueCode:()=>O,ZodLazy:()=>dt,ZodLiteral:()=>lt,ZodMap:()=>Ot,ZodNaN:()=>Dt,ZodNativeEnum:()=>ft,ZodNever:()=>Ne,ZodNull:()=>it,ZodNullable:()=>Le,ZodNumber:()=>tt,ZodObject:()=>xe,ZodOptional:()=>Oe,ZodParsedType:()=>N,ZodPipeline:()=>Bt,ZodPromise:()=>Je,ZodReadonly:()=>ht,ZodRecord:()=>qt,ZodSchema:()=>F,ZodSet:()=>Tt,ZodString:()=>Ke,ZodSymbol:()=>xt,ZodTransformer:()=>De,ZodTuple:()=>Ie,ZodType:()=>F,ZodUndefined:()=>ot,ZodUnion:()=>at,ZodUnknown:()=>We,ZodVoid:()=>Rt,addIssueToContext:()=>D,any:()=>Zr,array:()=>Gr,bigint:()=>Hr,boolean:()=>ms,coerce:()=>_o,custom:()=>ls,date:()=>zr,datetimeRegex:()=>cs,defaultErrorMap:()=>Be,discriminatedUnion:()=>to,effect:()=>po,enum:()=>uo,function:()=>ao,getErrorMap:()=>_t,getParsedType:()=>Me,instanceof:()=>Fr,intersection:()=>no,isAborted:()=>Xt,isAsync:()=>Et,isDirty:()=>Yt,isValid:()=>$e,late:()=>Br,lazy:()=>co,literal:()=>lo,makeIssue:()=>Pt,map:()=>oo,nan:()=>Wr,nativeEnum:()=>fo,never:()=>Xr,null:()=>Kr,nullable:()=>go,number:()=>fs,object:()=>qr,objectUtil:()=>kn,oboolean:()=>vo,onumber:()=>ko,optional:()=>ho,ostring:()=>bo,pipeline:()=>wo,preprocess:()=>yo,promise:()=>mo,quotelessJson:()=>mr,record:()=>ro,set:()=>io,setErrorMap:()=>hr,strictObject:()=>Qr,string:()=>us,symbol:()=>Vr,transformer:()=>po,tuple:()=>so,undefined:()=>$r,union:()=>eo,unknown:()=>Jr,util:()=>$,void:()=>Yr});var $;(function(t){t.assertEqual=r=>{};function e(r){}t.assertIs=e;function n(r){throw new Error}t.assertNever=n,t.arrayToEnum=r=>{let o={};for(let i of r)o[i]=i;return o},t.getValidEnumValues=r=>{let o=t.objectKeys(r).filter(a=>typeof r[r[a]]!="number"),i={};for(let a of o)i[a]=r[a];return t.objectValues(i)},t.objectValues=r=>t.objectKeys(r).map(function(o){return r[o]}),t.objectKeys=typeof Object.keys=="function"?r=>Object.keys(r):r=>{let o=[];for(let i in r)Object.prototype.hasOwnProperty.call(r,i)&&o.push(i);return o},t.find=(r,o)=>{for(let i of r)if(o(i))return i},t.isInteger=typeof Number.isInteger=="function"?r=>Number.isInteger(r):r=>typeof r=="number"&&Number.isFinite(r)&&Math.floor(r)===r;function s(r,o=" | "){return r.map(i=>typeof i=="string"?`'${i}'`:i).join(o)}t.joinValues=s,t.jsonStringifyReplacer=(r,o)=>typeof o=="bigint"?o.toString():o})($||($={}));var kn;(function(t){t.mergeShapes=(e,n)=>({...e,...n})})(kn||(kn={}));var N=$.arrayToEnum(["string","nan","number","integer","float","boolean","date","bigint","symbol","function","undefined","null","array","object","unknown","promise","void","never","map","set"]),Me=t=>{switch(typeof t){case"undefined":return N.undefined;case"string":return N.string;case"number":return Number.isNaN(t)?N.nan:N.number;case"boolean":return N.boolean;case"function":return N.function;case"bigint":return N.bigint;case"symbol":return N.symbol;case"object":return Array.isArray(t)?N.array:t===null?N.null:t.then&&typeof t.then=="function"&&t.catch&&typeof t.catch=="function"?N.promise:typeof Map<"u"&&t instanceof Map?N.map:typeof Set<"u"&&t instanceof Set?N.set:typeof Date<"u"&&t instanceof Date?N.date:N.object;default:return N.unknown}};var O=$.arrayToEnum(["invalid_type","invalid_literal","custom","invalid_union","invalid_union_discriminator","invalid_enum_value","unrecognized_keys","invalid_arguments","invalid_return_type","invalid_date","invalid_string","too_small","too_big","invalid_intersection_types","not_multiple_of","not_finite"]),mr=t=>JSON.stringify(t,null,2).replace(/"([^"]+)":/g,"$1:"),Se=class t extends Error{get errors(){return this.issues}constructor(e){super(),this.issues=[],this.addIssue=s=>{this.issues=[...this.issues,s]},this.addIssues=(s=[])=>{this.issues=[...this.issues,...s]};let n=new.target.prototype;Object.setPrototypeOf?Object.setPrototypeOf(this,n):this.__proto__=n,this.name="ZodError",this.issues=e}format(e){let n=e||function(o){return o.message},s={_errors:[]},r=o=>{for(let i of o.issues)if(i.code==="invalid_union")i.unionErrors.map(r);else if(i.code==="invalid_return_type")r(i.returnTypeError);else if(i.code==="invalid_arguments")r(i.argumentsError);else if(i.path.length===0)s._errors.push(n(i));else{let a=s,c=0;for(;c<i.path.length;){let l=i.path[c];c===i.path.length-1?(a[l]=a[l]||{_errors:[]},a[l]._errors.push(n(i))):a[l]=a[l]||{_errors:[]},a=a[l],c++}}};return r(this),s}static assert(e){if(!(e instanceof t))throw new Error(`Not a ZodError: ${e}`)}toString(){return this.message}get message(){return JSON.stringify(this.issues,$.jsonStringifyReplacer,2)}get isEmpty(){return this.issues.length===0}flatten(e=n=>n.message){let n={},s=[];for(let r of this.issues)if(r.path.length>0){let o=r.path[0];n[o]=n[o]||[],n[o].push(e(r))}else s.push(e(r));return{formErrors:s,fieldErrors:n}}get formErrors(){return this.flatten()}};Se.create=t=>new Se(t);var pr=(t,e)=>{let n;switch(t.code){case O.invalid_type:t.received===N.undefined?n="Required":n=`Expected ${t.expected}, received ${t.received}`;break;case O.invalid_literal:n=`Invalid literal value, expected ${JSON.stringify(t.expected,$.jsonStringifyReplacer)}`;break;case O.unrecognized_keys:n=`Unrecognized key(s) in object: ${$.joinValues(t.keys,", ")}`;break;case O.invalid_union:n="Invalid input";break;case O.invalid_union_discriminator:n=`Invalid discriminator value. Expected ${$.joinValues(t.options)}`;break;case O.invalid_enum_value:n=`Invalid enum value. Expected ${$.joinValues(t.options)}, received '${t.received}'`;break;case O.invalid_arguments:n="Invalid function arguments";break;case O.invalid_return_type:n="Invalid function return type";break;case O.invalid_date:n="Invalid date";break;case O.invalid_string:typeof t.validation=="object"?"includes"in t.validation?(n=`Invalid input: must include "${t.validation.includes}"`,typeof t.validation.position=="number"&&(n=`${n} at one or more positions greater than or equal to ${t.validation.position}`)):"startsWith"in t.validation?n=`Invalid input: must start with "${t.validation.startsWith}"`:"endsWith"in t.validation?n=`Invalid input: must end with "${t.validation.endsWith}"`:$.assertNever(t.validation):t.validation!=="regex"?n=`Invalid ${t.validation}`:n="Invalid";break;case O.too_small:t.type==="array"?n=`Array must contain ${t.exact?"exactly":t.inclusive?"at least":"more than"} ${t.minimum} element(s)`:t.type==="string"?n=`String must contain ${t.exact?"exactly":t.inclusive?"at least":"over"} ${t.minimum} character(s)`:t.type==="number"?n=`Number must be ${t.exact?"exactly equal to ":t.inclusive?"greater than or equal to ":"greater than "}${t.minimum}`:t.type==="bigint"?n=`Number must be ${t.exact?"exactly equal to ":t.inclusive?"greater than or equal to ":"greater than "}${t.minimum}`:t.type==="date"?n=`Date must be ${t.exact?"exactly equal to ":t.inclusive?"greater than or equal to ":"greater than "}${new Date(Number(t.minimum))}`:n="Invalid input";break;case O.too_big:t.type==="array"?n=`Array must contain ${t.exact?"exactly":t.inclusive?"at most":"less than"} ${t.maximum} element(s)`:t.type==="string"?n=`String must contain ${t.exact?"exactly":t.inclusive?"at most":"under"} ${t.maximum} character(s)`:t.type==="number"?n=`Number must be ${t.exact?"exactly":t.inclusive?"less than or equal to":"less than"} ${t.maximum}`:t.type==="bigint"?n=`BigInt must be ${t.exact?"exactly":t.inclusive?"less than or equal to":"less than"} ${t.maximum}`:t.type==="date"?n=`Date must be ${t.exact?"exactly":t.inclusive?"smaller than or equal to":"smaller than"} ${new Date(Number(t.maximum))}`:n="Invalid input";break;case O.custom:n="Invalid input";break;case O.invalid_intersection_types:n="Intersection results could not be merged";break;case O.not_multiple_of:n=`Number must be a multiple of ${t.multipleOf}`;break;case O.not_finite:n="Number must be finite";break;default:n=e.defaultError,$.assertNever(t)}return{message:n}},Be=pr;var ss=Be;function hr(t){ss=t}function _t(){return ss}var Pt=t=>{let{data:e,path:n,errorMaps:s,issueData:r}=t,o=[...n,...r.path||[]],i={...r,path:o};if(r.message!==void 0)return{...r,path:o,message:r.message};let a="",c=s.filter(l=>!!l).slice().reverse();for(let l of c)a=l(i,{data:e,defaultError:a}).message;return{...r,path:o,message:a}},gr=[];function D(t,e){let n=_t(),s=Pt({issueData:e,data:t.data,path:t.path,errorMaps:[t.common.contextualErrorMap,t.schemaErrorMap,n,n===Be?void 0:Be].filter(r=>!!r)});t.common.issues.push(s)}var ye=class t{constructor(){this.value="valid"}dirty(){this.value==="valid"&&(this.value="dirty")}abort(){this.value!=="aborted"&&(this.value="aborted")}static mergeArray(e,n){let s=[];for(let r of n){if(r.status==="aborted")return M;r.status==="dirty"&&e.dirty(),s.push(r.value)}return{status:e.value,value:s}}static async mergeObjectAsync(e,n){let s=[];for(let r of n){let o=await r.key,i=await r.value;s.push({key:o,value:i})}return t.mergeObjectSync(e,s)}static mergeObjectSync(e,n){let s={};for(let r of n){let{key:o,value:i}=r;if(o.status==="aborted"||i.status==="aborted")return M;o.status==="dirty"&&e.dirty(),i.status==="dirty"&&e.dirty(),o.value!=="__proto__"&&(typeof i.value<"u"||r.alwaysSet)&&(s[o.value]=i.value)}return{status:e.value,value:s}}},M=Object.freeze({status:"aborted"}),et=t=>({status:"dirty",value:t}),be=t=>({status:"valid",value:t}),Xt=t=>t.status==="aborted",Yt=t=>t.status==="dirty",$e=t=>t.status==="valid",Et=t=>typeof Promise<"u"&&t instanceof Promise;var A;(function(t){t.errToObj=e=>typeof e=="string"?{message:e}:e||{},t.toString=e=>typeof e=="string"?e:e?.message})(A||(A={}));var Te=class{constructor(e,n,s,r){this._cachedPath=[],this.parent=e,this.data=n,this._path=s,this._key=r}get path(){return this._cachedPath.length||(Array.isArray(this._key)?this._cachedPath.push(...this._path,...this._key):this._cachedPath.push(...this._path,this._key)),this._cachedPath}},rs=(t,e)=>{if($e(e))return{success:!0,data:e.value};if(!t.common.issues.length)throw new Error("Validation failed but no issues detected.");return{success:!1,get error(){if(this._error)return this._error;let n=new Se(t.common.issues);return this._error=n,this._error}}};function B(t){if(!t)return{};let{errorMap:e,invalid_type_error:n,required_error:s,description:r}=t;if(e&&(n||s))throw new Error(`Can't use "invalid_type_error" or "required_error" in conjunction with custom error map.`);return e?{errorMap:e,description:r}:{errorMap:(i,a)=>{let{message:c}=t;return i.code==="invalid_enum_value"?{message:c??a.defaultError}:typeof a.data>"u"?{message:c??s??a.defaultError}:i.code!=="invalid_type"?{message:a.defaultError}:{message:c??n??a.defaultError}},description:r}}var F=class{get description(){return this._def.description}_getType(e){return Me(e.data)}_getOrReturnCtx(e,n){return n||{common:e.parent.common,data:e.data,parsedType:Me(e.data),schemaErrorMap:this._def.errorMap,path:e.path,parent:e.parent}}_processInputParams(e){return{status:new ye,ctx:{common:e.parent.common,data:e.data,parsedType:Me(e.data),schemaErrorMap:this._def.errorMap,path:e.path,parent:e.parent}}}_parseSync(e){let n=this._parse(e);if(Et(n))throw new Error("Synchronous parse encountered promise.");return n}_parseAsync(e){let n=this._parse(e);return Promise.resolve(n)}parse(e,n){let s=this.safeParse(e,n);if(s.success)return s.data;throw s.error}safeParse(e,n){let s={common:{issues:[],async:n?.async??!1,contextualErrorMap:n?.errorMap},path:n?.path||[],schemaErrorMap:this._def.errorMap,parent:null,data:e,parsedType:Me(e)},r=this._parseSync({data:e,path:s.path,parent:s});return rs(s,r)}"~validate"(e){let n={common:{issues:[],async:!!this["~standard"].async},path:[],schemaErrorMap:this._def.errorMap,parent:null,data:e,parsedType:Me(e)};if(!this["~standard"].async)try{let s=this._parseSync({data:e,path:[],parent:n});return $e(s)?{value:s.value}:{issues:n.common.issues}}catch(s){s?.message?.toLowerCase()?.includes("encountered")&&(this["~standard"].async=!0),n.common={issues:[],async:!0}}return this._parseAsync({data:e,path:[],parent:n}).then(s=>$e(s)?{value:s.value}:{issues:n.common.issues})}async parseAsync(e,n){let s=await this.safeParseAsync(e,n);if(s.success)return s.data;throw s.error}async safeParseAsync(e,n){let s={common:{issues:[],contextualErrorMap:n?.errorMap,async:!0},path:n?.path||[],schemaErrorMap:this._def.errorMap,parent:null,data:e,parsedType:Me(e)},r=this._parse({data:e,path:s.path,parent:s}),o=await(Et(r)?r:Promise.resolve(r));return rs(s,o)}refine(e,n){let s=r=>typeof n=="string"||typeof n>"u"?{message:n}:typeof n=="function"?n(r):n;return this._refinement((r,o)=>{let i=e(r),a=()=>o.addIssue({code:O.custom,...s(r)});return typeof Promise<"u"&&i instanceof Promise?i.then(c=>c?!0:(a(),!1)):i?!0:(a(),!1)})}refinement(e,n){return this._refinement((s,r)=>e(s)?!0:(r.addIssue(typeof n=="function"?n(s,r):n),!1))}_refinement(e){return new De({schema:this,typeName:I.ZodEffects,effect:{type:"refinement",refinement:e}})}superRefine(e){return this._refinement(e)}constructor(e){this.spa=this.safeParseAsync,this._def=e,this.parse=this.parse.bind(this),this.safeParse=this.safeParse.bind(this),this.parseAsync=this.parseAsync.bind(this),this.safeParseAsync=this.safeParseAsync.bind(this),this.spa=this.spa.bind(this),this.refine=this.refine.bind(this),this.refinement=this.refinement.bind(this),this.superRefine=this.superRefine.bind(this),this.optional=this.optional.bind(this),this.nullable=this.nullable.bind(this),this.nullish=this.nullish.bind(this),this.array=this.array.bind(this),this.promise=this.promise.bind(this),this.or=this.or.bind(this),this.and=this.and.bind(this),this.transform=this.transform.bind(this),this.brand=this.brand.bind(this),this.default=this.default.bind(this),this.catch=this.catch.bind(this),this.describe=this.describe.bind(this),this.pipe=this.pipe.bind(this),this.readonly=this.readonly.bind(this),this.isNullable=this.isNullable.bind(this),this.isOptional=this.isOptional.bind(this),this["~standard"]={version:1,vendor:"zod",validate:n=>this["~validate"](n)}}optional(){return Oe.create(this,this._def)}nullable(){return Le.create(this,this._def)}nullish(){return this.nullable().optional()}array(){return He.create(this)}promise(){return Je.create(this,this._def)}or(e){return at.create([this,e],this._def)}and(e){return ct.create(this,e,this._def)}transform(e){return new De({...B(this._def),schema:this,typeName:I.ZodEffects,effect:{type:"transform",transform:e}})}default(e){let n=typeof e=="function"?e:()=>e;return new mt({...B(this._def),innerType:this,defaultValue:n,typeName:I.ZodDefault})}brand(){return new Ut({typeName:I.ZodBranded,type:this,...B(this._def)})}catch(e){let n=typeof e=="function"?e:()=>e;return new pt({...B(this._def),innerType:this,catchValue:n,typeName:I.ZodCatch})}describe(e){let n=this.constructor;return new n({...this._def,description:e})}pipe(e){return Bt.create(this,e)}readonly(){return ht.create(this)}isOptional(){return this.safeParse(void 0).success}isNullable(){return this.safeParse(null).success}},yr=/^c[^\s-]{8,}$/i,wr=/^[0-9a-z]+$/,br=/^[0-9A-HJKMNP-TV-Z]{26}$/i,kr=/^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/i,vr=/^[a-z0-9_-]{21}$/i,_r=/^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]*$/,Er=/^[-+]?P(?!$)(?:(?:[-+]?\d+Y)|(?:[-+]?\d+[.,]\d+Y$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:(?:[-+]?\d+W)|(?:[-+]?\d+[.,]\d+W$))?(?:(?:[-+]?\d+D)|(?:[-+]?\d+[.,]\d+D$))?(?:T(?=[\d+-])(?:(?:[-+]?\d+H)|(?:[-+]?\d+[.,]\d+H$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:[-+]?\d+(?:[.,]\d+)?S)?)??$/,Sr=/^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i,xr="^(\\p{Extended_Pictographic}|\\p{Emoji_Component})+$",vn,Rr=/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/,Or=/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/(3[0-2]|[12]?[0-9])$/,Tr=/^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$/,Dr=/^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/,Nr=/^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/,Ar=/^([0-9a-zA-Z-_]{4})*(([0-9a-zA-Z-_]{2}(==)?)|([0-9a-zA-Z-_]{3}(=)?))?$/,is="((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))",Cr=new RegExp(`^${is}$`);function as(t){let e="[0-5]\\d";t.precision?e=`${e}\\.\\d{${t.precision}}`:t.precision==null&&(e=`${e}(\\.\\d+)?`);let n=t.precision?"+":"?";return`([01]\\d|2[0-3]):[0-5]\\d(:${e})${n}`}function jr(t){return new RegExp(`^${as(t)}$`)}function cs(t){let e=`${is}T${as(t)}`,n=[];return n.push(t.local?"Z?":"Z"),t.offset&&n.push("([+-]\\d{2}:?\\d{2})"),e=`${e}(${n.join("|")})`,new RegExp(`^${e}$`)}function Mr(t,e){return!!((e==="v4"||!e)&&Rr.test(t)||(e==="v6"||!e)&&Tr.test(t))}function Ir(t,e){if(!_r.test(t))return!1;try{let[n]=t.split(".");if(!n)return!1;let s=n.replace(/-/g,"+").replace(/_/g,"/").padEnd(n.length+(4-n.length%4)%4,"="),r=JSON.parse(atob(s));return!(typeof r!="object"||r===null||"typ"in r&&r?.typ!=="JWT"||!r.alg||e&&r.alg!==e)}catch{return!1}}function Lr(t,e){return!!((e==="v4"||!e)&&Or.test(t)||(e==="v6"||!e)&&Dr.test(t))}var Ke=class t extends F{_parse(e){if(this._def.coerce&&(e.data=String(e.data)),this._getType(e)!==N.string){let o=this._getOrReturnCtx(e);return D(o,{code:O.invalid_type,expected:N.string,received:o.parsedType}),M}let s=new ye,r;for(let o of this._def.checks)if(o.kind==="min")e.data.length<o.value&&(r=this._getOrReturnCtx(e,r),D(r,{code:O.too_small,minimum:o.value,type:"string",inclusive:!0,exact:!1,message:o.message}),s.dirty());else if(o.kind==="max")e.data.length>o.value&&(r=this._getOrReturnCtx(e,r),D(r,{code:O.too_big,maximum:o.value,type:"string",inclusive:!0,exact:!1,message:o.message}),s.dirty());else if(o.kind==="length"){let i=e.data.length>o.value,a=e.data.length<o.value;(i||a)&&(r=this._getOrReturnCtx(e,r),i?D(r,{code:O.too_big,maximum:o.value,type:"string",inclusive:!0,exact:!0,message:o.message}):a&&D(r,{code:O.too_small,minimum:o.value,type:"string",inclusive:!0,exact:!0,message:o.message}),s.dirty())}else if(o.kind==="email")Sr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"email",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="emoji")vn||(vn=new RegExp(xr,"u")),vn.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"emoji",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="uuid")kr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"uuid",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="nanoid")vr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"nanoid",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="cuid")yr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"cuid",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="cuid2")wr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"cuid2",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="ulid")br.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"ulid",code:O.invalid_string,message:o.message}),s.dirty());else if(o.kind==="url")try{new URL(e.data)}catch{r=this._getOrReturnCtx(e,r),D(r,{validation:"url",code:O.invalid_string,message:o.message}),s.dirty()}else o.kind==="regex"?(o.regex.lastIndex=0,o.regex.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"regex",code:O.invalid_string,message:o.message}),s.dirty())):o.kind==="trim"?e.data=e.data.trim():o.kind==="includes"?e.data.includes(o.value,o.position)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:{includes:o.value,position:o.position},message:o.message}),s.dirty()):o.kind==="toLowerCase"?e.data=e.data.toLowerCase():o.kind==="toUpperCase"?e.data=e.data.toUpperCase():o.kind==="startsWith"?e.data.startsWith(o.value)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:{startsWith:o.value},message:o.message}),s.dirty()):o.kind==="endsWith"?e.data.endsWith(o.value)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:{endsWith:o.value},message:o.message}),s.dirty()):o.kind==="datetime"?cs(o).test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:"datetime",message:o.message}),s.dirty()):o.kind==="date"?Cr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:"date",message:o.message}),s.dirty()):o.kind==="time"?jr(o).test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{code:O.invalid_string,validation:"time",message:o.message}),s.dirty()):o.kind==="duration"?Er.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"duration",code:O.invalid_string,message:o.message}),s.dirty()):o.kind==="ip"?Mr(e.data,o.version)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"ip",code:O.invalid_string,message:o.message}),s.dirty()):o.kind==="jwt"?Ir(e.data,o.alg)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"jwt",code:O.invalid_string,message:o.message}),s.dirty()):o.kind==="cidr"?Lr(e.data,o.version)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"cidr",code:O.invalid_string,message:o.message}),s.dirty()):o.kind==="base64"?Nr.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"base64",code:O.invalid_string,message:o.message}),s.dirty()):o.kind==="base64url"?Ar.test(e.data)||(r=this._getOrReturnCtx(e,r),D(r,{validation:"base64url",code:O.invalid_string,message:o.message}),s.dirty()):$.assertNever(o);return{status:s.value,value:e.data}}_regex(e,n,s){return this.refinement(r=>e.test(r),{validation:n,code:O.invalid_string,...A.errToObj(s)})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}email(e){return this._addCheck({kind:"email",...A.errToObj(e)})}url(e){return this._addCheck({kind:"url",...A.errToObj(e)})}emoji(e){return this._addCheck({kind:"emoji",...A.errToObj(e)})}uuid(e){return this._addCheck({kind:"uuid",...A.errToObj(e)})}nanoid(e){return this._addCheck({kind:"nanoid",...A.errToObj(e)})}cuid(e){return this._addCheck({kind:"cuid",...A.errToObj(e)})}cuid2(e){return this._addCheck({kind:"cuid2",...A.errToObj(e)})}ulid(e){return this._addCheck({kind:"ulid",...A.errToObj(e)})}base64(e){return this._addCheck({kind:"base64",...A.errToObj(e)})}base64url(e){return this._addCheck({kind:"base64url",...A.errToObj(e)})}jwt(e){return this._addCheck({kind:"jwt",...A.errToObj(e)})}ip(e){return this._addCheck({kind:"ip",...A.errToObj(e)})}cidr(e){return this._addCheck({kind:"cidr",...A.errToObj(e)})}datetime(e){return typeof e=="string"?this._addCheck({kind:"datetime",precision:null,offset:!1,local:!1,message:e}):this._addCheck({kind:"datetime",precision:typeof e?.precision>"u"?null:e?.precision,offset:e?.offset??!1,local:e?.local??!1,...A.errToObj(e?.message)})}date(e){return this._addCheck({kind:"date",message:e})}time(e){return typeof e=="string"?this._addCheck({kind:"time",precision:null,message:e}):this._addCheck({kind:"time",precision:typeof e?.precision>"u"?null:e?.precision,...A.errToObj(e?.message)})}duration(e){return this._addCheck({kind:"duration",...A.errToObj(e)})}regex(e,n){return this._addCheck({kind:"regex",regex:e,...A.errToObj(n)})}includes(e,n){return this._addCheck({kind:"includes",value:e,position:n?.position,...A.errToObj(n?.message)})}startsWith(e,n){return this._addCheck({kind:"startsWith",value:e,...A.errToObj(n)})}endsWith(e,n){return this._addCheck({kind:"endsWith",value:e,...A.errToObj(n)})}min(e,n){return this._addCheck({kind:"min",value:e,...A.errToObj(n)})}max(e,n){return this._addCheck({kind:"max",value:e,...A.errToObj(n)})}length(e,n){return this._addCheck({kind:"length",value:e,...A.errToObj(n)})}nonempty(e){return this.min(1,A.errToObj(e))}trim(){return new t({...this._def,checks:[...this._def.checks,{kind:"trim"}]})}toLowerCase(){return new t({...this._def,checks:[...this._def.checks,{kind:"toLowerCase"}]})}toUpperCase(){return new t({...this._def,checks:[...this._def.checks,{kind:"toUpperCase"}]})}get isDatetime(){return!!this._def.checks.find(e=>e.kind==="datetime")}get isDate(){return!!this._def.checks.find(e=>e.kind==="date")}get isTime(){return!!this._def.checks.find(e=>e.kind==="time")}get isDuration(){return!!this._def.checks.find(e=>e.kind==="duration")}get isEmail(){return!!this._def.checks.find(e=>e.kind==="email")}get isURL(){return!!this._def.checks.find(e=>e.kind==="url")}get isEmoji(){return!!this._def.checks.find(e=>e.kind==="emoji")}get isUUID(){return!!this._def.checks.find(e=>e.kind==="uuid")}get isNANOID(){return!!this._def.checks.find(e=>e.kind==="nanoid")}get isCUID(){return!!this._def.checks.find(e=>e.kind==="cuid")}get isCUID2(){return!!this._def.checks.find(e=>e.kind==="cuid2")}get isULID(){return!!this._def.checks.find(e=>e.kind==="ulid")}get isIP(){return!!this._def.checks.find(e=>e.kind==="ip")}get isCIDR(){return!!this._def.checks.find(e=>e.kind==="cidr")}get isBase64(){return!!this._def.checks.find(e=>e.kind==="base64")}get isBase64url(){return!!this._def.checks.find(e=>e.kind==="base64url")}get minLength(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxLength(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}};Ke.create=t=>new Ke({checks:[],typeName:I.ZodString,coerce:t?.coerce??!1,...B(t)});function Pr(t,e){let n=(t.toString().split(".")[1]||"").length,s=(e.toString().split(".")[1]||"").length,r=n>s?n:s,o=Number.parseInt(t.toFixed(r).replace(".","")),i=Number.parseInt(e.toFixed(r).replace(".",""));return o%i/10**r}var tt=class t extends F{constructor(){super(...arguments),this.min=this.gte,this.max=this.lte,this.step=this.multipleOf}_parse(e){if(this._def.coerce&&(e.data=Number(e.data)),this._getType(e)!==N.number){let o=this._getOrReturnCtx(e);return D(o,{code:O.invalid_type,expected:N.number,received:o.parsedType}),M}let s,r=new ye;for(let o of this._def.checks)o.kind==="int"?$.isInteger(e.data)||(s=this._getOrReturnCtx(e,s),D(s,{code:O.invalid_type,expected:"integer",received:"float",message:o.message}),r.dirty()):o.kind==="min"?(o.inclusive?e.data<o.value:e.data<=o.value)&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.too_small,minimum:o.value,type:"number",inclusive:o.inclusive,exact:!1,message:o.message}),r.dirty()):o.kind==="max"?(o.inclusive?e.data>o.value:e.data>=o.value)&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.too_big,maximum:o.value,type:"number",inclusive:o.inclusive,exact:!1,message:o.message}),r.dirty()):o.kind==="multipleOf"?Pr(e.data,o.value)!==0&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.not_multiple_of,multipleOf:o.value,message:o.message}),r.dirty()):o.kind==="finite"?Number.isFinite(e.data)||(s=this._getOrReturnCtx(e,s),D(s,{code:O.not_finite,message:o.message}),r.dirty()):$.assertNever(o);return{status:r.value,value:e.data}}gte(e,n){return this.setLimit("min",e,!0,A.toString(n))}gt(e,n){return this.setLimit("min",e,!1,A.toString(n))}lte(e,n){return this.setLimit("max",e,!0,A.toString(n))}lt(e,n){return this.setLimit("max",e,!1,A.toString(n))}setLimit(e,n,s,r){return new t({...this._def,checks:[...this._def.checks,{kind:e,value:n,inclusive:s,message:A.toString(r)}]})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}int(e){return this._addCheck({kind:"int",message:A.toString(e)})}positive(e){return this._addCheck({kind:"min",value:0,inclusive:!1,message:A.toString(e)})}negative(e){return this._addCheck({kind:"max",value:0,inclusive:!1,message:A.toString(e)})}nonpositive(e){return this._addCheck({kind:"max",value:0,inclusive:!0,message:A.toString(e)})}nonnegative(e){return this._addCheck({kind:"min",value:0,inclusive:!0,message:A.toString(e)})}multipleOf(e,n){return this._addCheck({kind:"multipleOf",value:e,message:A.toString(n)})}finite(e){return this._addCheck({kind:"finite",message:A.toString(e)})}safe(e){return this._addCheck({kind:"min",inclusive:!0,value:Number.MIN_SAFE_INTEGER,message:A.toString(e)})._addCheck({kind:"max",inclusive:!0,value:Number.MAX_SAFE_INTEGER,message:A.toString(e)})}get minValue(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxValue(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}get isInt(){return!!this._def.checks.find(e=>e.kind==="int"||e.kind==="multipleOf"&&$.isInteger(e.value))}get isFinite(){let e=null,n=null;for(let s of this._def.checks){if(s.kind==="finite"||s.kind==="int"||s.kind==="multipleOf")return!0;s.kind==="min"?(n===null||s.value>n)&&(n=s.value):s.kind==="max"&&(e===null||s.value<e)&&(e=s.value)}return Number.isFinite(n)&&Number.isFinite(e)}};tt.create=t=>new tt({checks:[],typeName:I.ZodNumber,coerce:t?.coerce||!1,...B(t)});var nt=class t extends F{constructor(){super(...arguments),this.min=this.gte,this.max=this.lte}_parse(e){if(this._def.coerce)try{e.data=BigInt(e.data)}catch{return this._getInvalidInput(e)}if(this._getType(e)!==N.bigint)return this._getInvalidInput(e);let s,r=new ye;for(let o of this._def.checks)o.kind==="min"?(o.inclusive?e.data<o.value:e.data<=o.value)&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.too_small,type:"bigint",minimum:o.value,inclusive:o.inclusive,message:o.message}),r.dirty()):o.kind==="max"?(o.inclusive?e.data>o.value:e.data>=o.value)&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.too_big,type:"bigint",maximum:o.value,inclusive:o.inclusive,message:o.message}),r.dirty()):o.kind==="multipleOf"?e.data%o.value!==BigInt(0)&&(s=this._getOrReturnCtx(e,s),D(s,{code:O.not_multiple_of,multipleOf:o.value,message:o.message}),r.dirty()):$.assertNever(o);return{status:r.value,value:e.data}}_getInvalidInput(e){let n=this._getOrReturnCtx(e);return D(n,{code:O.invalid_type,expected:N.bigint,received:n.parsedType}),M}gte(e,n){return this.setLimit("min",e,!0,A.toString(n))}gt(e,n){return this.setLimit("min",e,!1,A.toString(n))}lte(e,n){return this.setLimit("max",e,!0,A.toString(n))}lt(e,n){return this.setLimit("max",e,!1,A.toString(n))}setLimit(e,n,s,r){return new t({...this._def,checks:[...this._def.checks,{kind:e,value:n,inclusive:s,message:A.toString(r)}]})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}positive(e){return this._addCheck({kind:"min",value:BigInt(0),inclusive:!1,message:A.toString(e)})}negative(e){return this._addCheck({kind:"max",value:BigInt(0),inclusive:!1,message:A.toString(e)})}nonpositive(e){return this._addCheck({kind:"max",value:BigInt(0),inclusive:!0,message:A.toString(e)})}nonnegative(e){return this._addCheck({kind:"min",value:BigInt(0),inclusive:!0,message:A.toString(e)})}multipleOf(e,n){return this._addCheck({kind:"multipleOf",value:e,message:A.toString(n)})}get minValue(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxValue(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}};nt.create=t=>new nt({checks:[],typeName:I.ZodBigInt,coerce:t?.coerce??!1,...B(t)});var st=class extends F{_parse(e){if(this._def.coerce&&(e.data=!!e.data),this._getType(e)!==N.boolean){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.boolean,received:s.parsedType}),M}return be(e.data)}};st.create=t=>new st({typeName:I.ZodBoolean,coerce:t?.coerce||!1,...B(t)});var rt=class t extends F{_parse(e){if(this._def.coerce&&(e.data=new Date(e.data)),this._getType(e)!==N.date){let o=this._getOrReturnCtx(e);return D(o,{code:O.invalid_type,expected:N.date,received:o.parsedType}),M}if(Number.isNaN(e.data.getTime())){let o=this._getOrReturnCtx(e);return D(o,{code:O.invalid_date}),M}let s=new ye,r;for(let o of this._def.checks)o.kind==="min"?e.data.getTime()<o.value&&(r=this._getOrReturnCtx(e,r),D(r,{code:O.too_small,message:o.message,inclusive:!0,exact:!1,minimum:o.value,type:"date"}),s.dirty()):o.kind==="max"?e.data.getTime()>o.value&&(r=this._getOrReturnCtx(e,r),D(r,{code:O.too_big,message:o.message,inclusive:!0,exact:!1,maximum:o.value,type:"date"}),s.dirty()):$.assertNever(o);return{status:s.value,value:new Date(e.data.getTime())}}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}min(e,n){return this._addCheck({kind:"min",value:e.getTime(),message:A.toString(n)})}max(e,n){return this._addCheck({kind:"max",value:e.getTime(),message:A.toString(n)})}get minDate(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e!=null?new Date(e):null}get maxDate(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e!=null?new Date(e):null}};rt.create=t=>new rt({checks:[],coerce:t?.coerce||!1,typeName:I.ZodDate,...B(t)});var xt=class extends F{_parse(e){if(this._getType(e)!==N.symbol){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.symbol,received:s.parsedType}),M}return be(e.data)}};xt.create=t=>new xt({typeName:I.ZodSymbol,...B(t)});var ot=class extends F{_parse(e){if(this._getType(e)!==N.undefined){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.undefined,received:s.parsedType}),M}return be(e.data)}};ot.create=t=>new ot({typeName:I.ZodUndefined,...B(t)});var it=class extends F{_parse(e){if(this._getType(e)!==N.null){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.null,received:s.parsedType}),M}return be(e.data)}};it.create=t=>new it({typeName:I.ZodNull,...B(t)});var Ze=class extends F{constructor(){super(...arguments),this._any=!0}_parse(e){return be(e.data)}};Ze.create=t=>new Ze({typeName:I.ZodAny,...B(t)});var We=class extends F{constructor(){super(...arguments),this._unknown=!0}_parse(e){return be(e.data)}};We.create=t=>new We({typeName:I.ZodUnknown,...B(t)});var Ne=class extends F{_parse(e){let n=this._getOrReturnCtx(e);return D(n,{code:O.invalid_type,expected:N.never,received:n.parsedType}),M}};Ne.create=t=>new Ne({typeName:I.ZodNever,...B(t)});var Rt=class extends F{_parse(e){if(this._getType(e)!==N.undefined){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.void,received:s.parsedType}),M}return be(e.data)}};Rt.create=t=>new Rt({typeName:I.ZodVoid,...B(t)});var He=class t extends F{_parse(e){let{ctx:n,status:s}=this._processInputParams(e),r=this._def;if(n.parsedType!==N.array)return D(n,{code:O.invalid_type,expected:N.array,received:n.parsedType}),M;if(r.exactLength!==null){let i=n.data.length>r.exactLength.value,a=n.data.length<r.exactLength.value;(i||a)&&(D(n,{code:i?O.too_big:O.too_small,minimum:a?r.exactLength.value:void 0,maximum:i?r.exactLength.value:void 0,type:"array",inclusive:!0,exact:!0,message:r.exactLength.message}),s.dirty())}if(r.minLength!==null&&n.data.length<r.minLength.value&&(D(n,{code:O.too_small,minimum:r.minLength.value,type:"array",inclusive:!0,exact:!1,message:r.minLength.message}),s.dirty()),r.maxLength!==null&&n.data.length>r.maxLength.value&&(D(n,{code:O.too_big,maximum:r.maxLength.value,type:"array",inclusive:!0,exact:!1,message:r.maxLength.message}),s.dirty()),n.common.async)return Promise.all([...n.data].map((i,a)=>r.type._parseAsync(new Te(n,i,n.path,a)))).then(i=>ye.mergeArray(s,i));let o=[...n.data].map((i,a)=>r.type._parseSync(new Te(n,i,n.path,a)));return ye.mergeArray(s,o)}get element(){return this._def.type}min(e,n){return new t({...this._def,minLength:{value:e,message:A.toString(n)}})}max(e,n){return new t({...this._def,maxLength:{value:e,message:A.toString(n)}})}length(e,n){return new t({...this._def,exactLength:{value:e,message:A.toString(n)}})}nonempty(e){return this.min(1,e)}};He.create=(t,e)=>new He({type:t,minLength:null,maxLength:null,exactLength:null,typeName:I.ZodArray,...B(e)});function St(t){if(t instanceof xe){let e={};for(let n in t.shape){let s=t.shape[n];e[n]=Oe.create(St(s))}return new xe({...t._def,shape:()=>e})}else return t instanceof He?new He({...t._def,type:St(t.element)}):t instanceof Oe?Oe.create(St(t.unwrap())):t instanceof Le?Le.create(St(t.unwrap())):t instanceof Ie?Ie.create(t.items.map(e=>St(e))):t}var xe=class t extends F{constructor(){super(...arguments),this._cached=null,this.nonstrict=this.passthrough,this.augment=this.extend}_getCached(){if(this._cached!==null)return this._cached;let e=this._def.shape(),n=$.objectKeys(e);return this._cached={shape:e,keys:n},this._cached}_parse(e){if(this._getType(e)!==N.object){let l=this._getOrReturnCtx(e);return D(l,{code:O.invalid_type,expected:N.object,received:l.parsedType}),M}let{status:s,ctx:r}=this._processInputParams(e),{shape:o,keys:i}=this._getCached(),a=[];if(!(this._def.catchall instanceof Ne&&this._def.unknownKeys==="strip"))for(let l in r.data)i.includes(l)||a.push(l);let c=[];for(let l of i){let y=o[l],u=r.data[l];c.push({key:{status:"valid",value:l},value:y._parse(new Te(r,u,r.path,l)),alwaysSet:l in r.data})}if(this._def.catchall instanceof Ne){let l=this._def.unknownKeys;if(l==="passthrough")for(let y of a)c.push({key:{status:"valid",value:y},value:{status:"valid",value:r.data[y]}});else if(l==="strict")a.length>0&&(D(r,{code:O.unrecognized_keys,keys:a}),s.dirty());else if(l!=="strip")throw new Error("Internal ZodObject error: invalid unknownKeys value.")}else{let l=this._def.catchall;for(let y of a){let u=r.data[y];c.push({key:{status:"valid",value:y},value:l._parse(new Te(r,u,r.path,y)),alwaysSet:y in r.data})}}return r.common.async?Promise.resolve().then(async()=>{let l=[];for(let y of c){let u=await y.key,h=await y.value;l.push({key:u,value:h,alwaysSet:y.alwaysSet})}return l}).then(l=>ye.mergeObjectSync(s,l)):ye.mergeObjectSync(s,c)}get shape(){return this._def.shape()}strict(e){return A.errToObj,new t({...this._def,unknownKeys:"strict",...e!==void 0?{errorMap:(n,s)=>{let r=this._def.errorMap?.(n,s).message??s.defaultError;return n.code==="unrecognized_keys"?{message:A.errToObj(e).message??r}:{message:r}}}:{}})}strip(){return new t({...this._def,unknownKeys:"strip"})}passthrough(){return new t({...this._def,unknownKeys:"passthrough"})}extend(e){return new t({...this._def,shape:()=>({...this._def.shape(),...e})})}merge(e){return new t({unknownKeys:e._def.unknownKeys,catchall:e._def.catchall,shape:()=>({...this._def.shape(),...e._def.shape()}),typeName:I.ZodObject})}setKey(e,n){return this.augment({[e]:n})}catchall(e){return new t({...this._def,catchall:e})}pick(e){let n={};for(let s of $.objectKeys(e))e[s]&&this.shape[s]&&(n[s]=this.shape[s]);return new t({...this._def,shape:()=>n})}omit(e){let n={};for(let s of $.objectKeys(this.shape))e[s]||(n[s]=this.shape[s]);return new t({...this._def,shape:()=>n})}deepPartial(){return St(this)}partial(e){let n={};for(let s of $.objectKeys(this.shape)){let r=this.shape[s];e&&!e[s]?n[s]=r:n[s]=r.optional()}return new t({...this._def,shape:()=>n})}required(e){let n={};for(let s of $.objectKeys(this.shape))if(e&&!e[s])n[s]=this.shape[s];else{let o=this.shape[s];for(;o instanceof Oe;)o=o._def.innerType;n[s]=o}return new t({...this._def,shape:()=>n})}keyof(){return ds($.objectKeys(this.shape))}};xe.create=(t,e)=>new xe({shape:()=>t,unknownKeys:"strip",catchall:Ne.create(),typeName:I.ZodObject,...B(e)});xe.strictCreate=(t,e)=>new xe({shape:()=>t,unknownKeys:"strict",catchall:Ne.create(),typeName:I.ZodObject,...B(e)});xe.lazycreate=(t,e)=>new xe({shape:t,unknownKeys:"strip",catchall:Ne.create(),typeName:I.ZodObject,...B(e)});var at=class extends F{_parse(e){let{ctx:n}=this._processInputParams(e),s=this._def.options;function r(o){for(let a of o)if(a.result.status==="valid")return a.result;for(let a of o)if(a.result.status==="dirty")return n.common.issues.push(...a.ctx.common.issues),a.result;let i=o.map(a=>new Se(a.ctx.common.issues));return D(n,{code:O.invalid_union,unionErrors:i}),M}if(n.common.async)return Promise.all(s.map(async o=>{let i={...n,common:{...n.common,issues:[]},parent:null};return{result:await o._parseAsync({data:n.data,path:n.path,parent:i}),ctx:i}})).then(r);{let o,i=[];for(let c of s){let l={...n,common:{...n.common,issues:[]},parent:null},y=c._parseSync({data:n.data,path:n.path,parent:l});if(y.status==="valid")return y;y.status==="dirty"&&!o&&(o={result:y,ctx:l}),l.common.issues.length&&i.push(l.common.issues)}if(o)return n.common.issues.push(...o.ctx.common.issues),o.result;let a=i.map(c=>new Se(c));return D(n,{code:O.invalid_union,unionErrors:a}),M}}get options(){return this._def.options}};at.create=(t,e)=>new at({options:t,typeName:I.ZodUnion,...B(e)});var Fe=t=>t instanceof dt?Fe(t.schema):t instanceof De?Fe(t.innerType()):t instanceof lt?[t.value]:t instanceof ut?t.options:t instanceof ft?$.objectValues(t.enum):t instanceof mt?Fe(t._def.innerType):t instanceof ot?[void 0]:t instanceof it?[null]:t instanceof Oe?[void 0,...Fe(t.unwrap())]:t instanceof Le?[null,...Fe(t.unwrap())]:t instanceof Ut||t instanceof ht?Fe(t.unwrap()):t instanceof pt?Fe(t._def.innerType):[],Gt=class t extends F{_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==N.object)return D(n,{code:O.invalid_type,expected:N.object,received:n.parsedType}),M;let s=this.discriminator,r=n.data[s],o=this.optionsMap.get(r);return o?n.common.async?o._parseAsync({data:n.data,path:n.path,parent:n}):o._parseSync({data:n.data,path:n.path,parent:n}):(D(n,{code:O.invalid_union_discriminator,options:Array.from(this.optionsMap.keys()),path:[s]}),M)}get discriminator(){return this._def.discriminator}get options(){return this._def.options}get optionsMap(){return this._def.optionsMap}static create(e,n,s){let r=new Map;for(let o of n){let i=Fe(o.shape[e]);if(!i.length)throw new Error(`A discriminator value for key \`${e}\` could not be extracted from all schema options`);for(let a of i){if(r.has(a))throw new Error(`Discriminator property ${String(e)} has duplicate value ${String(a)}`);r.set(a,o)}}return new t({typeName:I.ZodDiscriminatedUnion,discriminator:e,options:n,optionsMap:r,...B(s)})}};function _n(t,e){let n=Me(t),s=Me(e);if(t===e)return{valid:!0,data:t};if(n===N.object&&s===N.object){let r=$.objectKeys(e),o=$.objectKeys(t).filter(a=>r.indexOf(a)!==-1),i={...t,...e};for(let a of o){let c=_n(t[a],e[a]);if(!c.valid)return{valid:!1};i[a]=c.data}return{valid:!0,data:i}}else if(n===N.array&&s===N.array){if(t.length!==e.length)return{valid:!1};let r=[];for(let o=0;o<t.length;o++){let i=t[o],a=e[o],c=_n(i,a);if(!c.valid)return{valid:!1};r.push(c.data)}return{valid:!0,data:r}}else return n===N.date&&s===N.date&&+t==+e?{valid:!0,data:t}:{valid:!1}}var ct=class extends F{_parse(e){let{status:n,ctx:s}=this._processInputParams(e),r=(o,i)=>{if(Xt(o)||Xt(i))return M;let a=_n(o.value,i.value);return a.valid?((Yt(o)||Yt(i))&&n.dirty(),{status:n.value,value:a.data}):(D(s,{code:O.invalid_intersection_types}),M)};return s.common.async?Promise.all([this._def.left._parseAsync({data:s.data,path:s.path,parent:s}),this._def.right._parseAsync({data:s.data,path:s.path,parent:s})]).then(([o,i])=>r(o,i)):r(this._def.left._parseSync({data:s.data,path:s.path,parent:s}),this._def.right._parseSync({data:s.data,path:s.path,parent:s}))}};ct.create=(t,e,n)=>new ct({left:t,right:e,typeName:I.ZodIntersection,...B(n)});var Ie=class t extends F{_parse(e){let{status:n,ctx:s}=this._processInputParams(e);if(s.parsedType!==N.array)return D(s,{code:O.invalid_type,expected:N.array,received:s.parsedType}),M;if(s.data.length<this._def.items.length)return D(s,{code:O.too_small,minimum:this._def.items.length,inclusive:!0,exact:!1,type:"array"}),M;!this._def.rest&&s.data.length>this._def.items.length&&(D(s,{code:O.too_big,maximum:this._def.items.length,inclusive:!0,exact:!1,type:"array"}),n.dirty());let o=[...s.data].map((i,a)=>{let c=this._def.items[a]||this._def.rest;return c?c._parse(new Te(s,i,s.path,a)):null}).filter(i=>!!i);return s.common.async?Promise.all(o).then(i=>ye.mergeArray(n,i)):ye.mergeArray(n,o)}get items(){return this._def.items}rest(e){return new t({...this._def,rest:e})}};Ie.create=(t,e)=>{if(!Array.isArray(t))throw new Error("You must pass an array of schemas to z.tuple([ ... ])");return new Ie({items:t,typeName:I.ZodTuple,rest:null,...B(e)})};var qt=class t extends F{get keySchema(){return this._def.keyType}get valueSchema(){return this._def.valueType}_parse(e){let{status:n,ctx:s}=this._processInputParams(e);if(s.parsedType!==N.object)return D(s,{code:O.invalid_type,expected:N.object,received:s.parsedType}),M;let r=[],o=this._def.keyType,i=this._def.valueType;for(let a in s.data)r.push({key:o._parse(new Te(s,a,s.path,a)),value:i._parse(new Te(s,s.data[a],s.path,a)),alwaysSet:a in s.data});return s.common.async?ye.mergeObjectAsync(n,r):ye.mergeObjectSync(n,r)}get element(){return this._def.valueType}static create(e,n,s){return n instanceof F?new t({keyType:e,valueType:n,typeName:I.ZodRecord,...B(s)}):new t({keyType:Ke.create(),valueType:e,typeName:I.ZodRecord,...B(n)})}},Ot=class extends F{get keySchema(){return this._def.keyType}get valueSchema(){return this._def.valueType}_parse(e){let{status:n,ctx:s}=this._processInputParams(e);if(s.parsedType!==N.map)return D(s,{code:O.invalid_type,expected:N.map,received:s.parsedType}),M;let r=this._def.keyType,o=this._def.valueType,i=[...s.data.entries()].map(([a,c],l)=>({key:r._parse(new Te(s,a,s.path,[l,"key"])),value:o._parse(new Te(s,c,s.path,[l,"value"]))}));if(s.common.async){let a=new Map;return Promise.resolve().then(async()=>{for(let c of i){let l=await c.key,y=await c.value;if(l.status==="aborted"||y.status==="aborted")return M;(l.status==="dirty"||y.status==="dirty")&&n.dirty(),a.set(l.value,y.value)}return{status:n.value,value:a}})}else{let a=new Map;for(let c of i){let l=c.key,y=c.value;if(l.status==="aborted"||y.status==="aborted")return M;(l.status==="dirty"||y.status==="dirty")&&n.dirty(),a.set(l.value,y.value)}return{status:n.value,value:a}}}};Ot.create=(t,e,n)=>new Ot({valueType:e,keyType:t,typeName:I.ZodMap,...B(n)});var Tt=class t extends F{_parse(e){let{status:n,ctx:s}=this._processInputParams(e);if(s.parsedType!==N.set)return D(s,{code:O.invalid_type,expected:N.set,received:s.parsedType}),M;let r=this._def;r.minSize!==null&&s.data.size<r.minSize.value&&(D(s,{code:O.too_small,minimum:r.minSize.value,type:"set",inclusive:!0,exact:!1,message:r.minSize.message}),n.dirty()),r.maxSize!==null&&s.data.size>r.maxSize.value&&(D(s,{code:O.too_big,maximum:r.maxSize.value,type:"set",inclusive:!0,exact:!1,message:r.maxSize.message}),n.dirty());let o=this._def.valueType;function i(c){let l=new Set;for(let y of c){if(y.status==="aborted")return M;y.status==="dirty"&&n.dirty(),l.add(y.value)}return{status:n.value,value:l}}let a=[...s.data.values()].map((c,l)=>o._parse(new Te(s,c,s.path,l)));return s.common.async?Promise.all(a).then(c=>i(c)):i(a)}min(e,n){return new t({...this._def,minSize:{value:e,message:A.toString(n)}})}max(e,n){return new t({...this._def,maxSize:{value:e,message:A.toString(n)}})}size(e,n){return this.min(e,n).max(e,n)}nonempty(e){return this.min(1,e)}};Tt.create=(t,e)=>new Tt({valueType:t,minSize:null,maxSize:null,typeName:I.ZodSet,...B(e)});var Qt=class t extends F{constructor(){super(...arguments),this.validate=this.implement}_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==N.function)return D(n,{code:O.invalid_type,expected:N.function,received:n.parsedType}),M;function s(a,c){return Pt({data:a,path:n.path,errorMaps:[n.common.contextualErrorMap,n.schemaErrorMap,_t(),Be].filter(l=>!!l),issueData:{code:O.invalid_arguments,argumentsError:c}})}function r(a,c){return Pt({data:a,path:n.path,errorMaps:[n.common.contextualErrorMap,n.schemaErrorMap,_t(),Be].filter(l=>!!l),issueData:{code:O.invalid_return_type,returnTypeError:c}})}let o={errorMap:n.common.contextualErrorMap},i=n.data;if(this._def.returns instanceof Je){let a=this;return be(async function(...c){let l=new Se([]),y=await a._def.args.parseAsync(c,o).catch(b=>{throw l.addIssue(s(c,b)),l}),u=await Reflect.apply(i,this,y);return await a._def.returns._def.type.parseAsync(u,o).catch(b=>{throw l.addIssue(r(u,b)),l})})}else{let a=this;return be(function(...c){let l=a._def.args.safeParse(c,o);if(!l.success)throw new Se([s(c,l.error)]);let y=Reflect.apply(i,this,l.data),u=a._def.returns.safeParse(y,o);if(!u.success)throw new Se([r(y,u.error)]);return u.data})}}parameters(){return this._def.args}returnType(){return this._def.returns}args(...e){return new t({...this._def,args:Ie.create(e).rest(We.create())})}returns(e){return new t({...this._def,returns:e})}implement(e){return this.parse(e)}strictImplement(e){return this.parse(e)}static create(e,n,s){return new t({args:e||Ie.create([]).rest(We.create()),returns:n||We.create(),typeName:I.ZodFunction,...B(s)})}},dt=class extends F{get schema(){return this._def.getter()}_parse(e){let{ctx:n}=this._processInputParams(e);return this._def.getter()._parse({data:n.data,path:n.path,parent:n})}};dt.create=(t,e)=>new dt({getter:t,typeName:I.ZodLazy,...B(e)});var lt=class extends F{_parse(e){if(e.data!==this._def.value){let n=this._getOrReturnCtx(e);return D(n,{received:n.data,code:O.invalid_literal,expected:this._def.value}),M}return{status:"valid",value:e.data}}get value(){return this._def.value}};lt.create=(t,e)=>new lt({value:t,typeName:I.ZodLiteral,...B(e)});function ds(t,e){return new ut({values:t,typeName:I.ZodEnum,...B(e)})}var ut=class t extends F{_parse(e){if(typeof e.data!="string"){let n=this._getOrReturnCtx(e),s=this._def.values;return D(n,{expected:$.joinValues(s),received:n.parsedType,code:O.invalid_type}),M}if(this._cache||(this._cache=new Set(this._def.values)),!this._cache.has(e.data)){let n=this._getOrReturnCtx(e),s=this._def.values;return D(n,{received:n.data,code:O.invalid_enum_value,options:s}),M}return be(e.data)}get options(){return this._def.values}get enum(){let e={};for(let n of this._def.values)e[n]=n;return e}get Values(){let e={};for(let n of this._def.values)e[n]=n;return e}get Enum(){let e={};for(let n of this._def.values)e[n]=n;return e}extract(e,n=this._def){return t.create(e,{...this._def,...n})}exclude(e,n=this._def){return t.create(this.options.filter(s=>!e.includes(s)),{...this._def,...n})}};ut.create=ds;var ft=class extends F{_parse(e){let n=$.getValidEnumValues(this._def.values),s=this._getOrReturnCtx(e);if(s.parsedType!==N.string&&s.parsedType!==N.number){let r=$.objectValues(n);return D(s,{expected:$.joinValues(r),received:s.parsedType,code:O.invalid_type}),M}if(this._cache||(this._cache=new Set($.getValidEnumValues(this._def.values))),!this._cache.has(e.data)){let r=$.objectValues(n);return D(s,{received:s.data,code:O.invalid_enum_value,options:r}),M}return be(e.data)}get enum(){return this._def.values}};ft.create=(t,e)=>new ft({values:t,typeName:I.ZodNativeEnum,...B(e)});var Je=class extends F{unwrap(){return this._def.type}_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==N.promise&&n.common.async===!1)return D(n,{code:O.invalid_type,expected:N.promise,received:n.parsedType}),M;let s=n.parsedType===N.promise?n.data:Promise.resolve(n.data);return be(s.then(r=>this._def.type.parseAsync(r,{path:n.path,errorMap:n.common.contextualErrorMap})))}};Je.create=(t,e)=>new Je({type:t,typeName:I.ZodPromise,...B(e)});var De=class extends F{innerType(){return this._def.schema}sourceType(){return this._def.schema._def.typeName===I.ZodEffects?this._def.schema.sourceType():this._def.schema}_parse(e){let{status:n,ctx:s}=this._processInputParams(e),r=this._def.effect||null,o={addIssue:i=>{D(s,i),i.fatal?n.abort():n.dirty()},get path(){return s.path}};if(o.addIssue=o.addIssue.bind(o),r.type==="preprocess"){let i=r.transform(s.data,o);if(s.common.async)return Promise.resolve(i).then(async a=>{if(n.value==="aborted")return M;let c=await this._def.schema._parseAsync({data:a,path:s.path,parent:s});return c.status==="aborted"?M:c.status==="dirty"?et(c.value):n.value==="dirty"?et(c.value):c});{if(n.value==="aborted")return M;let a=this._def.schema._parseSync({data:i,path:s.path,parent:s});return a.status==="aborted"?M:a.status==="dirty"?et(a.value):n.value==="dirty"?et(a.value):a}}if(r.type==="refinement"){let i=a=>{let c=r.refinement(a,o);if(s.common.async)return Promise.resolve(c);if(c instanceof Promise)throw new Error("Async refinement encountered during synchronous parse operation. Use .parseAsync instead.");return a};if(s.common.async===!1){let a=this._def.schema._parseSync({data:s.data,path:s.path,parent:s});return a.status==="aborted"?M:(a.status==="dirty"&&n.dirty(),i(a.value),{status:n.value,value:a.value})}else return this._def.schema._parseAsync({data:s.data,path:s.path,parent:s}).then(a=>a.status==="aborted"?M:(a.status==="dirty"&&n.dirty(),i(a.value).then(()=>({status:n.value,value:a.value}))))}if(r.type==="transform")if(s.common.async===!1){let i=this._def.schema._parseSync({data:s.data,path:s.path,parent:s});if(!$e(i))return M;let a=r.transform(i.value,o);if(a instanceof Promise)throw new Error("Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.");return{status:n.value,value:a}}else return this._def.schema._parseAsync({data:s.data,path:s.path,parent:s}).then(i=>$e(i)?Promise.resolve(r.transform(i.value,o)).then(a=>({status:n.value,value:a})):M);$.assertNever(r)}};De.create=(t,e,n)=>new De({schema:t,typeName:I.ZodEffects,effect:e,...B(n)});De.createWithPreprocess=(t,e,n)=>new De({schema:e,effect:{type:"preprocess",transform:t},typeName:I.ZodEffects,...B(n)});var Oe=class extends F{_parse(e){return this._getType(e)===N.undefined?be(void 0):this._def.innerType._parse(e)}unwrap(){return this._def.innerType}};Oe.create=(t,e)=>new Oe({innerType:t,typeName:I.ZodOptional,...B(e)});var Le=class extends F{_parse(e){return this._getType(e)===N.null?be(null):this._def.innerType._parse(e)}unwrap(){return this._def.innerType}};Le.create=(t,e)=>new Le({innerType:t,typeName:I.ZodNullable,...B(e)});var mt=class extends F{_parse(e){let{ctx:n}=this._processInputParams(e),s=n.data;return n.parsedType===N.undefined&&(s=this._def.defaultValue()),this._def.innerType._parse({data:s,path:n.path,parent:n})}removeDefault(){return this._def.innerType}};mt.create=(t,e)=>new mt({innerType:t,typeName:I.ZodDefault,defaultValue:typeof e.default=="function"?e.default:()=>e.default,...B(e)});var pt=class extends F{_parse(e){let{ctx:n}=this._processInputParams(e),s={...n,common:{...n.common,issues:[]}},r=this._def.innerType._parse({data:s.data,path:s.path,parent:{...s}});return Et(r)?r.then(o=>({status:"valid",value:o.status==="valid"?o.value:this._def.catchValue({get error(){return new Se(s.common.issues)},input:s.data})})):{status:"valid",value:r.status==="valid"?r.value:this._def.catchValue({get error(){return new Se(s.common.issues)},input:s.data})}}removeCatch(){return this._def.innerType}};pt.create=(t,e)=>new pt({innerType:t,typeName:I.ZodCatch,catchValue:typeof e.catch=="function"?e.catch:()=>e.catch,...B(e)});var Dt=class extends F{_parse(e){if(this._getType(e)!==N.nan){let s=this._getOrReturnCtx(e);return D(s,{code:O.invalid_type,expected:N.nan,received:s.parsedType}),M}return{status:"valid",value:e.data}}};Dt.create=t=>new Dt({typeName:I.ZodNaN,...B(t)});var Ur=Symbol("zod_brand"),Ut=class extends F{_parse(e){let{ctx:n}=this._processInputParams(e),s=n.data;return this._def.type._parse({data:s,path:n.path,parent:n})}unwrap(){return this._def.type}},Bt=class t extends F{_parse(e){let{status:n,ctx:s}=this._processInputParams(e);if(s.common.async)return(async()=>{let o=await this._def.in._parseAsync({data:s.data,path:s.path,parent:s});return o.status==="aborted"?M:o.status==="dirty"?(n.dirty(),et(o.value)):this._def.out._parseAsync({data:o.value,path:s.path,parent:s})})();{let r=this._def.in._parseSync({data:s.data,path:s.path,parent:s});return r.status==="aborted"?M:r.status==="dirty"?(n.dirty(),{status:"dirty",value:r.value}):this._def.out._parseSync({data:r.value,path:s.path,parent:s})}}static create(e,n){return new t({in:e,out:n,typeName:I.ZodPipeline})}},ht=class extends F{_parse(e){let n=this._def.innerType._parse(e),s=r=>($e(r)&&(r.value=Object.freeze(r.value)),r);return Et(n)?n.then(r=>s(r)):s(n)}unwrap(){return this._def.innerType}};ht.create=(t,e)=>new ht({innerType:t,typeName:I.ZodReadonly,...B(e)});function os(t,e){let n=typeof t=="function"?t(e):typeof t=="string"?{message:t}:t;return typeof n=="string"?{message:n}:n}function ls(t,e={},n){return t?Ze.create().superRefine((s,r)=>{let o=t(s);if(o instanceof Promise)return o.then(i=>{if(!i){let a=os(e,s),c=a.fatal??n??!0;r.addIssue({code:"custom",...a,fatal:c})}});if(!o){let i=os(e,s),a=i.fatal??n??!0;r.addIssue({code:"custom",...i,fatal:a})}}):Ze.create()}var Br={object:xe.lazycreate},I;(function(t){t.ZodString="ZodString",t.ZodNumber="ZodNumber",t.ZodNaN="ZodNaN",t.ZodBigInt="ZodBigInt",t.ZodBoolean="ZodBoolean",t.ZodDate="ZodDate",t.ZodSymbol="ZodSymbol",t.ZodUndefined="ZodUndefined",t.ZodNull="ZodNull",t.ZodAny="ZodAny",t.ZodUnknown="ZodUnknown",t.ZodNever="ZodNever",t.ZodVoid="ZodVoid",t.ZodArray="ZodArray",t.ZodObject="ZodObject",t.ZodUnion="ZodUnion",t.ZodDiscriminatedUnion="ZodDiscriminatedUnion",t.ZodIntersection="ZodIntersection",t.ZodTuple="ZodTuple",t.ZodRecord="ZodRecord",t.ZodMap="ZodMap",t.ZodSet="ZodSet",t.ZodFunction="ZodFunction",t.ZodLazy="ZodLazy",t.ZodLiteral="ZodLiteral",t.ZodEnum="ZodEnum",t.ZodEffects="ZodEffects",t.ZodNativeEnum="ZodNativeEnum",t.ZodOptional="ZodOptional",t.ZodNullable="ZodNullable",t.ZodDefault="ZodDefault",t.ZodCatch="ZodCatch",t.ZodPromise="ZodPromise",t.ZodBranded="ZodBranded",t.ZodPipeline="ZodPipeline",t.ZodReadonly="ZodReadonly"})(I||(I={}));var Fr=(t,e={message:`Input not instance of ${t.name}`})=>ls(n=>n instanceof t,e),us=Ke.create,fs=tt.create,Wr=Dt.create,Hr=nt.create,ms=st.create,zr=rt.create,Vr=xt.create,$r=ot.create,Kr=it.create,Zr=Ze.create,Jr=We.create,Xr=Ne.create,Yr=Rt.create,Gr=He.create,qr=xe.create,Qr=xe.strictCreate,eo=at.create,to=Gt.create,no=ct.create,so=Ie.create,ro=qt.create,oo=Ot.create,io=Tt.create,ao=Qt.create,co=dt.create,lo=lt.create,uo=ut.create,fo=ft.create,mo=Je.create,po=De.create,ho=Oe.create,go=Le.create,yo=De.createWithPreprocess,wo=Bt.create,bo=()=>us().optional(),ko=()=>fs().optional(),vo=()=>ms().optional(),_o={string:(t=>Ke.create({...t,coerce:!0})),number:(t=>tt.create({...t,coerce:!0})),boolean:(t=>st.create({...t,coerce:!0})),bigint:(t=>nt.create({...t,coerce:!0})),date:(t=>rt.create({...t,coerce:!0}))};var Eo=M;return {z:g}})();
+// lib/messages.ts
+const part1=(()=>{
+const {z}=ZOD;
+
+                                                              
+const id=z.string().uuid();
+const before=z.object({sent:z.number().int().nonnegative(),id}).strict();
+const actions=z.discriminatedUnion("action",[
+ z.object({action:z.literal("messageCount"),stamp:id}).strict(),
+ z.object({action:z.literal("messageList"),stamp:id,pending:z.boolean().optional(),before:before.optional()}).strict(),
+ z.object({action:z.literal("messageSend"),stamp:id,id,target:id,text:z.string().trim().min(1).max(500).refine(t=>!t.includes(String.fromCharCode(0)))}).strict(),
+ z.object({action:z.literal("messageConfirm"),stamp:id,id}).strict()
+]);
+
+// A message belongs to two specific accounts, never to a class, name or reusable login.
+async function messageRequest(db           ,p      ,raw                       ,reject                                   ){
+ const director=p.role==='director';
+ if((!director&&p.role!=='teacher')||raw.stamp!==p.stamp)reject(403,'로그인 정보를 확인해 주세요.');
+ const parsed=actions.safeParse(raw);
+ if(!parsed.success)return reject(422,'받는 선생님과 메시지 내용(1~500자)을 확인해 주세요.');
+ const q=parsed.data;
+ const me="EXISTS (SELECT 1 FROM members m JOIN schools s ON s.id=m.school WHERE m.id=? AND m.school=? AND m.stamp=? AND m.role=? AND s.active=1)";
+ const auth=[p.id,p.school,p.stamp,p.role];
+ if(q.action==='messageSend'){
+  if(!director)reject(403,'원장님만 보낼 수 있어요.');
+  // The client keeps this ID for retries if the response is lost.
+  await db.prepare("INSERT INTO teacher_messages(id,school,sender,recipient,body,sent) SELECT ?,?,?,t.id,?,? FROM members t WHERE t.id=? AND t.role='teacher' AND t.school=? AND "+me+" ON CONFLICT(id) DO NOTHING")
+   .bind(q.id,p.school,p.id,q.text,Date.now(),q.target,p.school,...auth).run();
+  const sent=await db.prepare('SELECT sent FROM teacher_messages WHERE id=? AND school=? AND sender=? AND recipient=? AND body=? AND '+me)
+   .bind(q.id,p.school,p.id,q.target,q.text,...auth).first();
+  return sent||reject(409,'전송되지 않았어요. 받는 선생님을 다시 확인해 주세요.')
+ }
+ if(q.action==='messageConfirm'){
+  if(director)reject(403,'받은 선생님만 확인할 수 있어요.');
+  const condition='id=? AND school=? AND recipient=? AND '+me;
+  const keys=[q.id,p.school,p.id,...auth];
+  await db.prepare('UPDATE teacher_messages SET confirmed=MAX(sent,?) WHERE confirmed IS NULL AND '+condition).bind(Date.now(),...keys).run();
+  const receipt=await db.prepare('SELECT confirmed FROM teacher_messages WHERE '+condition).bind(...keys).first();
+  return receipt||reject(404,'받은 메시지를 찾을 수 없어요.')
+ }
+ const scope='a.school=? AND a.'+(director?'sender':'recipient')+'=? AND '+me;
+ const args=[p.school,p.id,...auth];
+ const badge=await db.prepare('SELECT COUNT(*) AS pending FROM teacher_messages a WHERE '+scope+' AND a.confirmed IS NULL').bind(...args).first();
+ if(q.action==='messageCount')return badge;
+ const roster=director?(await db.prepare("SELECT t.id,t.label,t.mask,COALESCE(l.handle,t.email) AS handle FROM members t LEFT JOIN logins l ON l.member=t.id WHERE t.school=? AND t.role='teacher' AND "+me+" ORDER BY t.label,t.id").bind(p.school,...auth).all()).results:[];
+ const cursor=q.before;
+ const rows=(await db.prepare('SELECT a.id,a.body,a.sent,a.confirmed,t.label,COALESCE(l.handle,t.email) AS handle FROM teacher_messages a JOIN members t ON t.id=a.recipient AND t.school=a.school LEFT JOIN logins l ON l.member=t.id WHERE '+scope+
+  (q.pending?' AND a.confirmed IS NULL':'')+(cursor?' AND (a.sent,a.id)<(?,?)':'')+' ORDER BY a.sent DESC,a.id DESC LIMIT 21')
+  .bind(...args,...(cursor?[cursor.sent,cursor.id]:[])).all()).results;
+ return {...badge,roster,items:rows.slice(0,20),more:rows.length>20}
+}
+
+return {messageRequest};
+})();
+// lib/reviews.ts
+const part2=(()=>{
+                                        
+                            
+                                                                   
+                                                                            
+                                                                                                
+                                                                                                                                        
+                                                                                                            
+                                                                                                                          
+                                                           
+const addDays=(d       ,n       )=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
+const weekday=(d       )=>new Date(d).getUTCDay();
+const normalize=(r    )=>r.name.normalize('NFC').trim().replace(/\s+/g,'');
+const identity=(r    )=>JSON.stringify([r.sub,normalize(r),r.tag||'',r.studentKey||r.family||r.id]);
+const shown=(r    )=>r.name+(r.tag?' ('+r.tag+')':'');
+const absent=(r    ,d       )=>['x','o','n'].includes(r.marks[d]);
+const blocked=(b     ,r    )=>b.removedSubjects?.includes(r.sub)||!b.settings[r.sub];
+const hash=async(value        )=>{
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)));
+ return Array.from(new Uint8Array(buf),x=>x.toString(16).padStart(2,'0')).join('')
+};
+const part=(r    ,what       ,time        ,length        )     =>({sub:r.sub,name:shown(r),what,time,length});
+const lesson=(s        )=>part(s.row,s.from?'보강':s.row.camp?'특강':s.row.once?'1회':'정규',s.time,s.end-s.time);
+function append   (map                ,key       ,value  ){
+ const prev=map.get(key);if(prev)prev.push(value);else map.set(key,[value])
+}
+
+// New conflicts use dates from today onwards. Inspect each day in the next
+// 90 days and representative future weeks around every schedule boundary.
+// Historical absences and closure records are checked separately.
+function detectReviews(b     ,today       ,cutoff       ,policy       ){
+ const separate=new Set((b.separateStudents||[]).map(([a,c])=>a+'/'+c));
+ const groups=new Map             (),byId=new Map(b.db.map(r=>[r.id,r]));
+ const regular=Array.from({length:7},()=>[]         ),camps=new Map              (),booked=new Map                  ();
+ const dates=new Set        (),end=addDays(today,90),lastWeek=addDays(today,83);
+ for(let i=0;i<90;i++)dates.add(addDays(today,i));
+ const exception=(d       )=>{if(d>=today){dates.add(d);if(d>=lastWeek)dates.add(addDays(d,7))}};
+ const boundary=(d       )=>{if(d>=end)for(let i=0;i<7;i++)dates.add(addDays(d,i))};
+ const days=b.settings.map(()=>new Map                ());
+ const closed=(sub       ,d       )=>{
+  const seen=days[sub];
+  if(!seen.has(d))seen.set(d,policy.isClosed(b,sub,d));
+  return seen.get(d) 
+ };
+ for(const c of b.closures||[]){boundary(c.start);boundary(addDays(c.end,1))}
+ for(const d of b.holidayOpenDays||[])exception(d);
+ function add(kind     ,key        ,rows      ,detail       ,pattern        ,unlinked=false){
+  const k=JSON.stringify([kind,key]);
+  let value=groups.get(k);
+  if(!value){value={kind,people:new Set(),subjects:new Set(),patterns:new Set(),examples:[],dates:new Set(),distinct:true};groups.set(k,value)}
+  for(const r of rows){value.people.add(identity(r));value.subjects.add(r.sub)}
+  for(const p of detail.parts)value.subjects.add(p.sub);
+  value.distinct&&=unlinked;
+  value.patterns.add(JSON.stringify(pattern));value.dates.add(detail.date);
+  if(value.examples.length<120)value.examples.push(detail)
+ }
+ function holiday(r    ,d       ,what       ,time        ,length        ,from        ){
+  if(d<cutoff||!closed(r.sub,d))return;
+  add('closed',identity(r),[r],{date:d,parts:[part(r,what,time,length)],from},[d,r.id,what,time,length,from])
+ }
+ for(const r of b.db){
+  if(blocked(b,r))continue;
+  const seen=new Set        ();
+  for(const [d,v] of Object.entries(r.marks)){
+   if(v==='o'||v==='x'||v==='n')exception(d);
+   seen.add(d);if(closed(r.sub,d))holiday(r,d,v==='p'?'출석':v==='o'?'보강 완료 표시':v==='n'?'보강 없음 표시':'결석',policy.at(r,d),r.duration)
+  }
+  for(const [d,v] of Object.entries(r.videoMarks||{}))holiday(r,d,v==='p'?'화상 출석':'화상 결석');
+  if(r.withdrawn)continue;
+  // A repeating timetable on a holiday isn't evidence of an actual class.
+  for(const [d,t] of Object.entries(r.special)){
+   exception(d);if(!seen.has(d))holiday(r,d,'개별 수업',t,r.duration);
+   seen.add(d)
+  }
+  if(r.once&&!seen.has(r.start))holiday(r,r.start,'1회 수업',policy.at(r,r.start),r.duration);
+  if(r.camp){
+   for(const d of r.camp.dates){
+    if(d>=today){append(camps,d,r);exception(d)}
+    if(!seen.has(d))holiday(r,d,'특강',policy.at(r,d),r.duration)
+   }
+   continue
+  }
+  if(r.end&&r.end<=today||r.once&&r.start<today)continue;
+  const first=r.start<today?today:r.start;
+  const next=addDays(first,(r.w+7-weekday(first))%7);
+  if(r.end&&next>=r.end)continue;
+  if(r.provisional||r.unknown||policy.at(r,next)<0){
+   add('unknown',identity(r),[r],{date:next,parts:[part(r,'시간 미확정')]},[r.id,r.w,r.start,r.end,r.provisional,r.unknown])
+  }
+  regular[r.w].push(r);
+  boundary(r.start);if(r.end)boundary(r.end);
+  for(const d of Object.keys(r.times))boundary(d)
+ }
+ for(const k of b.bookings){
+  const r=byId.get(k.id);
+  if(!r||blocked(b,r)||k.sub!==r.sub)continue;
+  holiday(r,k.date,'보강 예약',k.start,k.length,k.from);
+  if(k.date<today){
+   if(k.date>=cutoff&&r.marks[k.from]==='x')add('overdue',identity(r),[r],
+    {date:k.date,parts:[part(r,'보강',k.start,k.length)],from:k.from},[k.id,k.date,k.from,k.start,k.length]);
+   continue
+  }
+  exception(k.date);append(booked,k.date,{row:r,time:k.start,end:k.start+k.length,from:k.from})
+ }
+ for(const d of [...dates].sort()){
+  if(d>'2200-12-31')continue;
+  const w=weekday(d),overrides=camps.get(d)||[];
+  const names=new Map                  (),rooms=new Map                  ();
+  const paused=new Map                ();
+  const resting=(sub       )=>{if(!paused.has(sub))paused.set(sub,closed(sub,d));return paused.get(sub)};
+  function insert(s        ){
+   if(resting(s.row.sub))return;
+   append(names,normalize(s.row),s);
+   if(b.settings[s.row.sub].limit)append(rooms,String(s.row.sub),s)
+  }
+  for(const r of [...regular[w],...overrides]){
+   if(resting(r.sub)||absent(r,d)||!r.camp&&(r.start>d||r.end&&r.end<=d||r.once&&r.start!==d))continue;
+   const temp=r.once||r.camp?undefined:overrides.find(x=>x.sub===r.sub&&x.camp?.mode!=='keep'&&policy.sameLearner(x,r))?.camp;
+   if(temp?.mode==='skip'||(r.provisional||r.unknown)&&r.special[d]===undefined&&temp?.time===undefined)continue;
+   const t=temp?.time??policy.at(r,d);
+   if(t>=0)insert({row:r,time:t,end:t+r.duration})
+  }
+  for(const s of booked.get(d)||[])insert(s);
+  for(const [name,items] of names){
+   if(items.length<2)continue;
+   items.sort((a,b)=>a.time-b.time||a.row.id-b.row.id);
+   for(let i=0;i<items.length;i++){
+    const x=items[i];
+    for(let j=i+1;j<items.length&&items[j].time<x.end;j++){
+     const y=items[j],a=x.row,c=y.row;
+     if(x.from&&y.from||!x.from&&!y.from&&a.sub===c.sub)continue;
+     // Only the confirmed pair is exempt. Other students with this name still need review.
+     if(separate.size&&a.studentKey&&c.studentKey&&separate.has([a.studentKey,c.studentKey].sort().join('/')))continue;
+     const makeup=x.from||y.from;
+     if(makeup&&!policy.sameLearner(a,c)&&a.sub===c.sub)continue;
+     const exact=makeup||a.camp||c.camp||a.once||c.once||a.special[d]!==undefined||c.special[d]!==undefined;
+     const detail={date:d,parts:[lesson(x),lesson(y)],minutes:Math.min(x.end,y.end)-y.time};
+     add(makeup?'makeup':'names',name,[a,c],detail,[exact?d:w,a.id,c.id,x.time,x.end,y.time,y.end,x.from,y.from],
+      !makeup&&(!a.studentKey||a.studentKey!==c.studentKey))
+    }
+   }
+  }
+  for(const [room,list] of rooms){
+   const sub=Number(room),limit=b.settings[sub].limit;
+   if(list.length<=limit)continue;
+   const points=list.flatMap(x=>[[x.time,1],[x.end,-1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   let n=0,peak=0,when=0;
+   for(const [t,v] of points){n+=v;if(n>peak){peak=n;when=t}}
+   if(peak<=limit)continue;
+   const crowd=list.filter(s=>s.time<=when&&when<s.end);
+   const exact=crowd.some(s=>s.from||s.row.once||s.row.camp||s.row.special[d]!==undefined);
+   add('capacity',sub,[],{date:d,count:peak,limit,parts:[{sub,what:'정원 초과',time:when}]},
+    [exact?d:w,limit,when,crowd.map(s=>[s.row.id,s.time,s.end,s.from]).sort()])
+  }
+ }
+ return [...groups.values()]
+}
+
+                                                                          
+                                                                  
+                                                                     
+                                       
+                                              
+const choices=['different','time','adjust','talk'];
+const decisions=['resolve','distinct','discuss','reopen'];
+const visible=(p         ,sub       )=>!!(p.mask&(1<<sub));
+const closedDecision=(x       )=>x==='resolve'||x==='distinct';
+const priority={overdue:0,names:1,makeup:2,capacity:3,closed:4,unknown:5};
+async function reviewRequest(db           ,user         ,body                       ,today       ,cutoff       ,
+ load                                        ,policy       ,reject     ){
+ const write=body.action==='reviewSave',director=user.role==='director';
+ const forbidden=()=>reject(403,'담당 과목과 확인 권한을 확인해 주세요.');
+ const stale=()=>reject(409,'일정이나 의견이 바뀌었어요. 창을 닫고 최신 내용을 확인한 뒤 다시 선택해 주세요.');
+ if(body.stamp!==user.stamp||!director&&user.role!=='teacher')return forbidden();
+ const operation=String(body.operation||'');
+ if(write&&!(director?decisions:choices).includes(operation))return forbidden();
+ if(write&&(typeof body.note!=='string'||body.note.length>160||typeof body.topic!=='string'||typeof body.signature!=='string'))return reject(422,'의견은 160자 이내로 적어 주세요.');
+ const head=await db.prepare('SELECT rev,(SELECT MAX(updated) FROM schedule_reviews WHERE school=?) AS latest FROM schools WHERE id=? AND active=1')
+  .bind(user.school,user.school).first                                 ();
+ if(!head)return forbidden();
+ if(write&&head.rev!==body.rev)return stale();
+ const token=[today,head.rev,head.latest||0,user.stamp].join('/');
+ if(!write&&body.seen===token)return {same:true,token,rev:head.rev};
+ const source=await load(head.rev);
+ if(!source)return stale();
+ const {book,actor}=source;
+ const groups=detectReviews(book,today,cutoff,policy).filter(g=>[...g.subjects].some(s=>visible(actor,s)));
+ const existing=new Map              ();
+ if(groups.length){
+  const result=await db.prepare('SELECT topic,version,state,updated FROM schedule_reviews WHERE school=?').bind(actor.school).all       ();
+  for(const v of result.results)existing.set(v.topic,v)
+ }
+ const list=[];
+ for(const group of groups){
+  const {kind,subjects,patterns,people,distinct}=group;
+  const topic=await hash([actor.school,kind,[...people].sort(),[...subjects].sort()]);
+  if(write&&body.topic!==topic)continue;
+  const signature=await hash([...patterns].sort());
+  const saved=existing.get(topic);
+  const prior                =saved&&JSON.parse(saved.state);
+  const version=saved?.version||0;
+  const state      =prior&&(prior.signature===signature||prior.decision==='distinct'&&distinct)?prior:{signature,decision:'',responses:[]};
+  const done=closedDecision(state.decision);
+  if(write){
+   if(!director&&done)return stale();
+   if(body.signature!==signature||body.version!==version||done!==(operation==='reopen'))return stale();
+   if(operation==='distinct'&&!distinct)return forbidden();
+   const opinion={by:actor.id,label:actor.label,choice:operation,note:(body.note          ).trim(),at:Date.now()};
+   if(director)state.decision=operation==='reopen'?'':operation;
+   state.signature=signature;
+   state.responses=state.responses.filter(x=>x.by!==actor.id);
+   if(operation!=='reopen')state.responses.push(opinion);
+   // The schedule and the caller's assignment must still match. A late reply
+   // must never overwrite another person's response or reopen a resolved item.
+   const result=await db.prepare(`INSERT INTO schedule_reviews(school,topic,version,updated,state)
     SELECT ?,?,?,MAX(?,COALESCE((SELECT MAX(updated)+1 FROM schedule_reviews WHERE school=?),0)),?
     WHERE EXISTS(SELECT 1 FROM schools s JOIN members m ON m.school=s.id
      WHERE s.id=? AND s.active=1 AND s.rev=? AND m.id=? AND m.stamp=? AND m.role=?)
     AND COALESCE((SELECT version FROM schedule_reviews WHERE school=? AND topic=?),0)=?
-    ON CONFLICT(school,topic) DO UPDATE SET version=excluded.version,updated=excluded.updated,state=excluded.state`).bind(d.school,j,K+1,Date.now(),d.school,JSON.stringify(de),d.school,b.rev,d.id,d.stamp,d.role,d.school,j,K).run()).meta.changes?{ok:!0}:u()}if(ne&&!l)continue;let Z=x.examples.map(X=>{let V=X.parts.filter(je=>bs(d,je.sub));return V.length?V.length!==X.parts.length?{date:X.date,parts:V}:{...X,parts:V}:null}).filter(X=>X!==null).sort((X,V)=>X.date.localeCompare(V.date));if(!Z.length)continue;let G=de.responses.filter(X=>l||X.by===d.id).map(({by:X,label:V,choice:je,note:dr,at:lr})=>({mine:X===d.id,label:V,choice:je,note:dr,at:lr})),me=de.decision||(G.length?"reviewed":"waiting");m.push({kind:v,topic:j,signature:C,version:K,done:ne,status:me,distinct:l&&U,details:Z.slice(0,12),more:Z.length>12,days:l?x.dates.size:new Set(Z.map(X=>X.date)).size,responses:G})}return c?y():(m.sort((x,v)=>ks[x.kind]-ks[v.kind]||x.details[0].date.localeCompare(v.details[0].date)),{token:k,rev:b.rev,list:m})}var Co=new TextEncoder,Es="onda-month-gzip-1",Nt=18e5;function Ss(t){let e=new Date(t+324e5),n=e.getUTCFullYear(),s=e.getUTCMonth()-3,r=Math.min(e.getUTCDate(),new Date(Date.UTC(n,s+1,0)).getUTCDate());return new Date(Date.UTC(n,s,r)).toISOString().slice(0,10)}function jo(t){let e="";for(let n=0;n<t.length;n+=16384)e+=String.fromCharCode(...t.subarray(n,n+16384));return btoa(e)}function sn(t){if(!t)throw Error("Damaged monthly attendance data")}async function xs(t,e,n){let s=e?new DecompressionStream("gzip"):new CompressionStream("gzip"),r=s.writable.getWriter(),o=s.readable.getReader(),i=(async()=>{await r.write(t),await r.close()})(),a=(async()=>{let c=[],l=0;for(;;){let h=await o.read();if(h.done)break;if(l+=h.value.length,l>n)throw await o.cancel(),Error("Monthly data limit exceeded");c.push(h.value)}let y=new Uint8Array(l),u=0;for(let h of c)y.set(h,u),u+=h.length;return y})();return(await Promise.all([a,i]))[0]}async function En(t,e){if(e.startsWith("{"))return e;let n=JSON.parse(e);sn(Array.isArray(n)&&n.length===4&&n[0]===Es&&n[1]===t&&/^\d+\/\d{4}-\d{2}$/.test(t));let s=n[2];sn(Number.isSafeInteger(s)&&s>0&&s<=Nt&&typeof n[3]=="string"&&n[3].length<=Nt);let r=atob(n[3]),o=new Uint8Array(r.length);for(let a=0;a<r.length;a++)o[a]=r.charCodeAt(a);let i=await xs(o,!0,s);return sn(i.length===s&&i[0]===123),new TextDecoder("utf-8",{fatal:!0,ignoreBOM:!1}).decode(i)}async function Rs(t,e){let n=Co.encode(e);if(n.length<180||n.length>Nt)return e;let s=JSON.stringify([Es,t,n.length,jo(await xs(n,!1,Nt+65536))]);return s.length>=n.length?e:(sn(await En(t,s)===e),s)}var wt=class extends Error{},Mo=new TextEncoder,yt=t=>Mo.encode(t).length,Os=["marks","videoMarks","special","notes","memoLog","handled"],At=t=>t.studentKey||"row-"+t.id;function Ft(t){let e=2166136261;for(let n of At(t))e=Math.imul(e^n.charCodeAt(0),16777619);return e&31}var xn=(t,e)=>t+"/"+e;function Io(t,e=""){let n=u=>{let h=u.slice(0,7);return e&&h===e.slice(0,7)&&u.slice(0,10)>=e?h+"~":h},{db:s,bookings:r,...o}=t,i=JSON.stringify({...o,db:[],bookings:[]}),a=new Map,c=new Map,l=(u,h,b)=>{let k=xn(h,b),f=a.get(k);return f||(f=Object.create(null),a.set(k,f)),f[u]??={rows:{}}};for(let u of s){if(c.has(u.id))throw Error("duplicate class");c.set(u.id,u);let h=Ft(u),b=At(u),k={...u};for(let f of Os){let w=u[f];if(w){k[f]={};for(let d of Object.keys(w)){let p=l(b,h,n(d)),S=p.rows[u.id]??={},m=S[f]??={};m[d]=w[d]}}}l(b,h,"").rows[u.id]=k}for(let u of r){let h=c.get(u.id);if(!h)throw Error("missing absence");(l(At(h),Ft(h),n(u.date)).bookings??=[]).push(u)}let y=new Map;for(let[u,h]of a)y.set(u,JSON.stringify(h));return{header:i,raw:y}}function Lo(t,e){let n=JSON.parse(t);if(n.db.length||n.bookings.length)throw Error("expected a new database");let s=new Map;for(let r of[...e.keys()].sort()){let o=JSON.parse(e.get(r));for(let[i,a]of Object.entries(o)){if(r.endsWith("/")){for(let c of Object.values(a.rows)){let l=c;if(At(l)!==i||s.has(l.id)||r!==xn(Ft(l),""))throw Error("invalid roster");s.set(l.id,l)}continue}for(let[c,l]of Object.entries(a.rows)){let y=s.get(+c);if(!y||At(y)!==i)throw Error("unmatched monthly history");for(let u of Os)l[u]&&Object.assign(y[u]??={},l[u])}for(let c of a.bookings||[]){let l=s.get(c.id);if(!l||At(l)!==i)throw Error("unmatched booking");n.bookings.push(c)}}}return n.db=[...s.values()].sort((r,o)=>r.id-o.id),n.bookings.sort((r,o)=>r.id-o.id||r.date.localeCompare(o.date)||r.from.localeCompare(o.from)),n}async function bt(t,e,n,s){let r=n!==void 0,o="SELECT p.lane,p.period,p.body FROM schools s LEFT JOIN roll_parts p ON s.id=p.school"+(r?" AND p.lane=?":"")+" WHERE s.id=? AND s.rev=?"+(s?" AND s.active=1 AND EXISTS(SELECT 1 FROM members WHERE school=s.id AND uid=? AND stamp=?)":""),i=[...r?[n]:[],e.id,e.rev,...s?[s.uid,s.stamp]:[]],{results:a,meta:c}=await t.prepare(o).bind(...i).all();if(!a.length)return null;let l=new Map,y=new Map;for(let u of a)if(u.body!==null){let h=xn(u.lane,u.period);y.set(h,u.body),l.set(h,await En(h,u.body))}return{raw:l,stored:y,lane:n,size:c?.size_after,data:Lo(e.book,l)}}async function Ts(t,e,n){let s=await t.prepare("SELECT id,rev,book,retained_from,packed_bytes,last_edit FROM schools WHERE id=? AND active=1").bind(e).first();return s?(await bt(t,s,void 0,n))?.data:void 0}var Sn=Nt;function Rn(t){return Math.min(100,Math.round(t*1e3/1e9)/10)}async function Wt(t,e,n,s,r){let{actor:o,edit:i,now:a,cutoff:c}=r;if(n.lane!==void 0&&n.lane!==i?.lane)throw Error("wrong scope");let l=Ss(a),{header:y,raw:u}=Io(s,l),h=crypto.randomUUID(),b=yt(y);if(b>Sn)throw new wt;let k=[],f=n.lane===void 0?b:e.packed_bytes+b-yt(e.book);for(let[p,S]of u){let[m,x]=p.split("/");if(n.lane!==void 0&&+m!==n.lane)throw Error("lane changed");let v=n.stored.get(p),R=!!x&&x<=l.slice(0,7);if(yt(S)>Sn)throw new wt;let E=v!==void 0&&n.raw.get(p)===S,T=R?E&&v.startsWith("[")?v:await Rs(p,S):S;if(v===T){n.lane===void 0&&(f+=yt(T));continue}let U=yt(T);if(U>Sn)throw new wt;f+=U-(n.lane===void 0?0:yt(v||"")),k.push(t.prepare("INSERT INTO roll_parts(school,lane,period,body) SELECT id,?,?,? FROM schools WHERE id=? AND change_token=? ON CONFLICT(school,lane,period) DO UPDATE SET body=excluded.body").bind(+m,x,T,e.id,h))}for(let[p,S]of n.stored)if(!u.has(p)){n.lane!==void 0&&(f-=yt(S));let[m,x]=p.split("/");k.push(t.prepare("DELETE FROM roll_parts WHERE school=? AND lane=? AND period=? AND EXISTS(SELECT 1 FROM schools WHERE id=? AND change_token=?)").bind(e.id,+m,x,e.id,h))}let w=t.prepare("UPDATE schools SET book=?,rev=rev+1,updated=?,retained_from=?,change_token=?,last_edit=?,packed_bytes=? WHERE id=? AND rev=? AND retained_from=?"+(o?" AND active=1 AND EXISTS(SELECT 1 FROM members WHERE school=? AND uid=? AND stamp=?)":"")).bind(y,a,c||e.retained_from,h,i?JSON.stringify(i):null,f,e.id,e.rev,e.retained_from,...o?[e.id,o.uid,o.stamp]:[]);o&&k.push(t.prepare("INSERT OR IGNORE INTO onda_book_written(school) SELECT id FROM schools WHERE id=? AND change_token=?").bind(e.id,h));let d=await t.batch([w,...k]);return d[0]?.meta?.changes!==1?null:{weight:f,size:d.at(-1)?.meta?.size_after,sections:k.length}}var Po="https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo";var On=new WeakMap,Ds={amp:"&",lt:"<",gt:">",quot:'"',apos:"'"},Uo=t=>t.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);/gi,(e,n)=>{if(Ds[n])return Ds[n];let s=n.startsWith("#x")?parseInt(n.slice(2),16):Number(n.slice(1));return n.startsWith("#")&&s>0&&s<=1114111?String.fromCodePoint(s):e}),Ht=(t,e)=>t.match(new RegExp("<"+e+">([\\s\\S]*?)</"+e+">","i"))?.[1]?.trim()||"";function Bo(t,e,n){if(t.length>2e5||!/^<\?xml|^\s*<response[\s>]/i.test(t.trimStart())||!/<response[\s>]/i.test(t)||/<!DOCTYPE/i.test(t))throw Error("invalid response");if(!["00","0","0000"].includes(Ht(t,"resultCode")))throw Error("upstream error");let s=Ht(t,"totalCount");if(!/^\d{1,3}$/.test(s))throw Error("missing row count");let r=[...t.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)];if(r.length!==Number(s))throw Error("incomplete month");let o=String(e)+String(n).padStart(2,"0");return r.flatMap(([,i])=>{if(Ht(i,"isHoliday")!=="Y")return[];let a=Ht(i,"locdate"),c=Uo(Ht(i,"dateName")).trim();if(!/^\d{8}$/.test(a)||!a.startsWith(o)||!c||c.length>60||/[<>\x00-\x1f]/.test(c))throw Error("unexpected holiday");let l=[a.slice(0,4),a.slice(4,6),a.slice(6)].join("-"),y=new Date(l+"T00:00:00Z");if(!Number.isFinite(+y)||y.toISOString().slice(0,10)!==l)throw Error("invalid date");return/^(일요일|토요일|주말)$/.test(c)?[]:[{date:l,label:c}]})}async function Fo(t,e,n=fetch){let s=[];for(let a=1;a<=12;a+=4)s.push(...await Promise.all(Array.from({length:4},(c,l)=>a+l).map(async c=>{let l=new URL(Po);l.search=new URLSearchParams({ServiceKey:e,solYear:String(t),solMonth:String(c).padStart(2,"0"),numOfRows:"100",pageNo:"1"}).toString();let y=await n(l,{signal:AbortSignal.timeout(3e3),redirect:"manual",headers:{accept:"application/xml,text/xml"}});if(!y.ok)throw Error("upstream unavailable");return Bo(await y.text(),t,c)})));let r=new Map;for(let{date:a,label:c}of s.flat())r.has(a)||r.set(a,new Set),r.get(a).add(c);let o=["01-01","03-01","05-05","06-06","08-15","10-03","10-09","12-25"],i=[...r.values()].flatMap(a=>[...a]);return!o.every(a=>r.has(t+"-"+a))||!i.some(a=>/설날|설연휴|설 연휴/.test(a))||!i.some(a=>/추석/.test(a))?null:[...r].sort(([a],[c])=>a.localeCompare(c)).map(([a,c])=>({date:a,label:[...c].join(" \xB7 ").slice(0,120)}))}function Wo(t){let e=On.get(t);return e||(e=Promise.resolve().then(()=>t.prepare("CREATE TABLE IF NOT EXISTS official_holiday_cache (year INTEGER PRIMARY KEY, payload TEXT NOT NULL DEFAULT '[]', updated INTEGER NOT NULL DEFAULT 0, next_check INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'waiting')").run()).catch(n=>{throw On.delete(t),n}),On.set(t,e)),e}function Tn(t){return{status:t.updated?"ready":t.state,holidays:JSON.parse(t.payload),checkedAt:t.updated||null,stale:!!t.updated&&t.state!=="ok"}}async function rn(t,e,n,{request:s=fetch,now:r=Date.now}={}){let o=r(),i=new Date(o+9*36e5).getUTCFullYear(),a=n?.trim();if(!a)return{status:"not_configured",holidays:[]};if(e>i+1)return{status:"waiting",holidays:[]};let c=a;if(a.includes("%"))try{c=decodeURIComponent(a)}catch{return{status:"unavailable",holidays:[]}}await Wo(t);let l=()=>t.prepare("SELECT * FROM official_holiday_cache WHERE year=?").bind(e).first(),y=await l();if(y&&y.next_check>o)return Tn(y);if(await t.prepare("INSERT OR IGNORE INTO official_holiday_cache(year) VALUES(?)").bind(e).run(),!(await t.prepare("UPDATE official_holiday_cache SET next_check=? WHERE year=? AND next_check<=?").bind(o+45e3,e,o).run()).meta.changes)return y=await l(),y?Tn(y):{status:"waiting",holidays:[]};try{let h=await Fo(e,c,s);h?await t.prepare("UPDATE official_holiday_cache SET payload=?,updated=?,next_check=?,state='ok' WHERE year=?").bind(JSON.stringify(h),r(),r()+864e5,e).run():await t.prepare("UPDATE official_holiday_cache SET next_check=?,state='waiting' WHERE year=?").bind(r()+216e5,e).run()}catch{await t.prepare("UPDATE official_holiday_cache SET next_check=?,state='unavailable' WHERE year=?").bind(r()+216e5,e).run()}return y=await l(),y?Tn(y):{status:"unavailable",holidays:[]}}async function Dn(t){if(!await t.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='official_holiday_cache'").first())return new Set;let n=await t.prepare("SELECT payload FROM official_holiday_cache WHERE year>=2028 AND updated>0").all();return new Set(n.results.flatMap(s=>JSON.parse(s.payload).map(r=>r.date)))}var Ct={2026:[["01-01","\uC0C8\uD574 \uCCAB\uB0A0"],["02-16","\uC124 \uC5F0\uD734"],["02-17","\uC124\uB0A0"],["02-18","\uC124 \uC5F0\uD734"],["03-01","3\xB71\uC808"],["03-02","3\xB71\uC808 \uB300\uCCB4\uACF5\uD734\uC77C"],["05-01","\uB178\uB3D9\uC808"],["05-05","\uC5B4\uB9B0\uC774\uB0A0"],["05-24","\uBD80\uCC98\uB2D8\uC624\uC2E0\uB0A0"],["05-25","\uBD80\uCC98\uB2D8\uC624\uC2E0\uB0A0 \uB300\uCCB4\uACF5\uD734\uC77C"],["06-03","\uC804\uAD6D\uB3D9\uC2DC\uC9C0\uBC29\uC120\uAC70\uC77C"],["06-06","\uD604\uCDA9\uC77C"],["07-17","\uC81C\uD5CC\uC808"],["08-15","\uAD11\uBCF5\uC808"],["08-17","\uAD11\uBCF5\uC808 \uB300\uCCB4\uACF5\uD734\uC77C"],["09-24","\uCD94\uC11D \uC5F0\uD734"],["09-25","\uCD94\uC11D"],["09-26","\uCD94\uC11D \uC5F0\uD734"],["10-03","\uAC1C\uCC9C\uC808"],["10-05","\uAC1C\uCC9C\uC808 \uB300\uCCB4\uACF5\uD734\uC77C"],["10-09","\uD55C\uAE00\uB0A0"],["12-25","\uC131\uD0C4\uC808"]],2027:[["01-01","\uC0C8\uD574 \uCCAB\uB0A0"],["02-06","\uC124 \uC5F0\uD734"],["02-07","\uC124\uB0A0"],["02-08","\uC124 \uC5F0\uD734"],["02-09","\uC124\uB0A0 \uB300\uCCB4\uACF5\uD734\uC77C"],["03-01","3\xB71\uC808"],["05-01","\uB178\uB3D9\uC808"],["05-03","\uB178\uB3D9\uC808 \uB300\uCCB4\uACF5\uD734\uC77C"],["05-05","\uC5B4\uB9B0\uC774\uB0A0"],["05-13","\uBD80\uCC98\uB2D8\uC624\uC2E0\uB0A0"],["06-06","\uD604\uCDA9\uC77C"],["07-17","\uC81C\uD5CC\uC808"],["07-19","\uC81C\uD5CC\uC808 \uB300\uCCB4\uACF5\uD734\uC77C"],["08-15","\uAD11\uBCF5\uC808"],["08-16","\uAD11\uBCF5\uC808 \uB300\uCCB4\uACF5\uD734\uC77C"],["09-14","\uCD94\uC11D \uC5F0\uD734"],["09-15","\uCD94\uC11D"],["09-16","\uCD94\uC11D \uC5F0\uD734"],["10-03","\uAC1C\uCC9C\uC808"],["10-04","\uAC1C\uCC9C\uC808 \uB300\uCCB4\uACF5\uD734\uC77C"],["10-09","\uD55C\uAE00\uB0A0"],["10-11","\uD55C\uAE00\uB0A0 \uB300\uCCB4\uACF5\uD734\uC77C"],["12-25","\uC131\uD0C4\uC808"],["12-27","\uC131\uD0C4\uC808 \uB300\uCCB4\uACF5\uD734\uC77C"]]};var An=864e5,Nn=new WeakMap,Ho=/^[A-Za-z0-9_-]{43}$/,ze={"Cache-Control":"private, no-store, max-age=0","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow, noarchive"};function on(t){let e=Nn.get(t);return e||(e=Promise.resolve().then(()=>t.prepare("CREATE TABLE IF NOT EXISTS parent_calendar_shares (digest TEXT PRIMARY KEY, id TEXT NOT NULL UNIQUE, school TEXT NOT NULL, subject_key TEXT NOT NULL, year INTEGER NOT NULL, label TEXT NOT NULL, snapshot TEXT NOT NULL, expires INTEGER NOT NULL, UNIQUE(school,subject_key,year))").bind().run()).catch(n=>{throw Nn.delete(t),n}),Nn.set(t,e)),e}async function Ns(t){let e=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(e),n=>n.toString(16).padStart(2,"0")).join("")}function As(t,e,n,s,r,o,i=!1){let a=e.filter(f=>!f.withdrawn),c=new Set(a.map(f=>f.id)),l=String(t),y=new Set(o),u=new Set(r.map(f=>f.date).filter(f=>!y.has(f))),h=new Set(n.filter(f=>c.has(f.id)&&f.date.startsWith(l+"-")).map(f=>f.date)),b=[],k=Date.UTC(t+1,0,1);for(let f=Date.UTC(t,0,1);f<k;f+=An){let w=new Date(f),d=w.toISOString().slice(0,10),p=w.getUTCDay(),S=a.filter(v=>v.start<=d&&(!v.end||d<v.end)&&v.w===p),m=S.filter(v=>u.has(d)||s.some(R=>R.start<=d&&d<=R.end&&(R.sub===void 0||v.sub===R.sub))),x=(S.some(v=>!m.includes(v)&&!v.skipped?.has(d))?1:0)|(m.length?2:0)|(h.has(d)?4:0);x&&b.push([w.getUTCMonth()+1,w.getUTCDate(),x])}return{year:t,days:b,holidayPending:i}}async function Cs(t,e,n){if(e<2028)return{holidays:(Ct[e]||[]).map(([r,o])=>({date:e+"-"+r,label:o})),pending:!Ct[e]};let s=await rn(t,e,n);return{holidays:s.holidays,pending:s.status!=="ready"||"stale"in s&&s.stale===!0}}async function js(t,e,n,s,r){let o=crypto.getRandomValues(new Uint8Array(32)),i=btoa(String.fromCharCode(...o)).replace(/=+$/,"").replaceAll("+","-").replaceAll("/","_"),a=await Ns(i),c=crypto.randomUUID(),l=Date.now(),y=Math.max(Date.UTC(r.year+1,0,1)-9*36e5+30*An,l+30*An);return await on(t),await t.prepare("DELETE FROM parent_calendar_shares WHERE school=? AND expires<=?").bind(e,l).run(),await t.prepare("INSERT INTO parent_calendar_shares(digest,id,school,subject_key,year,label,snapshot,expires) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(school,subject_key,year) DO UPDATE SET digest=excluded.digest,id=excluded.id,label=excluded.label,snapshot=excluded.snapshot,expires=excluded.expires").bind(a,c,e,n,r.year,s,JSON.stringify(r),y).run(),{id:c,token:i,expires:y}}async function Ms(t,e){return await t.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='parent_calendar_shares'").bind().first()?(await t.prepare("SELECT id,year,label,expires,subject_key,snapshot FROM parent_calendar_shares WHERE school=? AND expires>? ORDER BY year DESC,label").bind(e,Date.now()).all()).results:[]}async function Is(t,e){return await on(t),(await t.prepare("SELECT id,year,label,expires FROM parent_calendar_shares WHERE school=? AND expires>? ORDER BY year DESC,label").bind(e,Date.now()).all()).results}async function Ls(t,e,n){await on(t),await t.prepare("DELETE FROM parent_calendar_shares WHERE school=? AND id=?").bind(e,n).run()}function Ye(t,e){let n=+e.slice(5,7)*100+ +e.slice(8),s=+e.slice(0,4);return t.year<=s&&(t.days=t.days.filter(([r,o])=>t.year===s&&r*100+o>=n)),t}async function Ps(t,e,n){if(!await t.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='parent_calendar_shares'").bind().first())return;let s=+n.slice(0,4);await t.prepare("DELETE FROM parent_calendar_shares WHERE school=? AND (year<? OR expires<=?)").bind(e,s,Date.now()).run();let r=await t.prepare("SELECT id,snapshot FROM parent_calendar_shares WHERE school=? AND year=?").bind(e,s).all(),o=[];for(let i of r.results){let a=JSON.stringify(Ye(JSON.parse(i.snapshot),n));a!==i.snapshot&&o.push(t.prepare("UPDATE parent_calendar_shares SET snapshot=? WHERE school=? AND id=? AND snapshot=?").bind(a,e,i.id,i.snapshot))}o.length&&await t.batch(o)}async function an(t,e){if(!Ho.test(e))return null;await on(t);let n=await t.prepare("SELECT c.snapshot FROM parent_calendar_shares c JOIN schools s ON s.id=c.school WHERE c.digest=? AND c.expires>? AND s.active=1").bind(await Ns(e),Date.now()).first();return n?JSON.parse(n.snapshot):null}var zo=864e5,Us=t=>new Date(t).toISOString().slice(0,10),zt=(t,e)=>Us(Date.parse(t)+e*zo),jn=t=>new Date(t).getUTCDay(),Bs=(t,e)=>zt(t,(7+e-jn(t))%7),Cn=(t,e)=>t>e?t:e;function Re(t=Date.now()){let e=new Date(t+324e5),n=e.getUTCFullYear()-2,s=e.getUTCMonth();return Us(Date.UTC(n,s,Math.min(e.getUTCDate(),new Date(Date.UTC(n,s+1,0)).getUTCDate())))}function jt(t,e,n){if(t)for(let s of Object.keys(t))s.slice(0,10)<e&&!n?.has(s)&&delete t[s]}function Vo(t,e,n){let s=e.move||0,r=(t.w+s+7)%7;if(r===6||e.start==null)return;let o=Cn(Cn(zt(t.start,s),n),e.from||""),i=e.date||Bs(o,r);if(i<o||jn(i)!==r)return;if(e.skip?.length){let c=new Set(e.skip);for(;c.has(i);){if(e.date)return;i=zt(i,7)}}let a=zt(i,-s);if(!(!e.independent&&t.end&&a>=t.end||e.until&&i>=e.until))return a}function $o(t,e){if(e<=t.start)return;let n=Object.keys(t.times).filter(s=>s<=e).sort().at(-1);if(!n)throw new Error("Missing recurring class time");t.times[e]=t.times[n],jt(t.times,e),t.start=e}function Ko(t,e,n){jt(t.marks,e,n),jt(t.special,e);for(let r of[t.videoMarks,t.notes,t.memoLog,t.handled])jt(r,e);if(t.alerts&&(t.alerts=t.alerts.filter(r=>r.date&&r.date<e||r.until&&r.until<=e?!1:(r.skip&&(r.skip=r.skip.filter(o=>o>=e)),!0))),t.start>=e)return!0;let s=[...n||[]];if(t.withdrawn)s.push(...Object.keys(t.marks));else if(t.camp){if(t.camp.dates=t.camp.dates.filter(r=>r>=e||n?.has(r)),!t.camp.dates.length)return!1;s.push(t.camp.dates[0]),t.w=jn(t.camp.dates[0])}else{let r=Bs(Cn(e,t.start),t.w),o=!t.once&&(!t.end||r<t.end);o&&s.push(r),t.alerts&&(t.alerts=t.alerts.filter(i=>{if(i.kind!=="video")return o;let a=Vo(t,i,e);return a?(!i.date&&i.move&&i.move<0&&zt(t.start,i.move)<e&&(!i.from||i.from<e)&&(i.from=e),s.push(a),!0):!1})),!s.length&&(Object.keys(t.videoMarks||{}).length||Object.keys(t.marks).length)&&s.push(r)}return s.length?($o(t,s.sort()[0]),!0):!1}function Vt(t,e){let n=new Map;t.bookings=t.bookings.filter(r=>r.date>=e);for(let r of t.bookings)r.from>=e||(n.has(r.id)||n.set(r.id,new Set),n.get(r.id).add(r.from));t.db=t.db.filter(r=>Ko(r,e,n.get(r.id)));let s=new Set(t.db.map(r=>r.id));if(t.bookings.some(r=>!s.has(r.id)))throw new Error("Retained makeup lost its class");if(t.pastCourses){t.pastCourses=t.pastCourses.filter(r=>r.day>=e);for(let r of t.pastCourses){r.bookings=r.bookings.filter(o=>o.date>=e);for(let o of r.rows){let i=new Set(r.bookings.filter(a=>a.id===o.id).map(a=>a.from));jt(o.marks,e,i);for(let a of[o.notes,o.memoLog,o.videoMarks,o.handled,o.special])jt(a,e);o.alerts&&(o.alerts=o.alerts.filter(a=>(!a.date||a.date>=e)&&(!a.until||a.until>e)))}}}if(t.originals){for(let r of t.originals)if(r.asOf<e)for(let o of r.entries)t.db.some(i=>i.id===o.id&&i.sub===r.sub&&!i.withdrawn&&(!i.end||i.end>=e))||(o.name="\uBCF4\uAD00 \uAE30\uAC04 \uB9CC\uB8CC",delete o.tag)}if(t.roomPlans){let r=new Map;for(let o of t.roomPlans)!o.draft&&!o.once&&o.from<e&&o.from>(r.get(o.sub)||"")&&r.set(o.sub,o.from);t.roomPlans=t.roomPlans.filter(o=>o.from>=e||!o.once&&!o.draft&&r.get(o.sub)===o.from);for(let o of t.roomPlans){for(let i of o.days)i.seats=i.seats.filter(([a])=>s.has(a));o.moves=o.moves.filter(i=>s.has(i.id))}}if(t.separateStudents){let r=new Set(t.db.map(o=>o.studentKey));t.separateStudents=t.separateStudents.filter(([o,i])=>r.has(o)&&r.has(i)),t.separateStudents.length||delete t.separateStudents}if(t.enrollmentEvents&&(t.enrollmentEvents=t.enrollmentEvents.filter(r=>r.day>=e)),t.lessonUpdates&&(t.lessonUpdates=t.lessonUpdates.filter(r=>s.has(r.id)&&r.date>=e)),t.holidayOpenDays&&(t.holidayOpenDays=t.holidayOpenDays.filter(r=>r>=e)),t.closures&&(t.closures=t.closures.filter(r=>r.end>=e)),t.camps){let r=new Set(t.db.map(i=>i.camp?.key)),o=Date.parse(e)-9*36e5;t.camps=t.camps.filter(i=>!r.has(i.id)&&(i.to<e||i.ended&&i.ended<=e)?!1:(i.from<e&&i.to>=e&&(!i.ended||i.ended>e)&&(i.from=e),i.changes=i.changes.filter(a=>a.ts>=o),!0))}return t}async function Mn(t,e,n){if(e.retained_from>=n)return!0;let s=await bt(t,e);if(!s)return!1;let r=Vt(s.data,n);return await Ps(t,e.id,n),!!await Wt(t,e,s,r,{now:Date.now(),cutoff:n})}async function cn(t){let e=Re();await t.prepare("DELETE FROM schedule_reviews WHERE updated<?").bind(Date.parse(e+"T00:00:00+09:00")).run();let n=await t.prepare("SELECT id FROM schools WHERE retained_from<? ORDER BY retained_from,id LIMIT 8").bind(e).all();for(let{id:s}of n.results){let r=await t.prepare("SELECT id,rev,book,retained_from,packed_bytes,last_edit FROM schools WHERE id=? AND retained_from<?").bind(s,e).first();if(r)try{await Mn(t,r,e)}catch{console.error("Rollbook retention incomplete; will retry")}}}async function $t(t){let e=Re(),n=await t.prepare("SELECT 1 FROM schools WHERE retained_from<? LIMIT 1").bind(e).first();return{from:e,ready:!n}}var ae=()=>crypto.randomUUID(),Fn=["\uC601\uC5B4 \uB7A9\uC2E4","\uC218\uD559","\uB9AC\uB4DC\uC778","\uAE30\uD0C0"];function Wn(){return{db:[],settings:Fn.map(t=>({name:t,limit:0,duration:t===Fn[0]?50:60,open:780,close:1140})),bookings:[]}}var L=(t,e)=>g.number().int().min(t).max(e),pe=L(1,2147483647),Ee=L(0,1439),Zs=L(1,720),ge=L(0,30),Js=L(1,2147483647),Zo=g.discriminatedUnion("kind",[g.object({kind:g.literal("add"),name:g.string().max(80)}).strict(),g.object({kind:g.literal("rename"),sub:ge,name:g.string().max(80)}).strict(),g.object({kind:g.literal("remove"),sub:ge}).strict(),g.object({kind:g.literal("restore"),sub:ge}).strict()]),H=g.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(t=>{let e=Date.parse(t);return Number.isFinite(e)&&new Date(e).toISOString().slice(0,10)===t&&t>="1900-01-01"&&t<"2201-01-01"}),he=g.string().trim().min(1).max(60),Jo=g.object({start:H,end:H,label:he,sub:ge.optional()}).strict().refine(t=>t.end>=t.start),Hn=g.array(Jo).max(1e3),zn=g.array(H).max(1e3).refine(t=>new Set(t).size===t.length),Vn=g.object({c:L(0,9),y:L(0,1e3),h:L(1,10)}).strict(),Ge=g.string().regex(/^[a-zA-Z0-9_-]{1,100}$/),Xo=g.object({id:Ge,kind:g.enum(["check","video","task"]),start:Ee.nullish(),offset:L(-720,720),text:g.string().max(500),sound:g.boolean(),date:H.nullish(),from:H.optional(),until:H.optional(),skip:g.array(H).max(200).optional(),noNotify:g.literal(!0).optional(),move:L(-6,6).optional(),independent:g.literal(!0).optional()}).strict(),Xs=g.array(L(0,6)).min(1).max(7).refine(t=>new Set(t).size===t.length),pn=L(1,1440),Yo=g.object({days:Xs,start:Ee,length:pn,limit:L(0,500)}).strict(),Ys=g.object({title:he,teacher:g.string().trim().max(30),sub:ge,from:H,to:H,slots:g.array(Yo).min(1).max(20),makeup:g.enum(["none","period","open"])}).strict(),Go=g.object({key:g.string().uuid(),slot:L(0,19),dates:g.array(H).min(1).max(366),mode:g.enum(["keep","skip","move"]),time:Ee.optional(),guest:g.literal(!0).optional()}).strict(),qo=g.union([g.object({id:pe}).strict(),g.object({name:he.max(20),tag:he.max(16).optional()}).strict()]),Qo=g.discriminatedUnion("kind",[g.object({kind:g.literal("create"),info:Ys}).strict(),g.object({kind:g.literal("correct"),key:g.string().uuid(),title:he,teacher:g.string().trim().max(30),sub:ge}).strict(),g.object({kind:g.literal("limit"),key:g.string().uuid(),slot:L(0,19),limit:L(0,500)}).strict(),g.object({kind:g.literal("assign"),key:g.string().uuid(),slot:L(0,19),from:H,to:H,days:Xs,members:g.array(qo).min(1).max(200),mode:g.enum(["keep","skip","move"]),time:Ee.optional()}).strict(),g.object({kind:g.literal("leave"),key:g.string().uuid(),id:pe,from:H}).strict(),g.object({kind:g.literal("end"),key:g.string().uuid(),from:H}).strict(),g.object({kind:g.literal("delete"),key:g.string().uuid()}).strict()]),Jt=g.object({camp:Go.optional(),id:pe,name:he,tag:g.string().trim().min(1).max(16).optional(),sub:ge,w:L(0,6),duration:pn,once:g.boolean().optional(),start:H,end:H.nullish(),times:g.record(H,Ee),special:g.record(H,Ee),marks:g.record(H,g.enum(["p","x","o","n"])),videoMarks:g.record(H,g.enum(["p","x"])).optional(),countDay:L(1,31).optional(),studentKey:g.string().uuid().optional(),family:g.string().max(160).optional(),tint:L(0,5).optional(),alerts:g.array(Xo).max(200).optional(),handled:g.record(g.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}_[a-zA-Z0-9_-]+$/),g.union([L(0,1450),g.literal("done")])).optional(),notes:g.record(H,g.string().trim().min(1).max(350)).optional(),memoLog:g.record(H,g.object({raw:g.string().max(350),ts:L(0,Number.MAX_SAFE_INTEGER)}).strict()).optional(),source:Vn.extend({cells:g.array(Vn).min(1).max(12)}).optional(),withdrawn:g.literal(!0).optional(),estimated:g.boolean().optional(),provisional:g.boolean().optional(),unknown:g.boolean().optional()}).strict(),Xn=g.object({id:pe,from:H,date:H,start:Ee,name:he,sub:ge,length:pn}).strict(),ln=g.object({name:he.max(20),limit:L(0,500),duration:Zs,open:Ee,close:L(1,1440)}).strict(),$n=g.object({row:Jt,bookings:g.array(Xn)}).strict().refine(t=>!!t.row.camp||t.row.duration<=720&&t.bookings.every(e=>e.length<=720)),ei=g.object({id:pe,before:$n.nullable(),after:$n.nullable()}).strict(),ti=g.object({sub:ge,before:ln,after:ln}).strict(),Kn=g.array(g.object({w:L(0,6),room:Ge.nullable(),version:g.string().uuid().optional()}).strict()).max(7),ni=g.object({rows:g.array(ei).max(4e3),rooms:g.array(ti).max(31),closures:g.object({before:Hn,after:Hn}).strict().optional(),holidayOpenDays:g.object({before:zn,after:zn}).strict().optional(),initial:g.boolean().optional(),roomChoices:Kn.optional(),enroll:g.object({group:g.string().max(160),link:pe.nullable(),roomChoices:Kn.optional()}).strict().optional()}).strict(),ke=g.string().uuid(),si=g.object({key:Ge,name:he.max(30),tone:L(0,7),limit:L(0,500)}).strict(),ri=g.object({w:L(0,6),rooms:g.array(si).max(100),seats:g.array(g.tuple([pe,Ge,Ge])).max(1e4)}).strict(),oi=g.object({id:pe,token:Ge,w:L(0,6),time:Ee,was:Ee,length:Zs}).strict(),Gs=g.object({sub:ge,from:H,once:g.boolean(),days:g.array(ri).length(7),moves:g.array(oi).max(2e3),draft:g.boolean(),version:ke.optional(),base:ke.optional()}).strict().refine(t=>{if(!t.draft&&(t.moves.length||t.base)||new Set(t.days.map(n=>n.w)).size!==7||new Set(t.moves.map(n=>n.id)).size!==t.moves.length)return!1;let e=new Set;return t.days.every(n=>{let s=new Set(n.rooms.map(r=>r.key));if(s.size!==n.rooms.length||new Set(n.rooms.map(r=>r.name.normalize("NFC"))).size!==n.rooms.length)return!1;for(let[r,o]of n.seats){if(!s.has(o)||e.has(r))return!1;e.add(r)}return!0})}),ii=g.discriminatedUnion("mode",[g.object({mode:g.literal("pin"),sub:ge}).strict(),g.object({mode:g.literal("discard"),sub:ge}).strict(),g.object({mode:g.enum(["draft","publish"]),plan:Gs}).strict()]),un=g.array(Gs).max(3e3).refine(t=>new Set(t.map(e=>e.sub+"/"+(e.draft?"draft":e.from+"/"+e.once))).size===t.length),qs=g.object({sub:ge,title:he,asOf:H,imported:g.boolean(),entries:g.array(g.object({id:pe,w:L(0,6),name:he,tag:he.optional(),time:Ee,length:pn,cells:g.array(Vn).max(12).optional(),ended:g.boolean().optional(),pending:g.boolean().optional(),column:L(0,100),label:he.optional()}).strict()).min(1).max(1e4)}).strict(),ai=g.array(qs).max(31).refine(t=>new Set(t.map(e=>e.sub)).size===t.length),Qs=g.object({key:ke,sub:ge,title:he,day:H,kept:g.boolean(),rows:g.array(Jt).min(1).max(1e4),bookings:g.array(Xn)}).strict().refine(t=>t.rows.every(e=>e.sub===t.sub&&!e.camp)&&t.bookings.every(e=>e.sub===t.sub)),ci=g.array(Qs).max(1e4).refine(t=>new Set(t.map(e=>e.key)).size===t.length);function vt(t,e,n=J()){if(t.originals?.some(a=>a.sub===e)||!t.settings[e])return;let s=t.db.filter(a=>a.sub===e&&!a.camp&&!a.once&&!a.withdrawn),r=s.some(a=>a.source),o=t.roomPlans?.filter(a=>a.sub===e&&!a.once&&!a.draft&&a.from<=n).sort((a,c)=>c.from.localeCompare(a.from))[0],i=s.filter(a=>r?!!a.source:ee(a,re(n,a.w))).map(a=>{let c=o?.days.find(h=>h.w===a.w),l=c?.seats.find(([h,,b])=>h===a.id&&b===Ve(a)),y=l?c.rooms.findIndex(h=>h.key===l[1]):-1,u=a.source?.cells||(a.source?[{h:a.source.h,y:a.source.y,c:a.source.c}]:void 0);return{id:a.id,w:a.w,name:a.name,tag:a.tag,ended:!!a.end,pending:a.provisional,time:Math.max(0,ue({...a,special:{}},re(a.start>n?a.start:n,a.w))),length:a.duration,cells:u?.map(h=>({h:h.h,y:h.y,c:h.c})),column:y+1,label:y>=0?c.rooms[y].name:void 0}});i.length&&(t.originals??=[]).push(qs.parse({sub:e,title:t.settings[e].name,asOf:n,imported:r,entries:i}))}function er(t,e){Object.keys(t.times).some(n=>n>e&&n>J())&&_(422,"\uC774\uD6C4\uC5D0 \uC608\uC57D\uB41C \uB4F1\uC6D0 \uC2DC\uAC04\uC774 \uC788\uC5B4\uC694. \uC608\uC57D\uC744 \uD655\uC778\uD55C \uB4A4 \uD574\uB2F9 \uB0A0\uC9DC\uBD80\uD130 \uBCC0\uACBD\uD574 \uC8FC\uC138\uC694.")}function di(t,e,n){if(e.once||e.camp||e.withdrawn)return;let s=e.times;n&&(e.end!==n.end&&n.end&&er(e,n.end),Object.keys(s).filter(o=>o>J()&&n.times[o]===void 0).some(o=>Object.keys({...s,...n.times}).some(i=>i<o&&s[i]!==n.times[i])||t.roomPlans?.some(i=>!i.draft&&!i.once&&i.sub===e.sub&&re(i.from,e.w)===o))&&_(422,"\uC608\uC57D\uB41C \uC2DC\uAC04\uC740 \uC9C0\uC6B8 \uC218 \uC5C6\uC5B4\uC694. \uC0C8\uB85C\uACE0\uCE68 \uD6C4 \uD574\uB2F9 \uB0A0\uC9DC\uC5D0\uC11C \uBCC0\uACBD\uD574 \uC8FC\uC138\uC694."),e.name===n.name&&e.tag===n.tag&&e.duration===n.duration&&e.w===n.w&&e.end===n.end&&te(e.times,n.times)&&te(e.source,n.source))||vt(t,e.sub)}var Ae={stamp:ke},li=g.discriminatedUnion("kind",[g.object({kind:g.literal("correctSubject"),sub:ge}).strict(),g.object({kind:g.literal("removeEnrollment")}).strict(),g.object({kind:g.literal("rename"),name:he.max(20),tag:g.string().trim().max(16).optional()}).strict(),g.object({kind:g.literal("erasePast"),key:ke,confirm:g.literal(!0)}).strict(),g.object({kind:g.literal("withdraw"),keep:g.boolean()}).strict(),g.object({kind:g.literal("link"),other:pe}).strict(),g.object({kind:g.literal("separate"),other:pe}).strict(),g.object({kind:g.literal("unseparate"),other:pe}).strict(),g.object({kind:g.literal("finish"),from:H,waive:g.literal(!0).optional()}).strict(),g.object({kind:g.literal("endWeekday"),from:H}).strict(),g.object({kind:g.literal("countDay"),day:L(1,31)}).strict()]),ui=g.discriminatedUnion("kind",[g.object({kind:g.literal("week"),from:H,days:g.array(L(0,6)).min(1).max(7),time:Ee.optional(),allTime:g.literal(!0).optional(),roomChoices:Kn.optional()}).strict(),g.object({kind:g.literal("video"),from:H,to:H,time:Ee,repeat:g.boolean(),ruleId:Ge.optional()}).strict()]),fi=g.discriminatedUnion("kind",[g.object({kind:g.literal("time"),time:Ee}).strict(),g.object({kind:g.literal("cancel")}).strict()]),mi=g.discriminatedUnion("action",[g.object({action:g.literal("read"),rev:L(0,Number.MAX_SAFE_INTEGER).optional(),stamp:ke.optional(),partial:g.boolean().optional()}).strict(),g.object({action:g.literal("classrooms"),...Ae,rev:L(0,Number.MAX_SAFE_INTEGER),change:ii}).strict(),g.object({action:g.literal("catalog"),...Ae,rev:L(0,Number.MAX_SAFE_INTEGER),change:Zo}).strict(),g.object({action:g.literal("camp"),...Ae,rev:L(0,Number.MAX_SAFE_INTEGER),confirm:g.boolean(),change:Qo}).strict(),g.object({action:g.literal("save"),...Ae,delta:ni,clientRev:L(0,Number.MAX_SAFE_INTEGER).optional()}).strict(),g.object({action:g.literal("student"),...Ae,rev:L(0,Number.MAX_SAFE_INTEGER),id:pe,change:li}).strict(),g.object({action:g.literal("memoSchedule"),...Ae,rev:L(0,Number.MAX_SAFE_INTEGER),id:pe,confirm:g.boolean(),change:ui}).strict(),g.object({action:g.literal("assignVideo"),...Ae,rev:L(0,Number.MAX_SAFE_INTEGER),id:pe,day:H,time:Ee,repeat:g.boolean()}).strict(),g.object({action:g.literal("editVideo"),...Ae,rev:L(0,Number.MAX_SAFE_INTEGER),id:pe,ruleId:Ge,day:H,repeat:g.boolean(),change:fi}).strict(),g.object({action:g.literal("team"),...Ae}).strict(),g.object({action:g.literal("assign"),...Ae,target:ke,prior:ke,mask:Js}).strict(),g.object({action:g.literal("remove"),...Ae,target:ke,prior:ke}).strict()]),fn=class extends Error{status;constructor(e,n){super(n),this.status=e}};function _(t,e){throw new fn(t,e)}function P(){return _(403,"\uC774 \uACC4\uC815\uC5D0\uB294 \uAD8C\uD55C\uC774 \uC5C6\uC5B4\uC694. \uC6D0\uC7A5\uB2D8\uAED8 \uC544\uC774\uB514\uC640 \uB2F4\uB2F9 \uACFC\uBAA9\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.")}function le(){return _(409,"\uAC19\uC740 \uAE30\uB85D\uC774 \uB2E4\uB978 \uAE30\uAE30\uC5D0\uC11C \uBC14\uB00C\uC5C8\uC5B4\uC694. \uCD5C\uC2E0 \uB0B4\uC6A9\uC744 \uD655\uC778\uD558\uACE0 \uB2E4\uC2DC \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.")}function q(){return _(422,"\uC785\uB825\uD55C \uAE30\uB85D\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694. \uBCC0\uACBD \uB0B4\uC6A9\uC740 \uC800\uC7A5\uB418\uC9C0 \uC54A\uC558\uC5B4\uC694.")}var W=t=>t.role==="director",z=(t,e)=>!!(t.mask&1<<e);function Yn(t){return t.settings.reduce((e,n,s)=>t.removedSubjects?.includes(s)?e:e|1<<s,0)}function Zt(t,e){let n=Yn(e);return{...t,mask:W(t)?n:t.mask&n}}async function tr(t,e,n){let s=await t.prepare("SELECT book FROM schools WHERE id=? AND active=1").bind(e).first();return s||P(),(Yn(JSON.parse(s.book))&n)!==n&&_(422,"\uC0AC\uC6A9 \uC911\uC778 \uACFC\uBAA9\uB9CC \uC120\uD0DD\uD574 \uC8FC\uC138\uC694. \uACFC\uBAA9 \uBAA9\uB85D\uC744 \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694."),n}var pi=(t,e)=>e===0&&t==="\uC601\uC5B4 \uB7A9\uC2E4"?"\uC601\uC5B4":t;async function hi(t,e,n,s){W(n)||P();let r=e.settings.map((a,c)=>pi(a.name,c)),o=new Set(e.removedSubjects||[]),i=s.kind==="add"?r.length:s.sub;if(s.kind!=="add"&&(!e.settings[i]||o.has(i)!==(s.kind==="restore"))&&le(),s.kind==="remove")r.length-o.size<=1&&_(422,"\uACFC\uBAA9\uC740 \uD55C \uAC1C \uC774\uC0C1 \uB0A8\uACA8 \uC8FC\uC138\uC694."),(e.db.some(c=>c.sub===i)||e.bookings.some(c=>c.sub===i)||e.camps?.some(c=>c.sub===i)||e.closures?.some(c=>c.sub===i))&&_(422,"\uC774 \uACFC\uBAA9\uC5D0 \uC5F0\uACB0\uB41C \uC218\uC5C5, \uD2B9\uAC15, \uBCF4\uAC15 \uB610\uB294 \uD734\uC6D0\uC77C\uC774 \uC788\uC5B4\uC694. \uAE30\uB85D\uC744 \uBCF4\uD638\uD558\uAE30 \uC704\uD574 \uC0AD\uC81C\uD560 \uC218 \uC5C6\uC5B4\uC694."),await t.prepare("SELECT id FROM members WHERE school=? AND role='teacher' AND (mask & ?)<>0 LIMIT 1").bind(n.school,1<<i).first()&&_(422,"\uB2F4\uB2F9 \uC120\uC0DD\uB2D8\uC774 \uC788\uC5B4\uC694. \uD559\uC6D0 \uAD00\uB9AC\uC5D0\uC11C \uC120\uC0DD\uB2D8\uC758 \uB2F4\uB2F9 \uACFC\uBAA9\uC744 \uBA3C\uC800 \uBCC0\uACBD\uD574 \uC8FC\uC138\uC694."),o.add(i);else if(s.kind==="restore")o.delete(i);else{let a=s.name.normalize("NFKC").trim().replace(/\s+/g," ");/^[가-힣A-Za-z0-9][가-힣A-Za-z0-9 ·+()._/-]{0,19}$/.test(a)||_(422,"\uACFC\uBAA9\uBA85\uC740 \uD55C\uAE00, \uC601\uBB38, \uC22B\uC790\uB85C \uC2DC\uC791\uD558\uB294 20\uC790 \uC774\uB0B4\uB85C \uC785\uB825\uD574 \uC8FC\uC138\uC694.");let c=y=>y.replace(/\s/g,"").toLowerCase();["\uC804\uCCB4","\uC804\uCCB4\uACFC\uBAA9","\uC601\uC5B4\uB7A9\uC2E4"].includes(c(a))&&_(422,"\uB2E4\uB978 \uACFC\uBAA9\uBA85\uC744 \uC785\uB825\uD574 \uC8FC\uC138\uC694. \uC601\uC5B4 \uB7A9\uC2E4\uC740 \u2018\uC601\uC5B4\u2019\uB85C \uD45C\uC2DC\uD574\uC694.");let l=r.findIndex((y,u)=>u!==i&&c(y)===c(a));l>=0&&_(422,o.has(l)?"\uC0AD\uC81C\uD55C \uACFC\uBAA9\uC5D0 \uAC19\uC740 \uC774\uB984\uC774 \uC788\uC5B4\uC694. \uBAA9\uB85D\uC5D0\uC11C \uBCF5\uC6D0\uD574 \uC8FC\uC138\uC694.":"\uAC19\uC740 \uC774\uB984\uC758 \uACFC\uBAA9\uC774 \uC788\uC5B4\uC694."),s.kind==="add"?(r.length>=31&&_(422,"\uACFC\uBAA9\uC740 \uC0AD\uC81C\uD55C \uACFC\uBAA9\uC744 \uD3EC\uD568\uD574 31\uAC1C\uAE4C\uC9C0 \uAD00\uB9AC\uD560 \uC218 \uC788\uC5B4\uC694. \uC0AD\uC81C\uD55C \uACFC\uBAA9\uC744 \uBCF5\uC6D0\uD574 \uC774\uB984\uC744 \uBCC0\uACBD\uD574 \uC8FC\uC138\uC694."),e.settings.push({name:a,limit:0,duration:60,open:780,close:1140})):e.settings[i].name=i===0&&a==="\uC601\uC5B4"?Fn[0]:a}o.size?e.removedSubjects=[...o]:delete e.removedSubjects}var In=(t,e)=>W(t)?e.sub===void 0:e.sub!==void 0&&z(t,e.sub),te=(t,e)=>JSON.stringify(t)===JSON.stringify(e),gi="INSERT INTO members(id,email,uid,school,role,mask,label,stamp,created) VALUES(?,?,?,?,?,?,?,?,?)";async function yi(t,e){return W(e)||P(),{staff:(await t.prepare("SELECT m.id,m.label,COALESCE(l.handle,m.email) AS email,m.mask,m.stamp,COALESCE(l.seen,m.uid IS NOT NULL) AS joined,l.handle FROM members m LEFT JOIN logins l ON l.member=m.id WHERE m.school=? AND m.role='teacher' ORDER BY created").bind(e.school).all()).results}}function Ln(t,e,n,s=Wn(),r){let o={stamp:t.stamp,school:e.label,role:t.role,host:!1,mask:t.mask,label:t.label,email:t.email,rev:e.rev,updated:e.updated,retainedFrom:e.retained_from};if(n)return{...o,same:!0};t=Zt(t,s),o.mask=t.mask;let i=Wn().settings,a;if(W(t)){let h=new Map;for(let b of s.db)b.studentKey&&ve(b,J())&&(h.has(b.studentKey)||h.set(b.studentKey,new Set),h.get(b.studentKey).add(b.sub));a=(s.enrollmentEvents||[]).map(({studentKey:b,...k})=>({...k,current:b?[...h.get(b)||[]].sort():k.kind==="exit"?[]:null}))}let c=Ti(s,t,J()),l=W(t)?void 0:c,y=W(t)?c:void 0,u=s.lessonUpdates?.filter(h=>z(t,h.sub));return{...o,separateStudents:W(t)?s.separateStudents:void 0,originals:W(t)?s.originals:void 0,pastCourses:W(t)?s.pastCourses:void 0,roomPlans:s.roomPlans?.filter(h=>z(t,h.sub)&&(!h.draft||W(t))),removedSubjects:W(t)?s.removedSubjects:void 0,camps:s.camps?.filter(h=>z(t,h.sub)).map(h=>W(t)?h:{...h,changes:h.changes.filter(b=>!b.directorOnly)}),enrollmentEvents:a,welcomeTasks:l,directorWelcome:y,lessonUpdates:u,used:W(t)?Rn(r||e.packed_bytes):void 0,book:{closures:(s.closures||[]).filter(h=>h.sub===void 0||z(t,h.sub)),holidayOpenDays:s.holidayOpenDays||[],db:s.db.filter(h=>z(t,h.sub)),bookings:s.bookings.filter(h=>z(t,h.sub)),settings:s.settings.map((h,b)=>W(t)||z(t,b)?h:i[b]||{...i[3],name:""})}}}var ee=(t,e)=>t.camp?t.camp.dates.includes(e):t.start<=e&&(!t.end||t.end>e)&&new Date(e).getUTCDay()===t.w;function ue(t,e){let n=Object.keys(t.times).filter(s=>s<=e).sort().at(-1);return t.special[e]??(n?t.times[n]:-1)}function ie(t,e){return t.id===e.id?!0:t.studentKey&&e.studentKey?t.studentKey===e.studentKey:t.tag||e.tag?t.name===e.name&&!!t.tag&&t.tag===e.tag:t.name===e.name}function wi(t){if(t.initial||t.rooms.length||t.closures||t.holidayOpenDays)return;let e=new Set;for(let{before:n,after:s}of t.rows){if(!n||!s)return;let{marks:r,notes:o,memoLog:i,handled:a,videoMarks:c,...l}=n.row,{marks:y,notes:u,memoLog:h,handled:b,videoMarks:k,...f}=s.row;if(!te(l,f))return;for(let w of[...Object.keys(r),...Object.keys(y)])r[w]!==y[w]&&e.add(w);if(!te(n.bookings,s.bookings))for(let w of[...n.bookings,...s.bookings])e.add(w.date)}return e}function qe(t,e,n){if(!(e.once||!t.camps?.length))return t.db.find(s=>s.camp&&s.camp.mode!=="keep"&&s.sub===e.sub&&ie(s,e)&&s.camp.dates.includes(n)&&!Q(t,e.sub,n))?.camp}function Pn(t,e){let n=[];for(let s=t.from;s<=t.to;s=ce(s,1))t.slots[e].days.includes(_e(s))&&n.push(s);return n}function bi(t,e){let n=new Map,s=J(),r=new Map(e.db.filter(o=>o.camp).map(o=>[o.id,new Set(o.camp.dates)]));for(let o of t.db)if(!(!o.camp||o.camp.mode==="keep"))for(let i of o.camp.dates)i<s||r.get(o.id)?.has(i)||Q(t,o.sub,i)||(n.has(i)||n.set(i,[]),n.get(i).push(o));return n}function ki(t,e,n,s){if(!t.camps?.length&&!s?.size)return;let r=new Map,o=new Map(t.db.map(l=>[l.id,l])),i=new Map((t.camps||[]).map(l=>[l.id,l])),a=[],c=[];for(let l of t.db)if(!l.withdrawn){if(!l.camp){a.push(l);for(let y of fe(l))y.kind==="video"&&y.start!=null&&c.push({r:l,a:y});continue}for(let y of l.camp.dates)n&&!n.has(y)||Q(t,l.sub,y)||(r.has(y)||r.set(y,[]),r.get(y).push(l))}for(let l of s?.keys()||[])r.has(l)||r.set(l,[]);for(let[l,y]of r){let u=[],h=new Map;for(let b of y){let k=b.camp,f=i.get(k.key)?.slots[k.slot];f||q();let w=k.key+"/"+k.slot,d=(h.get(w)||0)+1;h.set(w,d),f.limit&&d>f.limit&&_(422,l+" \uD2B9\uAC15 \uC815\uC6D0 "+f.limit+"\uBA85\uC744 \uB118\uC5B4\uC694. \uC778\uC6D0\uC774\uB098 \uC815\uC6D0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),y.some(p=>p!==b&&p.camp.key===k.key&&p.camp.slot===k.slot&&ie(p,b))&&_(422,l+" \uAC19\uC740 \uD559\uC0DD\uC774 \uC774\uBBF8 \uC774 \uC2DC\uAC04\uC5D0 \uBC30\uC815\uB418\uC5B4 \uC788\uC5B4\uC694."),u.push({r:b,start:f.start,end:f.start+f.length,kind:"\uD2B9\uAC15",changed:!0})}for(let b of a){if(!ee(b,l)||Q(t,b.sub,l))continue;let k=b.once?[]:y.filter(p=>p.sub===b.sub&&p.camp.mode!=="keep"&&ie(b,p));k.length>1&&_(422,l+" \uC815\uADDC\uC218\uC5C5 \uC870\uC815\uC774 \uC911\uBCF5\uB3FC\uC694. \uD55C \uC2DC\uAC04\uB300\uC5D0\uC11C\uB9CC \uC870\uC815\uD574 \uC8FC\uC138\uC694.");let f=k[0]?.camp;if(f?.mode==="skip"){b.marks[l]&&_(422,l+" \uC815\uADDC\uC218\uC5C5\uC5D0 \uC774\uBBF8 \uCD9C\uACB0\uC774 \uC788\uC5B4 \uC26C\uB294 \uB0A0\uB85C \uBC14\uAFC0 \uC218 \uC5C6\uC5B4\uC694.");continue}if(["x","o","n"].includes(b.marks[l]))continue;let w=f?.time??ue(b,l);f&&w+b.duration>1440&&_(422,l+" \uC815\uADDC\uC218\uC5C5 \uC885\uB8CC \uC2DC\uAC04\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let d=!b.once&&s?.get(l)?.some(p=>p.sub===b.sub&&ie(b,p));u.push({r:b,start:w,end:w+b.duration,kind:d?"\uBCF5\uADC0\uD560 \uC815\uADDC\uC218\uC5C5":"\uC218\uC5C5",changed:!!f||!!d})}for(let b of t.bookings)b.date===l&&o.has(b.id)&&u.push({r:o.get(b.id),start:b.start,end:b.start+b.length,kind:"\uBCF4\uAC15",changed:!1});for(let b of u){if(!b.changed)continue;let k=t.settings[b.r.sub].limit,f=(z(e,b.r.sub)?b.r.name+(b.r.tag?" ("+b.r.tag+")":"")+" \xB7 ":"")+(b.kind==="\uBCF5\uADC0\uD560 \uC815\uADDC\uC218\uC5C5"?"\uC6D0\uB798 \uC2DC\uAC04\uC73C\uB85C \uB3CC\uC544\uAC08 \uC815\uADDC\uC218\uC5C5\uC774 ":""),w=[];for(let d of u)d!==b&&(d.r.provisional&&d.r.special[l]===void 0&&(ie(d.r,b.r)||k&&d.r.sub===b.r.sub)&&_(422,l+" \uC2DC\uAC04\uC774 \uC815\uD574\uC9C0\uC9C0 \uC54A\uC740 \uC218\uC5C5\uC774 \uC788\uC5B4\uC694. \uBA3C\uC800 \uC2DC\uAC04\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),!(d.end<=b.start||b.end<=d.start)&&(ie(d.r,b.r)&&_(422,l+" "+f+(d.kind==="\uC218\uC5C5"?"\uAE30\uC874 \uC218\uC5C5":d.kind)+"\uACFC \uC2DC\uAC04\uC774 \uACB9\uCCD0\uC694. \uB0A0\uC9DC\uB098 \uC815\uADDC\uC218\uC5C5 \uC870\uC815\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),k&&d.r.sub===b.r.sub&&(d.kind==="\uBCF4\uAC15"||!["x","o","n"].includes(d.r.marks[l]))&&w.push([Math.max(b.start,d.start),1],[Math.min(b.end,d.end),-1])));for(let{r:d,a:p}of c)if(p.start>=b.start&&p.start<b.end&&ie(d,b.r)&&!Q(t,d.sub,l)&&we(d,p,l)){if(b.kind==="\uBCF5\uADC0\uD560 \uC815\uADDC\uC218\uC5C5"&&mn(d,b.r))continue;_(422,l+" "+f+"\uD654\uC0C1\uC218\uC5C5 \uC2DC\uC791 \uC2DC\uAC04\uACFC \uACB9\uCCD0\uC694. \uB2E4\uB978 \uC2DC\uAC04\uC744 \uACE8\uB77C \uC8FC\uC138\uC694.")}if(k&&!["x","o","n"].includes(b.r.marks[l])){let d=1;for(let[,p]of w.sort((S,m)=>S[0]-m[0]||S[1]-m[1]))d+=p,d>k&&_(422,l+" \uAD50\uC2E4 \uC815\uC6D0 "+k+"\uBA85\uC744 \uB118\uC5B4\uC694. \uD2B9\uAC15\uACFC \uC815\uADDC\uC218\uC5C5 \uC778\uC6D0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.")}}}}function vi(t,e,n){let s=J(),r=n.kind==="create"?{...n.info,id:ae(),changes:[]}:t.camps?.find(u=>u.id===n.key);(!r||!z(e,r.sub)||!["teacher","director"].includes(e.role))&&P();let o=t.db.filter(u=>u.camp?.key===r.id),i=r.ended?ce(r.ended,-1):r.to,a="",c=0,l="",y="";if(n.kind==="create"){(r.to<r.from||r.to>ce(r.from,365))&&_(422,"\uD2B9\uAC15 \uAE30\uAC04\uC740 \uC2DC\uC791\uC77C\uBD80\uD130 \uCD5C\uB300 366\uC77C\uAE4C\uC9C0\uB85C \uC815\uD574 \uC8FC\uC138\uC694.");for(let[u,h]of r.slots.entries()){h.start+h.length>1440&&_(422,u+1+"\uBC88\uC9F8 \uC2DC\uAC04\uB300\uB294 \uB2F9\uC77C \uBC24 12\uC2DC\uAE4C\uC9C0 \uB9C8\uCE60 \uC218 \uC788\uC5B4\uC694.");let b=Pn(r,u).filter(k=>!Q(t,r.sub,k));b.length||_(422,u+1+"\uBC88\uC9F8 \uC2DC\uAC04\uB300\uC5D0 \uC218\uC5C5\uC77C\uC774 \uC5C6\uC5B4\uC694. \uC694\uC77C\uACFC \uD734\uC6D0\uC77C\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),r.slots.slice(0,u).some(k=>k.start===h.start&&b.some(f=>k.days.includes(_e(f))))&&_(422,"\uAC19\uC740 \uC694\uC77C\uC5D0 \uC2DC\uC791 \uC2DC\uAC04\uC774 \uC911\uBCF5\uB3FC\uC694."),c+=b.length}(t.camps??=[]).push(r),a="\uC2DC\uAC04\uD45C \uC0DD\uC131 \xB7 \uCD1D "+c+"\uD68C"}else if(n.kind==="correct"){if(W(e)||P(),z(e,n.sub)||_(422,"\uC0AC\uC6A9 \uC911\uC778 \uACFC\uBAA9\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."),r.sub!==n.sub){o.some(u=>u.camp.mode!=="keep")&&_(422,"\uC815\uADDC\uC218\uC5C5\uC744 \uC26C\uAC70\uB098 \uC2DC\uAC04\uC744 \uC870\uC815\uD55C \uBC30\uC815\uC774 \uC788\uC5B4\uC694. \uD574\uB2F9 \uBC30\uC815\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");for(let[u,h]of r.slots.entries())Pn(r,u).some(b=>!Q(t,n.sub,b))||_(422,u+1+"\uBC88\uC9F8 \uC2DC\uAC04\uB300\uC5D0 \uC218\uC5C5\uC77C\uC774 \uC5C6\uC5B4\uC694. \uC0C8 \uACFC\uBAA9\uC758 \uD734\uC6D0\uC77C\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");o.some(u=>u.camp.dates.some(h=>Q(t,u.sub,h)!==Q(t,n.sub,h)))&&_(422,"\uB450 \uACFC\uBAA9\uC758 \uD734\uC6D0\uC77C\uC774 \uB2EC\uB77C \uD559\uC0DD\uC758 \uD2B9\uAC15 \uB0A0\uC9DC\uAC00 \uB2EC\uB77C\uC838\uC694. \uD734\uC6D0\uC77C\uC774\uB098 \uBC30\uC815\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),rr(t,o,n.sub),r.sub=n.sub;for(let u of r.changes)u.directorOnly=!0}r.title=n.title,r.teacher=n.teacher,a="\uD2B9\uAC15 \uC774\uB984\xB7\uACFC\uBAA9\xB7\uB2F4\uB2F9 \uC815\uBCF4 \uC218\uC815"}else if(n.kind==="assign"){let u=r.slots[n.slot];(!u||i<s||n.from<r.from||n.to>i||n.to<n.from||n.days.some(w=>!u.days.includes(w))||n.mode==="move"!=(n.time!==void 0))&&q();let h=Pn(r,n.slot).filter(w=>n.from<=w&&w<=n.to&&n.days.includes(_e(w))),b=h.filter(w=>!Q(t,r.sub,w));b.length||_(422,"\uC120\uD0DD\uD55C \uAE30\uAC04\uC5D0 \uC218\uC5C5\uC77C\uC774 \uC5C6\uC5B4\uC694. \uC694\uC77C\uACFC \uD734\uC6D0\uC77C\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),l=b[0],y=b.at(-1),c=b.length;let k=Math.max(0,...t.db.map(w=>w.id))+1,f=[];for(let w of n.members){let d,p,S,m;if("id"in w){let R=t.db.find(E=>E.id===w.id);(!R||!z(e,R.sub)||R.withdrawn||!R.camp&&!ve(R,s))&&P(),d=R.name,p=R.tag,S=R.studentKey,m=R.camp?.guest}else d=w.name,p=w.tag,m=!0,t.db.some(R=>z(e,R.sub)&&!R.withdrawn&&(R.camp||ve(R,s))&&R.name===d&&(!p||(R.tag||"")===p))&&_(422,"\uAC19\uC740 \uC774\uB984\uC774 \uC788\uC5B4\uC694. \uBA85\uB2E8\uC5D0\uC11C \uC120\uD0DD\uD558\uAC70\uB098 \uB3D9\uBA85\uC774\uC778 \uAD6C\uBD84\uC744 \uCD94\uAC00\uD574 \uC8FC\uC138\uC694."),S=ae();let x=h[0],v={id:k++,name:d,tag:p,studentKey:S,sub:r.sub,once:!0,w:_e(x),start:x,end:ce(h.at(-1),1),times:{[x]:u.start},marks:{},special:{},duration:u.length,camp:{key:r.id,slot:n.slot,dates:h,mode:n.mode,time:n.time,guest:m}};if(n.mode!=="keep"){let R=t.db.filter(E=>!E.withdrawn&&!E.once&&E.sub===r.sub&&ie(E,v)&&b.some(T=>ee(E,T)));new Set(R.map(E=>E.studentKey||Qe(E))).size>1&&_(422,d+" \uD559\uC0DD\uC758 \uC815\uADDC\uC218\uC5C5\uC774 \uC5EC\uB7EC \uB4F1\uB85D\uC5D0 \uAC78\uCCD0 \uC788\uC5B4\uC694. \uB3D9\uBA85\uC774\uC778 \uAD6C\uBD84\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),R.length||_(422,d+" \uD559\uC0DD\uC740 \uD574\uB2F9 \uB0A0\uC9DC\uC5D0 \uC870\uC815\uD560 \uC815\uADDC\uC218\uC5C5\uC774 \uC5C6\uC5B4\uC694. \u2018\uADF8\uB300\uB85C \uC720\uC9C0\u2019\uB97C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."),R.some(E=>b.some(T=>ee(E,T)&&(E.marks[T]||E.special[T]!==void 0)))&&_(422,d+" \uD559\uC0DD\uC758 \uCD9C\uACB0 \uB610\uB294 \uAC1C\uBCC4 \uC2DC\uAC04 \uBCC0\uACBD\uC774 \uC774\uBBF8 \uC788\uC5B4\uC694. \uC815\uADDC\uC218\uC5C5\uC744 \uC720\uC9C0\uD558\uAC70\uB098 \uAE30\uAC04\uC744 \uBC14\uAFD4 \uC8FC\uC138\uC694.")}t.db.push(Jt.parse(v)),f.push(d)}a=f.slice(0,3).join(", ")+(f.length>3?" \uC678 "+(f.length-3)+"\uBA85":"")+" \uBC30\uC815 \xB7 "+l.slice(5)+"\uBD80\uD130 "+c+"\uD68C"+(n.mode==="skip"?" \xB7 \uC815\uADDC\uC218\uC5C5 \uD734\uAC15":n.mode==="move"?" \xB7 \uC815\uADDC \uC2DC\uAC04 \uC870\uC815":"")}else if(n.kind==="limit")(!r.slots[n.slot]||i<s)&&q(),r.slots[n.slot].limit=n.limit,a=n.limit?"\uC815\uC6D0 "+n.limit+"\uBA85\uC73C\uB85C \uBCC0\uACBD":"\uC815\uC6D0 \uC81C\uD55C \uD574\uC81C";else{let u=n.kind==="leave"?o.filter(b=>b.id===n.id):o;n.kind==="leave"&&!u.length&&le();let h=new Set;n.kind!=="delete"&&(n.from<r.from||n.from>i)&&q();for(let b of u){let k=b.camp.dates.filter(f=>n.kind!=="delete"&&f<n.from);(Object.keys(b.marks).some(f=>!k.includes(f))||t.bookings.some(f=>f.id===b.id&&!k.includes(f.from)))&&_(422,"\uCD9C\uACB0\uC774\uB098 \uBCF4\uAC15 \uAE30\uB85D\uC774 \uC788\uC5B4\uC694. \uAE30\uB85D\uC774 \uC788\uB294 \uB0A0\uC9DC \uB2E4\uC74C \uB0A0\uBD80\uD130 \uC885\uB8CC\uD574 \uC8FC\uC138\uC694."),n.kind==="end"&&r.makeup==="period"&&t.bookings.some(f=>f.id===b.id&&f.date>=n.from&&b.marks[f.from]==="x")&&_(422,"\uC885\uB8CC\uC77C \uC774\uD6C4\uC758 \uD2B9\uAC15 \uBCF4\uAC15 \uC608\uC57D\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),c+=b.camp.dates.length-k.length,k.length?(b.camp.dates=k,b.end=ce(k.at(-1),1)):h.add(b.id)}t.db=t.db.filter(b=>!h.has(b.id)),n.kind==="delete"?(t.camps=t.camps.filter(b=>b.id!==r.id),a="\uC2DC\uAC04\uD45C \uC0AD\uC81C"):n.kind==="end"?(r.ended=n.from,a=n.from.slice(5)+"\uBD80\uD130 \uD2B9\uAC15 \uC885\uB8CC"):(c||_(422,"\uC120\uD0DD\uD55C \uB0A0\uC9DC \uC774\uD6C4\uC5D0 \uBC30\uC815\uB41C \uC218\uC5C5\uC774 \uC5C6\uC5B4\uC694."),a=u[0].name+" \xB7 "+n.from.slice(5)+"\uBD80\uD130 \uBC30\uC815 \uD574\uC81C")}return r.changes.unshift({ts:Date.now(),by:W(e)?"\uC6D0\uC7A5\uB2D8":"\uC120\uC0DD\uB2D8",message:a}),r.changes.length=Math.min(r.changes.length,20),{key:r.id,message:a,count:c,first:l,last:y}}function Zn(t,e,n){(e?.date??t)>n&&_(422,e?"\uC608\uC57D\uD55C \uBCF4\uAC15\uC77C \uB2F9\uC77C\uBD80\uD130 \uC644\uB8CC\uD560 \uC218 \uC788\uC5B4\uC694.":"\uACB0\uC11D\uC77C \uC804\uC5D0\uB294 \uBA3C\uC800 \uBCF4\uAC15 \uB0A0\uC9DC\uC640 \uC2DC\uAC04\uC744 \uC608\uC57D\uD574 \uC8FC\uC138\uC694.")}function _i(t,e,n){let s=e.row,r=new Map(t?.bookings.map(i=>[i.from,i])),o=new Map(e.bookings.map(i=>[i.from,i]));for(let i of Object.keys(s.marks)){if(s.marks[i]==="n"&&t?.row.marks[i]!=="n"&&t?.row.marks[i]!=="x"&&_(422,"\uACB0\uC11D\uC73C\uB85C \uAE30\uB85D\uB41C \uC218\uC5C5\uB9CC \uBCF4\uAC15 \uC5C6\uC74C\uC73C\uB85C \uCC98\uB9AC\uD560 \uC218 \uC788\uC5B4\uC694."),s.marks[i]!=="o")continue;let a=r.get(i),c=o.get(i);t?.row.marks[i]==="o"&&a?.date===c?.date||(Zn(i,c,n),a&&a.date>n&&!c&&Zn(i,a,n))}}function nr(t,e){let n=e.start,s=n+e.length,r=t.settings[e.sub];(n<r.open||s>r.close)&&_(422,"\uAD50\uC2E4\uC758 \uBCF4\uAC15 \uAC00\uB2A5 \uC2DC\uAC04\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let o=[],i=new Map(t.db.map(y=>[y.id,y])),a=i.get(e.id);a||q(),Q(t,e.sub,e.date)&&_(422,"\uD734\uC6D0\uC77C\uC5D0\uB294 \uBCF4\uAC15\uC744 \uC608\uC57D\uD560 \uC218 \uC5C6\uC5B4\uC694. \uB2E4\uB978 \uB0A0\uC9DC\uB97C \uACE8\uB77C \uC8FC\uC138\uC694."),t.db.some(y=>!y.withdrawn&&ie(a,y)&&fe(y).some(u=>u.start!=null&&u.start>=n&&u.start<s&&we(y,u,e.date)))&&_(422,"\uC774 \uD559\uC0DD\uC758 \uD654\uC0C1\uC218\uC5C5\uACFC \uBCF4\uAC15 \uC2DC\uAC04\uC774 \uACB9\uCCD0\uC694. \uB2E4\uB978 \uC2DC\uAC04\uC744 \uACE8\uB77C \uC8FC\uC138\uC694.");function c(y,u,h,b){h>=s||h+b<=n||(y&&ie(a,y)&&_(422,"\uC774 \uD559\uC0DD\uC758 \uB2E4\uB978 \uC77C\uC815\uACFC \uC2DC\uAC04\uC774 \uACB9\uCCD0\uC694. \uB2E4\uB978 \uC2DC\uAC04\uC744 \uACE8\uB77C \uC8FC\uC138\uC694."),u===e.sub&&o.push([Math.max(n,h),1],[Math.min(s,h+b),-1]))}for(let y of t.db){if(y.withdrawn||!ee(y,e.date)||["x","o","n"].includes(y.marks[e.date]))continue;if(y.provisional){(ie(a,y)||r.limit&&(y.sub===e.sub||y.unknown))&&_(422,"\uBBF8\uD655\uC815 \uC218\uC5C5\uC774 \uC788\uC5B4\uC694. \uC6D0\uC7A5\uB2D8\uAED8 \uC2DC\uAC04 \uD655\uC778\uC744 \uC694\uCCAD\uD558\uC138\uC694.");continue}let u=qe(t,y,e.date);u?.mode!=="skip"&&!(y.camp&&Q(t,y.sub,e.date))&&c(y,y.sub,u?.time??ue(y,e.date),y.duration)}for(let y of t.bookings)e!==y&&y.date===e.date&&c(i.get(y.id),y.sub,y.start,y.length);let l=0;for(let[,y]of o.sort((u,h)=>u[0]-h[0]||u[1]-h[1]))l+=y,r.limit&&l>=r.limit&&_(422,"\uBC29\uAE08 \uC815\uC6D0\uC774 \uCC3C\uC5B4\uC694. \uB2E4\uB978 \uC2DC\uAC04\uC744 \uACE8\uB77C \uC8FC\uC138\uC694.")}var Mt=(t,e)=>["x","o","n"].includes(t.marks[e]);function Ei(t,e,n,s){function r(o,i){if(o.withdrawn||!ee(o,i)||Mt(o,i))return;let a=qe(t,o,i);if(a?.mode!=="skip")return a?.time??ue(o,i)}for(let o of t.bookings){let i=s.get(o.id)?.row;if(!i||!ie(e,i))continue;let a=r(e,o.date);a===void 0||a>=o.start+o.length||o.start>=a+e.duration||n&&n.duration===e.duration&&r(n,o.date)===a||_(422,o.date+" \uBCF4\uAC15\uACFC \uC2DC\uAC04\uC774 \uACB9\uCCD0\uC694. \uC815\uADDC \uC218\uC5C5\uC774\uB098 \uBCF4\uAC15 \uC2DC\uAC04\uC744 \uBC14\uAFD4 \uC8FC\uC138\uC694.")}}function It(t,e,n,s=!1,r=!1){let o=t.settings[e.sub].limit;if(!o&&!s&&!r)return;let i=new Set([n]),a=t.db.filter(u=>!u.camp&&!u.withdrawn&&u.w===e.w&&(!u.end||u.end>n)&&(o&&u.sub===e.sub||s&&ie(u,e)||u===e)),c=(u,h=!1)=>{u<n||_e(u)!==e.w||e.end&&u>=e.end||(i.add(u),h&&i.add(ce(u,7)))};if(!r){for(let u of t.db)if(u.camp&&u.sub===e.sub)for(let h of u.camp.dates)c(h,!0);for(let u of a){c(u.start);for(let h of Object.keys(u.times))c(h);for(let h of[...Object.keys(u.special),...Object.keys(u.marks)])c(h,!0)}}let l=new Map;for(let u of t.bookings)if((r?u.date===n:u.date>=n)&&_e(u.date)===e.w){r||c(u.date);let h=l.get(u.date)||[];h.push(u),l.set(u.date,h)}for(let u of[...i].sort()){let w=function(p,S,m,x){m>=k||m+x<=b||(s&&p&&ie(p,e)&&_(422,u+" \uC774 \uD559\uC0DD\uC758 \uB2E4\uB978 \uC218\uC5C5\uC774\uB098 \uBCF4\uAC15\uC774 \uACB9\uCCD0\uC694."),o&&S===e.sub&&f.push([Math.max(b,m),1],[Math.min(k,m+x),-1]))};var y=w;if(!ee(e,u)||["x","o","n"].includes(e.marks[u])||s&&!r&&e.special[u]!==void 0)continue;let h=qe(t,e,u);if(h?.mode==="skip")continue;let b=h?.time??ue(e,u),k=b+e.duration,f=[];for(let p of a){if(p.id===e.id||!ee(p,u)||["x","o","n"].includes(p.marks[u]))continue;p.provisional&&_(422,u+" \uC2DC\uAC04\uC774 \uC815\uD574\uC9C0\uC9C0 \uC54A\uC740 \uC218\uC5C5\uC774 \uC788\uC5B4\uC694.");let S=qe(t,p,u);S?.mode!=="skip"&&w(p,p.sub,S?.time??ue(p,u),p.duration)}for(let p of l.get(u)||[]){let S=t.db.find(m=>m.id===p.id);r&&S&&ie(S,e)&&p.start<k&&b<p.start+p.length&&_(422,u+" \uBCF4\uAC15\uACFC \uC2DC\uAC04\uC774 \uACB9\uCCD0\uC694. \uC608\uC57D \uC2DC\uAC04\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),w(S,p.sub,p.start,p.length)}let d=0;for(let[,p]of f.sort((S,m)=>S[0]-m[0]||S[1]-m[1]))d+=p,o&&d>=o&&_(422,u+" \uC774 \uC2DC\uAC04\uC740 \uC815\uC6D0\uC774 \uCC3C\uC5B4\uC694. \uB2E4\uB978 \uC2DC\uAC04\uC744 \uACE8\uB77C \uC8FC\uC138\uC694.")}}function Gn(t,e){for(let n of Ce(t,e))for(let s of Object.keys(n.videoMarks||{}))ee(e,s)&&fe(n).some(r=>we(n,r,s))&&_(422,s+" \uD654\uC0C1 \uCD9C\uACB0\uC774 \uC774\uBBF8 \uC788\uC5B4\uC694. \uD574\uB2F9 \uB0A0\uC9DC\uC758 \uCD9C\uACB0\uC744 \uD655\uC778\uD558\uAC70\uB098 \uB2E4\uC74C \uC218\uC5C5\uC77C\uBD80\uD130 \uC801\uC6A9\uD574 \uC8FC\uC138\uC694.")}function Fs(t){let{marks:e,videoMarks:n,handled:s,memoLog:r,notes:o,special:i,...a}=t;return a}function Si(t,e,n){if(!n.enroll||W(e))return n;(e.role!=="teacher"||n.initial||n.rooms.length||n.closures||n.holidayOpenDays)&&P();let{group:s,link:r}=n.enroll;(!n.rows.length||n.rows.length>7)&&q();let o=new Set,i=new Set;for(let{id:u,before:h,after:b}of n.rows){(h||!b||b.bookings.length)&&P();let k=b.row,f=new Date(Date.parse(k.start)+864e5).toISOString().slice(0,10);(!z(e,k.sub)||k.camp||k.source||k.alerts||k.handled||k.memoLog||k.notes||k.videoMarks||k.studentKey||k.withdrawn||k.provisional||k.estimated||k.unknown||k.tint!==void 0||Object.keys(k.marks).length||Object.keys(k.special).length)&&P(),(k.id!==u||i.has(u)||k.family!==s||k.name.length>20||o.has(k.w)||new Date(k.start).getUTCDay()!==k.w||Object.keys(k.times).length!==1||k.times[k.start]===void 0||(k.once?k.end!==f:k.end))&&q(),o.add(k.w),i.add(u)}let a=new Set(t.db.map(u=>u.id)),c="group-"+ae(),l=1,y=n.rows.map(({after:u})=>{for(;a.has(l);)l++;let h={...u.row,id:l,family:c};return a.add(l++),{id:h.id,before:null,after:{row:h,bookings:[]}}});return{...n,rows:y,enroll:{...n.enroll,group:c,link:r}}}var hn=new WeakMap;function xi(t,e,n,s){let r=o=>String(Math.floor(o/60)).padStart(2,"0")+":"+String(o%60).padStart(2,"0");for(let[o,i]of t.settings.entries()){let a=n.find(d=>d.sub===o)?.before,c=!!a&&i.limit>0&&(!a.limit||i.limit<a.limit),l=!!a&&i.open>a.open,y=!!a&&i.close<a.close;if(!c&&!l&&!y&&!e)continue;let u=new Set,h=new Map;for(let d of t.bookings){if(d.sub!==o||d.date<s)continue;let p=d.start+d.length,S=e&&Q(e,o,d.date)&&!Q(t,o,d.date);((l||S)&&d.start<i.open||(y||S)&&p>i.close)&&_(422,d.date+" "+r(d.start)+"~"+r(p)+" \uBCF4\uAC15\uC774 "+i.name+"\uC758 \uD5C8\uC6A9 \uC2DC\uAC04("+r(i.open)+"~"+r(i.close)+") \uBC16\uC774\uC5D0\uC694. \uBCF4\uAC15 \uC608\uC57D\uC774\uB098 \uAC00\uB2A5 \uC2DC\uAC04\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),u.add(d.date),h.has(d.date)||h.set(d.date,[]),h.get(d.date).push(d)}if(!i.limit||!c&&!e)continue;let b=Array.from({length:7},()=>[]),k=new Map,f=d=>{d>=s&&(u.add(d),u.add(ce(d,7)))},w=d=>{if(d>=s)for(let p=0;p<7;p++)u.add(ce(d,p))};w(s);for(let d of t.db)if(!(d.sub!==o||d.withdrawn)){if(d.camp){for(let p of d.camp.dates)p>=s&&(f(p),k.has(p)||k.set(p,[]),k.get(p).push(d));continue}if(!(d.end&&d.end<=s)){b[d.w].push(d);for(let p of[d.start,...Object.keys(d.times)])p>=s&&u.add(re(p,d.w));d.end&&u.add(re(d.end,d.w));for(let p of Object.keys(d.special))f(p);for(let p of Object.keys(d.marks))p>=s&&Mt(d,p)&&f(p)}}for(let d of[...t.closures||[],...e?.closures||[]])d.end<s||d.sub!==void 0&&d.sub!==o||(w(d.start),w(ce(d.end,1)));for(let[d,p]of Object.entries(Ct))for(let[S]of p)f(d+"-"+S);for(let d of hn.get(t.settings)||[])f(d);for(let d of[...u].sort()){if(d>"2200-12-31"||Q(t,o,d)||!c&&(!e||!Q(e,o,d)))continue;let p=[],S=k.get(d)||[],m=(T,U)=>p.push([T,1],[T+U,-1]),x=0;for(let T of b[_e(d)]){if(!ee(T,d)||Mt(T,d))continue;let U=!T.once&&S.length?qe(t,T,d):void 0;if(U?.mode!=="skip"){if(T.provisional&&T.special[d]===void 0&&U?.time===void 0){x++;continue}m(U?.time??ue(T,d),T.duration)}}for(let T of S)Mt(T,d)||m(ue(T,d),T.duration);for(let T of h.get(d)||[])m(T.start,T.length);let v=0,R=0,E=0;for(let[T,U]of p.sort((j,C)=>j[0]-C[0]||j[1]-C[1]))v+=U,v>R&&(R=v,E=T);R>i.limit&&_(422,d+" "+r(E)+" "+i.name+"\uC5D0 "+R+"\uBA85\uC774 \uACB9\uCCD0 \uC815\uC6D0 "+i.limit+"\uBA85\uC744 \uB118\uC5B4\uC694. \uC218\uC5C5\xB7\uBCF4\uAC15 \uC77C\uC815\uC774\uB098 \uC815\uC6D0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),R+x>i.limit&&_(422,d+" "+i.name+"\uC5D0 \uC2DC\uAC04\uC774 \uBBF8\uC815\uC778 \uC218\uC5C5\uC774 \uC788\uC5B4\uC694. \uC815\uC6D0\uC744 \uD655\uC778\uD560 \uC218 \uC788\uB3C4\uB85D \uC218\uC5C5 \uC2DC\uAC04\uC744 \uBA3C\uC800 \uC815\uD574 \uC8FC\uC138\uC694.")}}}function Ri(t,e,n){let s=n.row;for(let r of["marks","videoMarks"]){let o=e?.row[r]||{},i=s[r]||{};for(let a of new Set([...Object.keys(o),...Object.keys(i)])){if(o[a]===i[a])continue;let l=r==="marks"&&o[a]==="x"&&i[a]==="o"?n.bookings.find(h=>h.from===a):void 0,y=l&&e?.bookings.some(h=>te(h,l)),u=y?l.date:a;if(Q(t,s.sub,u)&&_(422,u+" \xB7 \uD734\uC6D0\uC77C\uC5D0\uB294 \uCD9C\uACB0\uC744 \uBCC0\uACBD\uD560 \uC218 \uC5C6\uC5B4\uC694. \uD734\uC6D0 \uC124\uC815\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),i[a]==="o"&&r==="marks"&&!y){let h=n.bookings.find(b=>b.from===a);h&&Q(t,s.sub,h.date)&&_(422,h.date+" \xB7 \uD734\uC6D0\uC77C\uC5D0\uB294 \uBCF4\uAC15\uC744 \uC644\uB8CC\uD560 \uC218 \uC5C6\uC5B4\uC694.")}}}}function Oi(t,e,n){let s=!!n.enroll&&!W(e);n=Si(t,e,n);let r=J(),o=n.closures||n.holidayOpenDays?{...t}:null;if(n.initial&&P(),n.closures){[...n.closures.before,...n.closures.after].some(w=>!In(e,w))&&P();let k=t.closures||[];te(k.filter(w=>In(e,w)),n.closures.before)||le();let f=[...k.filter(w=>!In(e,w)),...n.closures.after];(f.length>1e3||new Set(f.map(w=>JSON.stringify([w.sub,w.start,w.end,w.label]))).size!==f.length)&&q(),t.closures=f}n.holidayOpenDays&&(W(e)||P(),te(t.holidayOpenDays||[],n.holidayOpenDays.before)||le(),t.holidayOpenDays=[...n.holidayOpenDays.after].sort());let i=new Map(t.db.map(k=>[k.id,{row:k,bookings:[]}]));for(let k of t.bookings)i.get(k.id)?.bookings.push(k);let a=[];(n.enroll&&n.initial||n.roomChoices!==void 0&&(n.enroll||n.initial||!W(e)))&&P();let c=[],l=[],y=[],u=[];new Set(n.rooms.map(k=>k.sub)).size!==n.rooms.length&&q();for(let{sub:k,before:f,after:w}of n.rooms)(!W(e)||!z(e,k))&&P(),te(ln.parse(t.settings[k]),f)||le(),(w.name!==f.name||w.close<=w.open)&&q(),t.settings[k]=w;let h=new Set;for(let{id:k,before:f,after:w}of n.rows){h.has(k)&&q(),h.add(k);let d=i.get(k);if((d&&!z(e,d.row.sub)||w&&!z(e,w.row.sub)||f&&!z(e,f.row.sub))&&P(),te(d?Ws($n.parse(d)):null,f?Ws(f):null)||le(),!W(e)&&!(s&&!f&&w)&&(!f||!w||!te(Fs(f.row),Fs(w.row)))&&P(),f&&w&&f.row.sub!==w.row.sub&&_(422,"\uD559\uC0DD \uC124\uC815\uC758 \uC218\uAC15 \uACFC\uBAA9 \uC218\uC815\xB7\uC0AD\uC81C\uC5D0\uC11C \uACFC\uBAA9\uC744 \uBCC0\uACBD\uD574 \uC8FC\uC138\uC694."),f?.row.camp||w?.row.camp){(!f||!w||!f.row.camp||!te({...f.row,marks:{}},{...w.row,marks:{}}))&&P();let m=t.camps?.find(x=>x.id===f.row.camp.key);m||le();for(let[x,v]of Object.entries(w.row.marks))v!==f.row.marks[x]&&(Q(t,m.sub,x)&&_(422,"\uD734\uC6D0\uC77C\uC5D0\uB294 \uD2B9\uAC15 \uCD9C\uACB0\uC744 \uAE30\uB85D\uD560 \uC218 \uC5C6\uC5B4\uC694."),v==="o"&&(m.makeup==="none"||m.makeup==="period"&&(J()>m.to||m.ended&&J()>=m.ended))&&_(422,"\uC774 \uD2B9\uAC15\uC740 \uD604\uC7AC \uBCF4\uAC15 \uC644\uB8CC \uCC98\uB9AC\uD560 \uC218 \uC5C6\uC5B4\uC694."));for(let x of w.bookings)!f.bookings.some(v=>te(v,x))&&(m.makeup==="none"||m.makeup==="period"&&(x.date>m.to||m.ended&&x.date>=m.ended))&&_(422,"\uD2B9\uAC15\uC758 \uBCF4\uAC15 \uAC00\uB2A5 \uAE30\uAC04\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.")}if(f&&!n.initial&&di(t,f.row,w?.row??null),!w){i.delete(k);continue}let p=w.row;if((p.id!==k||ue(p,p.start)<0||Object.values(p.times).some(m=>m+p.duration>1440)||Object.values(p.special).some(m=>m+p.duration>1440))&&q(),Object.keys(p.marks).some(m=>!ee(p,m))&&q(),!n.initial&&!p.withdrawn){let m=f?.row;if(te(m?.alerts,p.alerts)||y.push({r:p,before:m?fe(m):[]}),m&&p.end&&(!m.end||p.end<m.end)){let x=p.end;p.end=m.end,gn(p,x)}if(m&&(!te(m.times,p.times)||!te(m.special,p.special)||m.duration!==p.duration)){let x=[...new Set([...Object.keys(m.special),...Object.keys(p.special),...Object.keys(m.times),...Object.keys(p.times)])].filter(v=>m.special[v]!==p.special[v]||m.times[v]!==p.times[v]).sort();for(let v of x)m.special[v]!==p.special[v]&&ee(p,v)&&qe(t,p,v)&&_(422,v+" \uD2B9\uAC15\uC73C\uB85C \uC870\uC815\uB41C \uC218\uC5C5\uC774\uC5D0\uC694. \uD2B9\uAC15 \uC2DC\uAC04\uD45C\uC5D0\uC11C \uC815\uADDC\uC218\uC5C5 \uC870\uC815\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");u.push({r:p,from:m.duration!==p.duration?re(J()>p.start?J():p.start,p.w):x[0]||p.start})}}for(let[m,x]of Object.entries(p.videoMarks||{}))x!==f?.row.videoMarks?.[m]&&l.push({row:p,day:m,wasSeparate:!!f?.row.videoMarks?.[m]});n.initial||(Ri(t,f,w),_i(f,w,r));let S=new Set;for(let m of w.bookings)(m.id!==p.id||m.sub!==p.sub||m.name!==p.name||!["x","o"].includes(p.marks[m.from])||S.has(m.from))&&q(),S.add(m.from),f?.bookings.some(x=>te(x,m))||((m.length!==p.duration||p.provisional)&&q(),a.push(m));!f&&w&&!p.withdrawn&&c.push(p),i.set(k,w)}let b=Array.from(i.values());if((n.enroll?.roomChoices||n.roomChoices)?.some(k=>k.room!==null)&&c.length&&vt(t,c[0].sub),t.db=b.map(k=>k.row),t.bookings=b.flatMap(k=>k.bookings),n.enroll){let{group:k,link:f}=n.enroll,w=c.filter(v=>v.family===k);(!w.length||w.length!==c.length||n.rows.length!==w.length||n.rooms.length)&&q();let d=w[0];w.some(v=>v.name!==d.name||v.sub!==d.sub||v.tag!==d.tag||v.once!==d.once)&&q();let p=new Set(w.map(v=>v.id)),S=J(),m=f===null?null:t.db.find(v=>v.id===f&&!p.has(v.id)&&z(e,v.sub));f!==null&&(!m||m.camp||!qn(m,S)||!d.once&&!m.once&&m.sub===d.sub||m.name!==d.name)&&le();let x=!1;if(m){let v=kt(t,m).filter(T=>ve(T,S));x=v.some(T=>!p.has(T.id)),!d.once&&v.some(T=>T.sub===d.sub&&!p.has(T.id))&&_(422,"\uC774\uBBF8 \uC218\uAC15 \uC911\uC778 \uACFC\uBAA9\uC774\uC5D0\uC694. \uAE30\uC874 \uC694\uC77C\uC744 \uC218\uC815\uD574 \uC8FC\uC138\uC694.");let R=Ce(t,m);Pe(R)&&_(422,"\uB3D9\uBA85\uC774\uC778 \uB4F1\uB85D\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let E=m.studentKey||ae();for(let T of R)Kt(t,T,E);for(let T of w)T.studentKey=E;for(let T of w)m.tag?T.tag=m.tag:delete T.tag,!T.countDay&&m.countDay&&(T.countDay=m.countDay)}else{let v=t.db.filter(E=>!E.camp&&!p.has(E.id)&&!E.withdrawn&&(!E.end||E.end>S)&&E.name===d.name&&(!s||z(e,E.sub)));v.length&&(!d.tag||v.some(E=>E.tag===d.tag))&&_(422,"\uAC19\uC740 \uC774\uB984\uC774 \uC774\uBBF8 \uC788\uC5B4\uC694. \uB2E4\uB978 \uAD6C\uBD84 \uD45C\uC2DC\uB97C \uC785\uB825\uD558\uAC70\uB098 \uAE30\uC874 \uD559\uC0DD\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");let R=ae();for(let E of w)E.studentKey=R}n.enroll.roomChoices!==void 0&&Jn(t,w,n.enroll.roomChoices),d.once||sr(t,d,x?"add":"new",w.map(v=>v.start).sort()[0])}if(n.roomChoices!==void 0&&Jn(t,c,n.roomChoices),!n.initial&&n.roomChoices===void 0&&n.enroll?.roomChoices===void 0&&ar(t,c),!n.initial){for(let{r:k,before:f}of y)ji(t,k,f);for(let k of c)Gn(t,k),It(t,k,k.start);for(let{r:k,from:f}of u)It(t,k,f)}for(let{row:k,day:f,wasSeparate:w}of l){(k.withdrawn||_e(f)===6||!fe(k).some(p=>we(k,p,f)))&&_(422,"\uC774 \uB0A0\uC9DC\uC5D0 \uBC30\uC815\uB41C \uD654\uC0C1\uC218\uC5C5\uC774 \uC5C6\uC5B4\uC694. \uC2DC\uAC04\uD45C\uB97C \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let d=Ce(t,k).filter(p=>!p.withdrawn);!w&&d.some(p=>ee(p,f)&&qe(t,p,f)?.mode!=="skip")&&_(422,"\uB4F1\uC6D0 \uC218\uC5C5\uC774 \uC788\uB294 \uB0A0\uC740 \uB4F1\uC6D0 \uC218\uC5C5 \uC904\uC5D0 \uCD9C\uACB0\uC744 \uAE30\uB85D\uD574 \uC8FC\uC138\uC694."),d.some(p=>p.id!==k.id&&p.videoMarks?.[f]&&fe(p).some(S=>we(p,S,f)))&&le()}if(!n.initial){if(o)for(let k of t.bookings)k.date>=r&&i.get(k.id)?.row.marks[k.from]==="x"&&!Q(o,k.sub,k.date)&&Q(t,k.sub,k.date)&&_(422,k.date+"\uC5D0 \uBCF4\uAC15 \uC608\uC57D\uC774 \uC788\uC5B4\uC694. \uC608\uC57D\uC744 \uC62E\uAE30\uAC70\uB098 \uCDE8\uC18C\uD55C \uB4A4 \uD734\uC6D0\uC77C\uC744 \uB4F1\uB85D\uD574 \uC8FC\uC138\uC694.");(o||n.rooms.length)&&xi(t,o,n.rooms,r);for(let k of a)nr(t,k);for(let{before:k,after:f}of n.rows)if(f&&!f.row.camp&&!f.row.withdrawn){let w=f.row,d=k?.row;if(d)for(let p of Object.keys(d.marks))Mt(d,p)&&!Mt(w,p)&&ee(w,p)&&!Q(t,w.sub,p)&&It(t,w,p,!1,!0);(!d||!te(w.special,d.special)||!te(w.times,d.times)||w.duration!==d.duration||w.w!==d.w||w.start!==d.start||w.end!==d.end||w.provisional!==d.provisional)&&Ei(t,w,d,i)}}return t}function Ws(t){for(let e of["marks","handled","notes","memoLog","videoMarks","special"]){let n=t.row[e];n&&(t.row[e]=Object.fromEntries(Object.entries(n).sort(([s],[r])=>s<r?-1:s>r?1:0)))}return t.bookings.sort((e,n)=>e.date.localeCompare(n.date)||e.from.localeCompare(n.from)),t}function Qe(t){return t.once?"single"+t.id:t.family||(t.source?"canva:":"local:")+t.sub+":"+t.name}var J=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10),qn=(t,e)=>!t.withdrawn&&(!t.end||t.end>e),ve=(t,e)=>!t.once&&qn(t,e);function mn(t,e){return t.sub===e.sub&&Qe(t)===Qe(e)&&t.name===e.name&&t.studentKey===e.studentKey}function Ce(t,e){return t.db.filter(n=>mn(n,e))}function kt(t,e){return e.studentKey?t.db.filter(n=>!n.camp&&n.studentKey===e.studentKey):Ce(t,e)}function Pe(t){return t.some((e,n)=>t.slice(n+1).some(s=>e.w===s.w&&e.start<(s.end||"9999")&&s.start<(e.end||"9999")))}function sr(t,e,n,s){(t.enrollmentEvents??=[]).push({day:J(),name:e.name,tag:e.tag,sub:e.sub,kind:n,studentKey:e.studentKey,firstOn:s})}function Ti(t,e,n){let s=new Map;for(let i of t.enrollmentEvents||[])i.studentKey&&z(e,i.sub)&&s.set(i.studentKey+"/"+i.sub,i);let r=new Map,o=new Map;for(let i of t.db){if(!i.studentKey||!z(e,i.sub)||i.once||i.withdrawn||i.camp)continue;let a=i.studentKey+"/"+i.sub;if(!s.has(a))continue;let c=re(i.start,i.w);for(let l=0;l<54&&(!i.end||c<i.end)&&Q(t,i.sub,c);l++)c=ce(c,7);if(!(i.end&&c>=i.end)&&(c<(o.get(a)||"9999")&&o.set(a,c),ve(i,n))){let l=r.get(a)||[];l.push(i),r.set(a,l)}}return[...r].flatMap(([i,a])=>{let c=s.get(i);if(!c||c.kind!=="new"&&c.kind!=="add")return[];a.sort((u,h)=>u.start.localeCompare(h.start)||u.id-h.id);let l=o.get(i);if(!l)return[];let y=new Date(Date.parse(l)+7*864e5).toISOString().slice(0,10);return y<=n?[]:[{ids:a.map(u=>u.id),sub:a[0].sub,firstOn:l,until:y}]}).sort((i,a)=>i.firstOn.localeCompare(a.firstOn)||i.sub-a.sub)}function rr(t,e,n){let s=new Set(e.map(o=>o.id));for(let o of e){for(let i of[...Object.keys(o.marks),...Object.keys(o.videoMarks||{})])!Q(t,o.sub,i)&&Q(t,n,i)&&_(422,i+"\uC5D0 \uCD9C\uACB0\uC774 \uC788\uC9C0\uB9CC \uC0C8 \uACFC\uBAA9\uC740 \uD734\uC6D0\uC77C\uC774\uC5D0\uC694. \uD734\uC6D0\uC77C\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");!o.camp&&!o.once&&!o.family&&(o.family=Qe(o)),o.sub=n}let r=t.bookings.filter(o=>s.has(o.id));for(let o of r)o.sub=n;for(let o of e)!o.camp&&!o.withdrawn&&It(t,o,o.start);for(let o of r)o.date>=J()&&nr(t,o)}function Di(t,e,n,s){W(e)||P();let r=Ce(t,n),o=new Set(r.map(u=>u.id)),i=n.sub;(Pe(r)||r.some(u=>u.withdrawn||u.camp))&&_(422,"\uAC19\uC740 \uC774\uB984\uC758 \uB4F1\uB85D\uC774\uB098 \uD1F4\uC6D0 \uAE30\uB85D\uC774 \uACB9\uCCD0\uC694. \uD559\uC0DD \uAD6C\uBD84\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let a=s.kind==="correctSubject"?s.sub:void 0;t.db.some(u=>u.camp&&u.camp.mode!=="keep"&&(u.sub===i||u.sub===a)&&ie(u,n)&&u.camp.dates.some(h=>r.some(b=>ee(b,h))))&&_(422,"\uD2B9\uAC15\uC5D0\uC11C \uC870\uC815 \uC911\uC778 \uC815\uADDC\uC218\uC5C5\uC774\uC5D0\uC694. \uD2B9\uAC15 \uC2DC\uAC04\uD45C\uC5D0\uC11C \uD574\uB2F9 \uBC30\uC815\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let c=t.enrollmentEvents||[],l=!n.once&&n.studentKey?c.findLast(u=>u.studentKey===n.studentKey&&u.sub===i):void 0,y=l&&["new","add"].includes(l.kind)?l:void 0;if(a===void 0)(t.bookings.some(u=>o.has(u.id))||r.some(u=>[u.marks,u.videoMarks,u.notes,u.memoLog,u.handled].some(h=>Object.keys(h||{}).length)))&&_(422,"\uCD9C\uACB0\xB7\uBCF4\uAC15\xB7\uBA54\uBAA8 \uB610\uB294 \uC54C\uB9BC \uCC98\uB9AC \uAE30\uB85D\uC774 \uC788\uC5B4\uC694. \uAE30\uB85D\uC744 \uBCF4\uD638\uD558\uAE30 \uC704\uD574 \uC798\uBABB \uB4F1\uB85D\uD55C \uC218\uAC15\uC744 \uC0AD\uC81C\uD560 \uC218 \uC5C6\uC5B4\uC694. \uACFC\uBAA9 \uBCC0\uACBD\uC740 \uAC00\uB2A5\uD574\uC694."),t.db=t.db.filter(u=>!o.has(u.id)),y&&(t.enrollmentEvents=c.filter(u=>u!==y));else{(!z(e,a)||a===i)&&_(422,"\uBCC0\uACBD\uD560 \uACFC\uBAA9\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");let u=t.db.filter(h=>h.sub===a&&!h.camp&&!h.withdrawn&&!o.has(h.id));u.some(h=>ie(h,n)&&!h.once&&!n.once&&r.some(b=>b.start<(h.end||"9999")&&h.start<(b.end||"9999")))&&_(422,"\uC774 \uD559\uC0DD\uC740 \uC774\uBBF8 \uD574\uB2F9 \uACFC\uBAA9\uC5D0 \uB4F1\uB85D\uB418\uC5B4 \uC788\uC5B4\uC694. \uAE30\uC874 \uC218\uAC15 \uACFC\uBAA9\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),u.some(h=>h.name===n.name&&(h.tag||"")===(n.tag||"")&&!ie(h,n)&&qn(h,J()))&&_(422,"\uAC19\uC740 \uC774\uB984\uC758 \uD559\uC0DD\uC774 \uC788\uC5B4\uC694. \uD559\uC0DD \uAD6C\uBD84 \uD45C\uC2DC\uB97C \uBA3C\uC800 \uC785\uB825\uD574 \uC8FC\uC138\uC694."),rr(t,r,a),y&&(y.sub=a)}return t}function Ni(t,e,n,s){if(s.kind==="erasePast"){W(e)||P();let a=t.pastCourses?.find(c=>c.key===s.key&&c.rows.some(l=>l.id===n));return a||le(),a.kept&&t.db.some(c=>c.withdrawn&&a.rows.some(l=>l.id===c.id&&l.sub===c.sub&&mn(l,c)))&&_(422,"\uB0A8\uC740 \uBCF4\uAC15\uC744 \uC644\uB8CC\uD55C \uD6C4 \uBCF4\uAD00 \uAE30\uB85D\uC744 \uC0AD\uC81C\uD560 \uC218 \uC788\uC5B4\uC694."),t.pastCourses=t.pastCourses.filter(c=>c.key!==a.key),t}let r=t.db.find(a=>a.id===n);if(r||le(),(r.camp||!z(e,r.sub))&&P(),s.kind==="finish"){(!r.withdrawn||r.marks[s.from]!=="x")&&q();let a=t.bookings.find(l=>l.id===n&&l.from===s.from);Q(t,r.sub,s.waive?s.from:a?.date||s.from)&&_(422,"\uD734\uC6D0\uC77C\uC5D0\uB294 \uBCF4\uAC15\uC744 \uC644\uB8CC\uD560 \uC218 \uC5C6\uC5B4\uC694. \uD734\uC6D0 \uC124\uC815\uACFC \uC608\uC57D\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),s.waive||Zn(s.from,a,J());let c=t.pastCourses?.slice().reverse().find(l=>l.kept&&l.sub===r.sub&&l.rows.some(y=>y.id===r.id&&y.marks[s.from]==="x"&&mn(y,r)));return c&&(c.rows.find(l=>l.id===n).marks[s.from]=s.waive?"n":"o",c.bookings=c.bookings.filter(l=>l.id!==n||l.from!==s.from),a&&!s.waive&&c.bookings.push({...a})),delete r.marks[s.from],delete r.special[s.from],t.bookings=t.bookings.filter(l=>l.id!==n||l.from!==s.from),Object.keys(r.marks).length||(t.db=t.db.filter(l=>l.id!==n)),t}if(r.withdrawn&&q(),["correctSubject","removeEnrollment","withdraw","rename","endWeekday"].includes(s.kind)&&vt(t,r.sub),s.kind==="correctSubject"||s.kind==="removeEnrollment")return Di(t,e,r,s);if(s.kind==="endWeekday")return!W(e)&&e.role!=="teacher"&&P(),ee(r,s.from)||_(422,"\uC120\uD0DD\uD55C \uB0A0\uC9DC\uC5D0 \uB4F1\uB85D\uB41C \uC218\uC5C5\uC774 \uC5C6\uC5B4\uC694."),(Object.keys(r.marks).some(a=>a>=s.from)||t.bookings.some(a=>a.id===n&&a.from>=s.from))&&_(422,"\uC774 \uB0A0\uC9DC \uC774\uD6C4\uC5D0 \uCD9C\uACB0\uC774\uB098 \uBCF4\uAC15 \uAE30\uB85D\uC774 \uC788\uC5B4\uC694. \uAE30\uB85D\uC774 \uC5C6\uB294 \uB0A0\uC9DC\uB97C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."),gn(r,s.from),t;if(s.kind==="countDay"){W(e)||P();for(let a of kt(t,r))a.sub===r.sub&&(a.countDay=s.day);return t}if(s.kind==="link"||s.kind==="separate"||s.kind==="unseparate"){W(e)||P();let a=t.db.find(f=>f.id===s.other),c=J();(!a||a.camp||a.id===r.id||!ve(a,c)||!ve(r,c)||a.name!==r.name)&&q(),z(e,a.sub)||P();let l=kt(t,r),y=kt(t,a);(l.includes(a)||y.includes(r))&&le();let u=t.separateStudents||[],h=u.findIndex(([f,w])=>f===r.studentKey&&w===a.studentKey||w===r.studentKey&&f===a.studentKey);if(s.kind==="unseparate")return h<0&&le(),u.splice(h,1),u.length||delete t.separateStudents,t;if(h>=0&&_(422,"\uC774\uBBF8 \uB3D9\uBA85\uC774\uC778\uC73C\uB85C \uAD6C\uBD84\uD55C \uB450 \uB4F1\uB85D\uC785\uB2C8\uB2E4. \uD559\uC0DD\uBCC4 \uC218\uAC15 \uAD00\uB9AC\uC5D0\uC11C \uAD6C\uBD84\uC744 \uBA3C\uC800 \uD574\uC81C\uD574 \uC8FC\uC138\uC694."),(Pe(Ce(t,r))||Pe(Ce(t,a)))&&_(422,"\uD55C \uACFC\uBAA9\uC5D0 \uAC19\uC740 \uC694\uC77C\uC758 \uB4F1\uB85D\uC774 \uACB9\uCE69\uB2C8\uB2E4. \uC218\uC5C5 \uC77C\uC815\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),s.kind==="separate"){let f=r.studentKey||ae(),w=a.studentKey||ae();if(!r.studentKey)for(let d of l)Kt(t,d,f);if(!a.studentKey)for(let d of y)Kt(t,d,w);return(t.separateStudents??=[]).push(f<w?[f,w]:[w,f]),t}l.some(f=>ve(f,c)&&y.some(w=>ve(w,c)&&w.sub===f.sub))&&_(422,"\uB450 \uB4F1\uB85D\uC5D0 \uAC19\uC740 \uACFC\uBAA9\uC774 \uC788\uC5B4\uC694. \uD559\uC0DD\uC744 \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let b=r.studentKey||a.studentKey||ae(),k=new Set([...l,...y].map(f=>f.studentKey).filter(Boolean));if(u.length&&k.size>1){let f=new Set,w=[];for(let[d,p]of u){let S=k.has(d)?b:d,m=k.has(p)?b:p,x=S<m?[S,m]:[m,S],v=x.join("/");S!==m&&!f.has(v)&&(f.add(v),w.push(x))}t.separateStudents=w}for(let f of t.db)f.camp&&f.studentKey&&k.has(f.studentKey)&&Kt(t,f,b);for(let f of t.enrollmentEvents||[])f.studentKey&&k.has(f.studentKey)&&(f.studentKey=b);for(let f of[...l,...y])Kt(t,f,b);return t}let o=Ce(t,r),i=new Set(o.map(a=>a.id));if(s.kind==="rename"){Pe(o)&&_(422,"\uACB9\uCE58\uB294 \uB3D9\uBA85\uC774\uC778 \uB4F1\uB85D\uC774 \uC788\uC5B4\uC694. \uC2DC\uAC04\uD45C\uB97C \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let a=s.tag===void 0?r.tag:s.tag||void 0;(s.name!==r.name||a!==r.tag)&&t.db.some(c=>c.sub===r.sub&&c.name===s.name&&(c.tag||void 0)===a&&!i.has(c.id)&&!c.withdrawn&&(!c.end||c.end>J())&&(!c.studentKey||c.studentKey!==r.studentKey))&&_(422,"\uAC19\uC740 \uC774\uB984\uACFC \uAD6C\uBD84 \uD45C\uC2DC\uAC00 \uC788\uC5B4\uC694. \uB2E4\uB978 \uAD6C\uBD84 \uD45C\uC2DC\uB97C \uC785\uB825\uD574 \uC8FC\uC138\uC694.");for(let c of t.db)c.camp&&c.sub===r.sub&&ie(r,c)&&i.add(c.id);for(let c of t.db.filter(l=>i.has(l.id)))!c.once&&!c.family&&(c.family=Qe(c)),c.name=s.name,a?c.tag=a:delete c.tag;for(let c of t.bookings)i.has(c.id)&&(c.name=s.name)}else{Pe(o)&&_(422,"\uACB9\uCE58\uB294 \uB3D9\uBA85\uC774\uC778 \uB4F1\uB85D\uC774 \uC788\uC5B4\uC694. \uC2DC\uAC04\uD45C\uB97C \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let a=J();if(o.some(l=>ve(l,a))){let l=kt(t,r).some(u=>!i.has(u.id)&&ve(u,a)),y=t.db.some(u=>u.name===r.name&&(u.tag||void 0)===(r.tag||void 0)&&!i.has(u.id)&&ve(u,a)&&(!r.studentKey||!u.studentKey));sr(t,r,l?"drop":y?"review":"exit")}!W(e)&&!s.keep&&o.some(l=>Object.values(l.marks).includes("x"))&&P(),(t.pastCourses??=[]).push(Qs.parse({key:ae(),sub:r.sub,title:t.settings[r.sub].name,day:a,kept:s.keep,rows:o,bookings:t.bookings.filter(l=>i.has(l.id))}));let c=new Map;if(s.keep)for(let l of o){let y=Object.fromEntries(Object.entries(l.marks).filter(([,h])=>h==="x")),u=Object.keys(y).sort();u.length&&c.set(l.id,{id:l.id,name:l.name,tag:l.tag,sub:l.sub,w:l.w,start:u[0],end:null,duration:l.duration,times:{[u[0]]:ue(l,u[0])},special:Object.fromEntries(u.slice(1).map(h=>[h,ue(l,h)])),marks:y,once:l.once,family:l.family||Qe(l),studentKey:l.studentKey,countDay:l.countDay,withdrawn:!0})}t.db=t.db.flatMap(l=>i.has(l.id)?c.has(l.id)?[c.get(l.id)]:[]:[l]),t.bookings=t.bookings.filter(l=>!i.has(l.id)||c.get(l.id)?.marks[l.from]==="x")}return t}var ce=(t,e)=>new Date(Date.parse(t)+e*864e5).toISOString().slice(0,10),_e=t=>new Date(t).getUTCDay(),re=(t,e)=>ce(t,(e+7-_e(t))%7),Ai=new Set(["0:540","0:687","2:213","2:387","2:687","2:754","4:213","4:387","4:540","4:687","6:213","6:387","6:542","6:687","6:754","8:213","8:390","8:687"]);function fe(t){let e=t.source?.cells?.find(n=>Ai.has(n.c+":"+n.y));return t.alerts??(e?[{id:"video",kind:"video",start:(e.h+12)*60,offset:-5,text:"\uD654\uC0C1\uC218\uC5C5 \uC900\uBE44\uD574 \uC8FC\uC138\uC694.",sound:!0}]:[])}function we(t,e,n){let s=ce(n,-(e.move||0));return e.kind==="video"&&e.start!=null&&_e(n)!==6&&t.start<=s&&t.w===_e(s)&&(e.independent||!t.end||s<t.end)&&(!e.date||e.date===n)&&(!e.from||e.from<=n)&&(!e.until||n<e.until)&&!e.skip?.includes(n)}function Lt(t,e){let n=e.move??0,s=[ce(t.start,n),e.from||"",e.date||""].sort().at(-1),r=[t.end&&!e.independent?ce(t.end,n):"9999",e.until||"9999",e.date?ce(e.date,1):"9999"].sort()[0];return{min:s,end:r,w:(t.w+n+7)%7}}function Ci(t,e,n,s){if(s.kind!=="video"||s.start!==e.start||e.start==null)return"";let r=Lt(t,e),o=Lt(n,s);if(r.w!==o.w)return"";let i=r.end<o.end?r.end:o.end,a=re(r.min>o.min?r.min:o.min,r.w),c=new Set([...e.skip||[],...s.skip||[]]);for(;a<i&&c.has(a);)a=ce(a,7);return a<i&&we(t,e,a)&&we(n,s,a)?a:""}function gn(t,e){er(t,e);let n=fe(t);n.some(s=>s.kind==="video"&&!s.independent)&&(t.alerts=n.map(s=>{if(s.kind!=="video"||s.independent||s.date&&!we(t,s,s.date))return s;let r=t.end&&!s.date?Lt(t,s).end:s.until;return{...s,independent:!0,...r?{until:r}:{}}})),t.end=e}function Q(t,e,n){return(t.closures||[]).some(s=>s.start<=n&&n<=s.end&&(s.sub===void 0||s.sub===e))||(!!Ct[+n.slice(0,4)]?.some(([s])=>n.slice(5)===s)||!!hn.get(t.settings)?.has(n))&&!t.holidayOpenDays?.includes(n)}function Qn(t,e){let n=J();return t<n||t===n&&e<Math.floor((Date.now()+9*36e5)/6e4)%1440}function yn(t,e,n,s){_e(s)===6&&_(422,"\uD1A0\uC694\uC77C\uC5D0\uB294 \uD654\uC0C1\uC218\uC5C5\uC744 \uBC30\uC815\uD558\uC9C0 \uC54A\uC544\uC694."),(n.start==null||Qn(s,n.start))&&_(422,"\uC544\uC9C1 \uC2DC\uC791\uD558\uC9C0 \uC54A\uC740 \uB0A0\uC9DC\uC640 \uC2DC\uAC04\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."),(n.start+n.offset<0||n.start+n.offset>=1440)&&_(422,"\uAC19\uC740 \uB0A0\uC5D0 \uC54C\uB9BC\uC744 \uBC1B\uC744 \uC218 \uC788\uB294 \uC2DC\uAC01\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."),Q(t,e.sub,s)&&_(422,"\uC120\uD0DD\uD55C \uB0A0\uC740 \uD734\uC6D0\uC77C\uC774\uC5D0\uC694. \uB2E4\uB978 \uB0A0\uC9DC\uB97C \uACE8\uB77C \uC8FC\uC138\uC694."),we(e,n,s)||_(422,"\uBC30\uC815\uD560 \uC218 \uC788\uB294 \uC218\uC5C5 \uB0A0\uC9DC\uB97C \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let r="";for(let o of t.db)if(!o.withdrawn)for(let i of fe(o)){if(o===e&&i===n)continue;let a=Ci(e,n,o,i);a&&(!r||a<r)&&(r=a)}r&&_(422,r+" \uC774 \uC2DC\uAC04\uC5D0 \uC774\uBBF8 \uBC30\uC815\uB41C \uD654\uC0C1\uC218\uC5C5\uC774 \uC788\uC5B4\uC694. \uB2E4\uB978 \uC2DC\uAC04\uC744 \uACE8\uB77C \uC8FC\uC138\uC694.");for(let o of t.bookings){if(o.start>n.start||n.start>=o.start+o.length||!we(e,n,o.date))continue;let i=t.db.find(a=>a.id===o.id);i&&ie(i,e)&&_(422,o.date+" \uC774 \uD559\uC0DD\uC758 \uBCF4\uAC15\uACFC \uD654\uC0C1\uC218\uC5C5 \uC2DC\uAC04\uC774 \uACB9\uCCD0\uC694. \uB2E4\uB978 \uC2DC\uAC04\uC744 \uACE8\uB77C \uC8FC\uC138\uC694.")}}function wn(t,e){if(t.videoMarks){for(let n of Object.keys(t.videoMarks)){if(n<J())continue;let s=e.some(o=>we(t,o,n)),r=fe(t).some(o=>we(t,o,n));s!==r&&delete t.videoMarks[n]}Object.keys(t.videoMarks).length||delete t.videoMarks}}function ji(t,e,n){let s=r=>[r.kind,r.start,r.move||0,r.date||"",r.from,r.until,r.skip,r.independent];for(let r of fe(e)){if(r.kind!=="video")continue;let o=n.find(c=>c.id===r.id);if(o&&te(s(o),s(r)))continue;o?.kind==="video"&&_(422,"\uAE30\uC874 \uD654\uC0C1\uC218\uC5C5\uC758 \uC2DC\uAC04 \uBCC0\uACBD\uC740 \uD654\uC0C1\uC218\uC5C5 \uC2DC\uAC04\uD45C\uC5D0\uC11C \uD574 \uC8FC\uC138\uC694.");let i=Lt(e,r),a=r.date||re(i.min>J()?i.min:J(),i.w);if(!r.date){for(;r.skip?.includes(a);)a=ce(a,7);r.from=a}yn(t,e,r,a)}n.some(r=>r.kind==="video"&&!fe(e).some(o=>o.kind==="video"&&o.id===r.id))&&_(422,"\uD654\uC0C1\uC218\uC5C5\uC744 \uCDE8\uC18C\uD558\uB824\uBA74 \uD654\uC0C1\uC218\uC5C5 \uC2DC\uAC04\uD45C\uC5D0\uC11C \uD559\uC0DD \uC774\uB984\uC744 \uB20C\uB7EC \uC8FC\uC138\uC694."),wn(e,n)}function Mi(t,e,n,s,r,o){let i=t.db.find(f=>f.id===n);(!i||i.camp||!z(e,i.sub)||!(W(e)||e.role==="teacher"&&i.sub===0))&&P(),_e(s)===6&&_(422,"\uD1A0\uC694\uC77C\uC5D0\uB294 \uD654\uC0C1\uC218\uC5C5\uC744 \uBC30\uC815\uD558\uC9C0 \uC54A\uC544\uC694.");let a=J();r<5&&_(422,"\uD654\uC0C1\uC218\uC5C5 \uC2DC\uC791 \uC2DC\uAC01\uC740 \uC624\uC804 12\uC2DC 5\uBD84 \uC774\uD6C4\uB85C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."),ve(i,a)||_(422,"\uD604\uC7AC \uC218\uAC15 \uC911\uC778 \uD559\uC0DD\uC758 \uC815\uADDC \uC218\uC5C5\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");let c=Ce(t,i).filter(f=>ve(f,a));Pe(c)&&_(422,"\uAC19\uC740 \uC694\uC77C\uC5D0 \uB4F1\uB85D\uC774 \uACB9\uCCD0\uC694. \uD559\uC0DD \uAD6C\uBD84\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),c.some(f=>f.start<=s&&(!f.end||f.end>s))||_(422,"\uD559\uC0DD\uC758 \uC218\uAC15 \uAE30\uAC04 \uC548\uC5D0\uC11C \uB0A0\uC9DC\uB97C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");let y=c.flatMap(f=>{let w=re(s,f.w);return(w===s?[w]:[ce(w,-7),w]).filter(p=>ee(f,p)).map(p=>({r:f,d:p,move:(Date.parse(s)-Date.parse(p))/864e5}))}).sort((f,w)=>{if(o){let d=f.r.end?ce(f.r.end,f.move):"9999",p=w.r.end?ce(w.r.end,w.move):"9999";if(d!==p)return p.localeCompare(d)}return Math.abs(f.move)-Math.abs(w.move)||f.r.id-w.r.id})[0];y||_(422,"\uBC30\uC815\uD560 \uB0A0\uC9DC\uC5D0 \uC5F0\uACB0\uD560 \uC815\uADDC \uC218\uC5C5\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694.");let{r:u,move:h}=y,b={id:"v-"+ae(),kind:"video",start:r,offset:-5,text:"\uD654\uC0C1\uC218\uC5C5 \uC900\uBE44\uD574 \uC8FC\uC138\uC694.",sound:!0,...h?{move:h}:{},...o?{from:s}:{date:s}};yn(t,u,b,s);let k=fe(u);k.length>=200&&_(422,"\uC774 \uD559\uC0DD\uC758 \uC54C\uB9BC \uD55C\uB3C4\uC5D0 \uB3C4\uB2EC\uD588\uC5B4\uC694. \uAE30\uC874 \uC54C\uB9BC\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),u.alerts=[...k,b],wn(u,k)}function Ii(t,e,n,s,r,o,i){let a=t.db.find(b=>b.id===n);(!a||a.camp||!z(e,a.sub)||!(W(e)||e.role==="teacher"&&a.sub===0))&&P(),a.withdrawn&&_(422,"\uC774\uBBF8 \uC885\uB8CC\uB41C \uB4F1\uB85D\uC774\uC5D0\uC694.");let c=fe(a),l=c.slice(),y=l.findIndex(b=>b.id===s&&we(a,b,r));y<0&&_(422,"\uC120\uD0DD\uD55C \uB0A0\uC9DC\uC758 \uD654\uC0C1\uC218\uC5C5\uC774 \uB354 \uC774\uC0C1 \uC5C6\uC5B4\uC694. \uC2DC\uAC04\uD45C\uB97C \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let u=l[y];Qn(r,u.start??0)&&_(422,"\uC774\uBBF8 \uC2DC\uC791\uD55C \uD654\uC0C1\uC218\uC5C5\uC740 \uBCC0\uACBD\uD558\uAC70\uB098 \uCDE8\uC18C\uD560 \uC218 \uC5C6\uC5B4\uC694.");let h=!u.date&&!a.once;if(o&&!h&&_(422,"\uD55C \uBC88\uB9CC \uC7A1\uD78C \uD654\uC0C1\uC218\uC5C5\uC774\uC5D0\uC694."),i.kind==="time"){_e(r)===6&&_(422,"\uD1A0\uC694\uC77C\uC5D0\uB294 \uD654\uC0C1\uC218\uC5C5\uC744 \uBC30\uC815\uD558\uC9C0 \uC54A\uC544\uC694."),i.time===u.start&&_(422,"\uD604\uC7AC\uC640 \uB2E4\uB978 \uC2DC\uC791 \uC2DC\uAC04\uC744 \uC785\uB825\uD574 \uC8FC\uC138\uC694.");let{date:b,from:k,until:f,skip:w,...d}=u,p={...d,id:"v-"+ae(),start:i.time,...o?{from:r,...f?{until:f}:{},...w?.length?{skip:w}:{}}:{date:r}};l.push(p)}if(!h)l.splice(y,1);else if(o)Lt(a,u).min>=r?l.splice(y,1):l[y]={...u,until:r};else{let b=[...new Set([...u.skip||[],r])].sort();b.length>200&&_(422,"\uC774 \uBC18\uBCF5 \uC218\uC5C5\uC758 \uAC1C\uBCC4 \uBCC0\uACBD \uD55C\uB3C4\uC5D0 \uB3C4\uB2EC\uD588\uC5B4\uC694."),l[y]={...u,skip:b}}l.length>200&&_(422,"\uC774 \uD559\uC0DD\uC758 \uC54C\uB9BC \uD55C\uB3C4\uC5D0 \uB3C4\uB2EC\uD588\uC5B4\uC694."),a.alerts=l,i.kind==="time"&&yn(t,a,l.at(-1),r),wn(a,c)}function or(t,e){return Array.from({length:t===0?2:1},(s,r)=>({key:"default_"+t+"_"+e+"_"+r,name:r+1+"\uAD50\uC2E4",tone:r,limit:0}))}function ir(t,e){let n=e.start<J()?J():e.start,s=t.roomPlans?.filter(o=>o.sub===e.sub&&!o.once&&!o.draft&&o.from<=n).sort((o,i)=>i.from.localeCompare(o.from))[0],r=s?.days.find(o=>o.w===e.w)?.rooms??or(e.sub,e.w);return{when:n,plan:s,rooms:r}}function ar(t,e){for(let n of e){if(n.once||n.camp||n.withdrawn)continue;let{plan:s,rooms:r}=ir(t,n);if(!s||r.length===1)continue;let o=s.days.find(i=>i.w===n.w)?.seats.find(([i,,a])=>i===n.id&&a===Ve(n));o&&r.some(i=>i.key===o[1])||_(409,"\uAD50\uC2E4 \uBC30\uC815 \uC120\uD0DD\uC774 \uBE60\uC84C\uC5B4\uC694. \uCD9C\uC11D\uBD80\uB97C \uC0C8\uB85C\uACE0\uCE68\uD55C \uB4A4 \uC0C8 \uC694\uC77C\uC758 \uAD50\uC2E4\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.")}}function Jn(t,e,n){if(!e.length){n.length&&q();return}let s=e[0].sub;(e.some(u=>u.once||u.sub!==s||u.camp)||new Set(n.map(u=>u.w)).size!==n.length||new Set(e.map(u=>u.w)).size!==e.length)&&q();let r=t.roomPlans||[],o=u=>ir(t,u);for(let u of e)o(u).rooms.length!==1&&!n.some(h=>h.w===u.w)&&_(422,"\uC0C8\uB85C \uCD94\uAC00\uD55C \uC694\uC77C\uC758 \uAD50\uC2E4\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");let i=n.map(u=>{let h=e.filter(d=>d.w===u.w);h.length!==1&&q();let b=h[0],{when:k,plan:f,rooms:w}=o(b);return(u.version!==f?.version||w.length===1||u.room!==null&&!w.some(d=>d.key===u.room))&&_(409,"\uAD50\uC2E4 \uBC30\uCE58\uAC00 \uBC14\uB00C\uC5C8\uC5B4\uC694. \uCD5C\uC2E0 \uC2DC\uAC04\uD45C\uC5D0\uC11C \uB4F1\uB85D\uD560 \uAD50\uC2E4\uC744 \uB2E4\uC2DC \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."),{r:b,when:k,plan:f,room:u.room,automatic:!1}});for(let u of e){let{when:h,plan:b,rooms:k}=o(u);k.length===1&&i.push({r:u,when:h,plan:b,room:k[0].key,automatic:!0})}let a=i.filter(u=>!u.plan&&!u.automatic&&u.room!==null),c;if(a.length){let u=J(),h=[1,2,3,4,5,6,0].map(b=>{let k=or(s,b),f=[];for(let w of t.db){if(w.sub!==s||w.w!==b||w.once||w.camp||w.withdrawn||!w.source)continue;let d=w.source.cells[0]||w.source;f.push([w.id,k[d.c%k.length].key,Ve(w)])}return{w:b,rooms:k,seats:f}});c={sub:s,from:u,draft:!1,once:!1,version:ae(),days:h,moves:[]}}let l=new Set;function y(u,h,b){for(let k of u.days)k.seats=k.seats.filter(([f])=>f!==h.id);u.days.find(k=>k.w===h.w).seats.push([h.id,b,Ve(h)]),u!==c&&l.add(u)}for(let{r:u,when:h,plan:b,room:k}of i){if(!k)continue;let f=b||c;f&&y(f,u,k);for(let w of r){if(w.sub!==s||w.draft||w.once||w.from<=h||!ee(u,re(w.from,u.w)))continue;let d=w.days.find(p=>p.w===u.w);d.seats.some(([p,S,m])=>p===u.id&&m===Ve(u)&&d.rooms.some(x=>x.key===S))||d.rooms.some(p=>p.key===k)&&y(w,u,k)}}for(let u of l)u.version=ae();c&&r.push(c),(c||l.size)&&(un.parse(r),t.roomPlans=r)}function Kt(t,e,n){if(e.studentKey===n)return;let s=Ve(e);e.studentKey=n;let r=Ve(e);for(let o of t.roomPlans||[])if(o.sub===e.sub){for(let i of o.days)for(let a of i.seats)a[0]===e.id&&a[2]===s&&(a[2]=r);for(let i of o.moves)i.id===e.id&&i.token===s&&(i.token=r)}}function Ve(t){return(t.studentKey||"local")+"_"+t.w+"_"+t.id}function Li(t,e,n){W(e)||P();let s="sub"in n?n.sub:n.plan.sub;if((!z(e,s)||!t.settings[s])&&P(),n.mode==="pin"){t.originals?.some(d=>d.sub===s)&&le(),vt(t,s),t.originals?.some(d=>d.sub===s)||_(422,"\uBA3C\uC800 \uC815\uADDC \uC218\uC5C5\uC744 \uB4F1\uB85D\uD574 \uC8FC\uC138\uC694.");return}let r=t.roomPlans||[],o=r.filter(d=>d.sub!==s||!d.draft);if(n.mode==="discard"){t.roomPlans=o;return}let i=n.plan;i.draft||q();let a=i.from;a<J()&&_(422,"\uC801\uC6A9 \uC2DC\uC791\uC77C\uC744 \uC624\uB298 \uB610\uB294 \uC774\uD6C4\uB85C \uC9C0\uC815\uD574 \uC8FC\uC138\uC694."),o.filter(d=>d.sub===s&&(d.once?i.once&&d.from===a:d.from<=a)).sort((d,p)=>p.from.localeCompare(d.from)||Number(p.once)-Number(d.once))[0]?.version!==i.base&&_(409,"\uAE30\uC900 \uBC30\uCE58\uAC00 \uBC14\uB00C\uC5C8\uC5B4\uC694. \uCD5C\uC2E0 \uBC30\uCE58\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let l=new Map(t.db.map(d=>[d.id,d])),y=new Map(i.moves.map(d=>[d.id,d]));function u(d,p,S=!1){let m=l.get(d);return(!m||m.sub!==s||m.once||m.camp||m.withdrawn||Ve(m)!==p||!ee(m,re(S&&!i.once&&m.start>a?m.start:a,m.w)))&&_(409,"\uC218\uC5C5 \uC815\uBCF4\uAC00 \uBC14\uB00C\uC5C8\uC5B4\uC694. \uBCC0\uACBD\uB41C \uC2DC\uAC04\uD45C\uB85C \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694."),m}for(let d of i.days)for(let[p,,S]of d.seats){let m=u(p,S,!y.has(p));(y.get(p)?.w??m.w)!==d.w&&q()}let h=i.moves.map(d=>{let p=u(d.id,d.token),S=re(a,p.w),m=re(a,d.w),x=i.once?ue(p,S):ue({...p,special:{}},S);return(p.provisional||p.duration!==d.length||x!==d.was||d.time+p.duration>1440)&&_(422,"\uAE30\uC874 \uC218\uC5C5 \uC2DC\uAC04\uACFC \uC218\uC5C5 \uAE38\uC774\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694."),i.once&&(d.w!==p.w||S!==a)&&q(),p.end&&p.end<=m&&_(422,"\uC885\uB8CC\uB41C \uC218\uC5C5\uC740 \uC774\uB3D9\uD560 \uC218 \uC5C6\uC5B4\uC694."),{m:d,r:p,start:S,dest:m}});if(vt(t,s),t.originals?.some(d=>d.sub===s)||vt(t,s,a),n.mode==="draft"){t.roomPlans=un.parse([...o,{...i,version:ae()}]);return}let b=new Map,k=t.db.reduce((d,p)=>Math.max(d,p.id),0);for(let{r:d,m:p,start:S,dest:m}of h){let x=E=>i.once?E===a:E>=S;if(Object.keys(d.marks).some(x)&&_(422,d.name+" \uD559\uC0DD\uC758 \uCD9C\uACB0 \uAE30\uB85D\uC774 \uC788\uC5B4\uC694. \uAE30\uB85D \uC774\uD6C4\uB85C \uC801\uC6A9\uC77C\uC744 \uBCC0\uACBD\uD574 \uC8FC\uC138\uC694."),!i.once&&(Object.keys(d.special).some(x)||Object.keys(d.times).some(E=>E>S))&&_(422,d.name+" \uD559\uC0DD\uC758 \uBCC4\uB3C4 \uC2DC\uAC04 \uBCC0\uACBD\uC774 \uC788\uC5B4\uC694. \uAE30\uC874 \uC77C\uC815\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),i.once){(Q(t,s,a)||qe(t,d,a))&&_(422,"\uD734\uC6D0 \uB610\uB294 \uD2B9\uAC15 \uC77C\uC815\uACFC \uACB9\uCCD0\uC694."),d.special[a]=p.time;continue}if(p.w===d.w){d.times[S]=p.time;continue}(Object.keys(d.notes||{}).some(x)||Object.keys(d.memoLog||{}).some(x)||d.alerts?.some(E=>E.kind!=="video"&&E.date&&x(E.date)))&&_(422,d.name+" \uD559\uC0DD\uC5D0\uAC8C \uC9C0\uC815\uB41C \uBA54\uBAA8\uB098 \uAC1C\uBCC4 \uC54C\uB9BC\uC774 \uC788\uC5B4\uC694. \uD574\uB2F9 \uB0A0\uC9DC\uB97C \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let v={id:++k,name:d.name,sub:s,w:p.w,start:m,end:d.end??null,duration:d.duration,once:!1,times:{[m]:p.time},special:{},marks:{},family:Qe(d)};for(let E of["tag","studentKey","countDay","tint"])d[E]!==void 0&&Object.assign(v,{[E]:d[E]});let R=d.alerts?.filter(E=>E.kind!=="video"&&!E.date);R?.length&&(v.alerts=R),gn(d,S),b.set(d.id,v)}(k>2147483647||t.db.length+b.size>1e4)&&_(422,"\uC218\uC5C5 \uC218\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.");for(let d of b.values())t.db.some(p=>!p.camp&&!p.once&&!p.withdrawn&&p.w===d.w&&p.sub===s&&ie(p,d)&&(!d.end||p.start<d.end)&&(!p.end||p.end>d.start)&&ee(p,re(p.start>d.start?p.start:d.start,p.w)))&&_(422,d.name+" \uD559\uC0DD\uC758 \uAC19\uC740 \uC694\uC77C \uC815\uADDC \uC218\uC5C5\uC774 \uC774\uBBF8 \uC788\uC5B4\uC694."),Gn(t,d),t.db.push(d);for(let{r:d,dest:p}of h)It(t,b.get(d.id)||d,p,!0,i.once);for(let d of i.days)for(let p of d.seats){let S=b.get(p[0]);S&&(p[0]=S.id,p[2]=Ve(S))}let f={...i,draft:!1,moves:[],version:ae()};delete f.base;let w=r.filter(d=>d.sub!==s||(d.draft?!i.version||d.version!==i.version:d.once!==i.once||d.from!==a));t.roomPlans=un.parse([...w,f])}function Pi(t,e,n,s,r){let o=t.db.find(v=>v.id===n);(!o||o.camp||!z(e,o.sub)||!["teacher","director"].includes(e.role))&&P(),(o.withdrawn||s.from<r)&&_(422,"\uC624\uB298 \uC774\uD6C4\uC758 \uC218\uC5C5\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");let i=Ce(t,o).filter(v=>!v.withdrawn),a={name:o.name,tag:o.tag,sub:o.sub};if(s.kind==="video"){!W(e)&&o.sub!==0&&_(422,"\uD654\uC0C1\uC218\uC5C5\uC740 \uD654\uC0C1\uC218\uC5C5 \uB2F4\uB2F9 \uC120\uC0DD\uB2D8\uC774\uB098 \uC6D0\uC7A5\uB2D8\uC774 \uBCC0\uACBD\uD560 \uC218 \uC788\uC5B4\uC694."),_e(s.to)===6&&_(422,"\uD1A0\uC694\uC77C\uC5D0\uB294 \uD654\uC0C1\uC218\uC5C5\uC744 \uBC30\uC815\uD558\uC9C0 \uC54A\uC544\uC694."),s.to<r&&_(422,"\uBCC0\uACBD\uD560 \uB0A0\uC9DC\uB294 \uC624\uB298 \uC774\uD6C4\uB85C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");let v=i.flatMap(X=>fe(X).filter(V=>we(X,V,s.from)&&(!s.ruleId||X.id===n&&V.id===s.ruleId)).map(V=>({r:X,a:V})));v.length!==1&&_(422,v.length?"\uADF8\uB0A0 \uD654\uC0C1\uC218\uC5C5\uC774 \uC5EC\uB7EC \uAC74\uC774\uC5D0\uC694. \uD654\uC0C1\uC218\uC5C5 \uC2DC\uAC04\uD45C\uC5D0\uC11C \uBCC0\uACBD\uD560 \uC218\uC5C5\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.":"\uC120\uD0DD\uD55C \uB0A0\uC9DC\uC5D0 \uD654\uC0C1\uC218\uC5C5\uC774 \uC5C6\uC5B4\uC694. \uAE30\uC874 \uD654\uC0C1\uC218\uC5C5 \uB0A0\uC9DC\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let{r:R,a:E}=v[0],T=Math.round((Date.parse(s.to)-Date.parse(s.from))/864e5)+(E.move||0);Qn(s.from,E.start)&&_(422,"\uC774\uBBF8 \uC2DC\uC791\uD55C \uD654\uC0C1\uC218\uC5C5\uC740 \uBCC0\uACBD\uD560 \uC218 \uC5C6\uC5B4\uC694."),Math.abs(T)>6&&_(422,"\uAE30\uC874 \uC218\uC5C5 \uB0A0\uC9DC\uC5D0\uC11C 6\uC77C \uC774\uB0B4\uC758 \uC0C8 \uB0A0\uC9DC\uB97C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."),s.repeat&&(E.date||R.once)&&_(422,"\uD55C \uBC88\uB9CC \uB4F1\uB85D\uB41C \uD654\uC0C1\uC218\uC5C5\uC774\uC5D0\uC694. \uBC18\uBCF5 \uC218\uC5C5\uC744 \uBC14\uAFB8\uB824\uBA74 \uC815\uAE30 \uC218\uC5C5 \uB0A0\uC9DC\uB97C \uACE8\uB77C \uC8FC\uC138\uC694."),s.to===s.from&&E.start===s.time&&_(422,"\uAE30\uC874 \uD654\uC0C1\uC218\uC5C5\uACFC \uC694\uC77C\xB7\uC2DC\uAC04\uC774 \uAC19\uC544\uC694.");let U=fe(R),j=U.slice(),C=j.findIndex(X=>X.id===E.id);E.date?j.splice(C,1):s.repeat?Lt(R,E).min>=s.from?j.splice(C,1):j[C]={...E,until:s.from}:j[C]={...E,skip:[...new Set([...E.skip||[],s.from])]};let{date:oe,from:Y,until:K,skip:de,...ne}=E,Z=Math.round((Date.parse(s.to)-Date.parse(s.from))/864e5),G=(E.skip||[]).filter(X=>X>=s.from).map(X=>ce(X,Z)),me=s.repeat&&E.until?ce(E.until,Z):void 0;return j.push({...ne,id:"v-"+ae(),start:s.time,move:T,...s.repeat?{from:s.to,...me?{until:me}:{},...G.length?{skip:G}:{}}:{date:s.to}}),R.alerts=Jt.shape.alerts.parse(j),yn(t,R,R.alerts.at(-1),s.to),wn(R,U),{...a,kind:s.kind,from:s.from,to:s.to,beforeTime:E.start,afterTime:s.time,repeat:s.repeat,...me?{until:me}:{}}}(o.once||!ve(o,r))&&_(422,"\uD604\uC7AC \uB4F1\uB85D \uC911\uC778 \uC815\uADDC \uC218\uC5C5\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."),new Set(s.days).size!==s.days.length&&q();let c=i.filter(v=>!v.once&&ee(v,re(s.from,v.w)));(!c.length||Pe(i))&&_(422,"\uC774 \uD559\uC0DD\uC758 \uC815\uADDC \uC218\uC5C5\uC774\uB098 \uB3D9\uBA85\uC774\uC778 \uB4F1\uB85D\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let l=s.days.filter(v=>!c.some(R=>R.w===v)),y=c.filter(v=>!s.days.includes(v.w));s.allTime&&s.time===void 0&&q();for(let v of y){let R=re(s.from,v.w);(Object.keys(v.marks).some(E=>E>=R)||Object.keys(v.special).some(E=>E>=R))&&_(422,"\uC885\uB8CC\uD560 \uC694\uC77C\uC5D0 \uCD9C\uACB0\uC774\uB098 \uBCC0\uACBD \uC2DC\uAC04\uC774 \uB0A8\uC544 \uC788\uC5B4\uC694. \uD574\uB2F9 \uAE30\uB85D\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.")}let u=(v,R)=>v.times[Object.keys(v.times).filter(E=>E<=R).sort().at(-1)??""],h=c.map(v=>({w:v.w,time:u(v,re(s.from,v.w)),duration:v.duration})).sort((v,R)=>(v.w+6)%7-(R.w+6)%7);h.some(v=>!Number.isInteger(v.time))&&_(422,"\uAE30\uC874 \uB4F1\uC6D0 \uC2DC\uAC04\uC774 \uBE44\uC5B4 \uC788\uC5B4\uC694. \uC2DC\uAC04\uD45C\uC5D0\uC11C \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let b=s.allTime?c.filter(v=>s.days.includes(v.w)&&u(v,re(s.from,v.w))!==s.time):[];!l.length&&!y.length&&!b.length&&_(422,"\uAE30\uC874 \uC815\uADDC \uC218\uC5C5 \uC694\uC77C\uACFC \uC2DC\uAC04\uC774 \uAC19\uC544\uC694.");for(let v of b){let R=re(s.from,v.w);Object.keys(v.marks).some(E=>E>=R)&&_(422,"\uBCC0\uACBD\uD560 \uC694\uC77C\uC5D0 \uC774\uBBF8 \uCD9C\uACB0\uC744 \uAE30\uB85D\uD588\uC5B4\uC694. \uB9C8\uC9C0\uB9C9 \uAE30\uB85D \uB2E4\uC74C \uB0A0\uBD80\uD130 \uC801\uC6A9\uD574 \uC8FC\uC138\uC694."),Object.keys(v.times).some(E=>E>R)&&_(422,"\uBCC0\uACBD\uD560 \uC694\uC77C\uC5D0 \uC774\uBBF8 \uC608\uC57D\uB41C \uB4F1\uC6D0 \uC2DC\uAC04 \uBCC0\uACBD\uC774 \uC788\uC5B4\uC694. \uC801\uC6A9 \uB0A0\uC9DC\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.")}let k=h[0],f=h.every(v=>v.time===k.time);l.length&&(!h.every(v=>v.duration===k.duration)||c.some(v=>v.provisional))&&_(422,"\uAE30\uC874 \uC218\uC5C5 \uC2DC\uAC04\uC774 \uBBF8\uD655\uC815\uC774\uAC70\uB098 \uC694\uC77C\uBCC4 \uC218\uC5C5 \uAE38\uC774\uAC00 \uB2EC\uB77C\uC694. \uAC1C\uBCC4 \uC2DC\uAC04\uD45C\uC5D0\uC11C \uD655\uC778\uD574 \uC8FC\uC138\uC694."),l.length&&s.time===void 0&&!f&&_(422,"\uC694\uC77C\uB9C8\uB2E4 \uB4F1\uC6D0 \uC2DC\uAC04\uC774 \uB2EC\uB77C\uC694. \uC0C8 \uC694\uC77C\uC758 \uB4F1\uC6D0 \uC2DC\uAC04\uC744 \uC815\uD574 \uC8FC\uC138\uC694.");let w=s.time??k.time,d=k.duration;l.length&&(!Number.isInteger(w)||w<0||w+d>1440)&&_(422,"\uC0C8 \uB4F1\uC6D0 \uC2DC\uAC04\uACFC \uC218\uC5C5 \uAE38\uC774\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694."),vt(t,o.sub);for(let v of y)gn(v,re(s.from,v.w));let p=new Set(t.db.map(v=>v.id)),S=1,m=[];for(let v of[...l,...b.map(R=>R.w)]){let R=re(s.from,v),E=b.find(j=>j.w===v),T=E?.duration??d;w+T>1440&&_(422,"\uC0C8 \uB4F1\uC6D0 \uC2DC\uAC04\uACFC \uC218\uC5C5 \uAE38\uC774\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694."),!E&&i.some(j=>j.w===v&&(!j.end||j.end>R))&&_(422,"\uC0C8 \uC694\uC77C\uC5D0 \uC774\uBBF8 \uC608\uC815\uB41C \uC2DC\uAC04\uD45C\uAC00 \uC788\uC5B4\uC694.");let U={id:1,name:o.name,sub:o.sub,w:v,duration:T,start:R,end:null,once:!1,times:{[R]:w},marks:{},special:{},family:Qe(o)};for(let j of["tag","studentKey","countDay","tint"])Object.assign(U,o[j]===void 0?{}:{[j]:o[j]});for(;p.has(S);)S++;U.id=S,p.add(S++),E?(E.times[R]=w,E.estimated=!1,E.provisional=!1):(Gn(t,U),t.db.push(U),m.push(U)),It(t,E||U,R,!0)}s.roomChoices!==void 0?Jn(t,m,s.roomChoices):ar(t,m);let x=s.days.map(v=>{let R=h.find(E=>E.w===v);return{w:v,time:R&&!s.allTime?R.time:w,duration:R?.duration??d}}).sort((v,R)=>(v.w+6)%7-(R.w+6)%7);return{...a,kind:s.kind,from:s.from,before:h,after:x,added:l}}var Ui=new TextEncoder,Bi=t=>Ui.encode(t).byteLength;function Fi(t,e,n,s,r,o=!1){let i=new Map(t.db.map(f=>[f.id,f])),a=[];function c(f,w,d,p,S,m){!z(s,f.sub)||!d||a.push({id:f.id,sub:f.sub,kind:w,date:d,by:W(s)?"director":"teacher",ts:r,previous:p,next:S,repeat:m||void 0})}let l=(f={},w={})=>new Set([...Object.keys(f),...Object.keys(w)]);function y(f,w,d,p){let S=v=>new Map(v.map(R=>[R.from,[R.date,R.start]])),m=S(d),x=S(p);for(let v of new Set([...l(w.marks,f.marks),...m.keys(),...x.keys()])){let R=m.get(v),E=x.get(v),T=!te(R,E),U=j=>["x","o","n"].includes(j.marks[v]);(T||w.marks[v]!==f.marks[v]&&(U(w)||U(f)))&&c(f,"absence",v,T?R:void 0,E)}for(let v of l(w.videoMarks,f.videoMarks))w.videoMarks?.[v]==="x"!=(f.videoMarks?.[v]==="x")&&c(f,"videoAbsence",v)}function u(f,w){if(f.withdrawn)return;if(!w){let S=re(f.start,f.w);ee(f,S)&&c(f,"start",S,void 0,[S,ue(f,S)],!f.once);return}f.end!==w.end&&(f.end&&ee(w,f.end)&&c(f,"end",f.end,[f.end,ue(w,f.end)],void 0,!f.once),w.end&&ee(f,w.end)&&c(f,"start",w.end,void 0,[w.end,ue(f,w.end)],!f.once));let d=new Set;for(let S of l(w.times,f.times))w.times[S]!==f.times[S]&&d.add(re(S,f.w));let p=new Set(d);for(let S of l(w.special,f.special))w.special[S]!==f.special[S]&&p.add(S);for(let S of p){if(!ee(f,S)||!ee(w,S))continue;let m=d.has(S)&&!f.once,x=v=>ue(m?{...v,special:{}}:v,S);x(f)!==x(w)&&c(f,"time",S,[S,x(w)],[S,x(f)],m)}if(w.duration!==f.duration){let S=re(f.start>J()?f.start:J(),f.w);ee(f,S)&&c(f,"length",S,[S,w.duration],[S,f.duration],!f.once)}}if(n.action==="save"&&!n.delta.initial)if(n.delta.enroll){let f=new Set(e.db.map(w=>w.id));for(let w of t.db)f.has(w.id)||u(w)}else for(let{id:f,before:w,after:d}of n.delta.rows){let p=i.get(f);if(!p||!d)continue;let S=w?.row;if(u(p,S),!!S&&(y(p,S,w.bookings,d.bookings),!te(S.alerts,p.alerts))){let m=new Set(fe(S).filter(x=>x.kind==="video").map(x=>x.id));for(let x of fe(p))if(x.kind==="video"&&!m.has(x.id)&&x.start!=null){let v=x.date||x.from;v&&we(p,x,v)&&c(p,"video",v,void 0,[v,x.start],!x.date&&!p.once)}}}else if(n.action==="classrooms"&&n.change.mode==="publish"&&n.change.plan.moves.length>0||n.action==="student"&&n.change.kind==="endWeekday"||n.action==="memoSchedule"&&n.change.kind==="week"){let f=new Map(e.db.map(w=>[w.id,w]));for(let w of t.db)z(s,w.sub)&&u(w,f.get(w.id))}else if(n.action==="assignVideo"||n.action==="editVideo"||n.action==="memoSchedule"&&n.change.kind==="video"){let f=i.get(n.id),w=new Map(e.db.map(d=>[d.id,d]));for(let d of Ce(t,f)){let p=w.get(d.id);if(!p||te(p.alerts,d.alerts))continue;let S=fe(p),m=fe(d),x=n.action==="memoSchedule"?n.change.from:n.day,v=S.find(U=>we(p,U,x)&&!m.some(j=>j.id===U.id&&we(d,j,x))),R=m.find(U=>U.kind==="video"&&!S.some(j=>j.id===U.id)),E=R?.date||R?.from||x,T=n.action==="memoSchedule"?n.change.kind==="video"&&n.change.repeat:n.repeat;(v||R)&&c(d,"video",x,v?[x,v.start]:void 0,R?[E,R.start]:void 0,T)}}let h=[],b=8e4,k=n.action==="save"&&n.delta.initial?[]:e.lessonUpdates||[];for(let f of[...a,...k]){let w=i.get(f.id);if(!w&&!o||w?.withdrawn&&(f.kind!=="absence"||!w.marks[f.date]))continue;let d=n.action==="student"&&n.change.kind==="correctSubject"||n.action==="camp"&&n.change.kind==="correct";if(w&&w.sub!==f.sub&&!d)continue;let p=!w||w.sub===f.sub?f:{...f,sub:w.sub};if(b-=Bi(JSON.stringify(p))+1,b<0||h.length>=500)break;h.push(p)}h.length&&(t.lessonUpdates=h)}function Wi(t,e){function n(){return _(422,"\uBCF4\uAD00 \uAE30\uAC04\uC774 \uC9C0\uB09C \uC218\uC5C5\uC774\uC5D0\uC694. "+e+"\uBD80\uD130 \uAE30\uB85D\uD560 \uC218 \uC788\uC5B4\uC694.")}if(t.action==="camp"&&("from"in t.change&&t.change.from<e||t.change.kind==="create"&&t.change.info.from<e)&&n(),t.action==="student"&&t.change.kind==="endWeekday"&&t.change.from<e&&n(),t.action==="save"){(t.delta.closures?.after.some(s=>s.end<e)||t.delta.holidayOpenDays?.after.some(s=>s<e))&&n();for(let{before:s,after:r}of t.delta.rows){if(!r)continue;let o=r.row;(o.start<e&&o.start!==s?.row.start||o.end&&o.end<=e&&o.end!==s?.row.end)&&n();for(let i of["marks","notes","memoLog","videoMarks","special","times","handled"])for(let a of Object.keys(o[i]||{}))a.slice(0,10)>=e||i==="marks"&&s?.row.marks[a]&&s.bookings.some(c=>c.from===a&&c.date>=e)||te(o[i]?.[a],s?.row[i]?.[a])||n();r.bookings.some(i=>i.date<e||i.from<e&&!s?.bookings.some(a=>i.from===a.from))&&n(),o.alerts?.some(i=>i.date&&i.date<e||i.until&&i.until<=e)&&n()}}}function Hi(t,e,n){if(t.action!=="save"||t.clientRev!==e.rev)return;let s=t.delta;if(s.rooms.length||s.initial||s.enroll||s.roomChoices!==void 0||s.closures||s.holidayOpenDays||s.rows.length!==1)return;let{id:r,before:o,after:i}=s.rows[0];if(!o||!i||r!==o.row.id||r!==i.row.id||!te(o.bookings,i.bookings)||o.bookings.some(p=>p.from<e.retained_from))return;let{marks:a,notes:c,memoLog:l,handled:y,...u}=o.row,{marks:h,notes:b,memoLog:k,handled:f,...w}=i.row;if(!te(u,w)||!z(n,u.sub)||u.withdrawn||Object.keys(a).some(p=>["x","o","n"].includes(a[p])&&!["x","o","n"].includes(h[p])))return;let d=JSON.parse(e.book).camps||[];if(!(d.length&&[...Object.keys(a),...Object.keys(h)].some(p=>a[p]!==h[p]&&d.some(S=>p>=S.from&&p<=S.to))))return{id:r,lane:Ft(o.row),sub:u.sub}}function Hs(t,e,n,s,r){t=Zt(t,n);let o=n.db.find(i=>i.id===s.id&&i.sub===s.sub);return(!z(t,s.sub)||!o)&&P(),{edit:o,stamp:t.stamp,rev:e.rev,updated:e.updated,retainedFrom:e.retained_from,used:W(t)?Rn(r||e.packed_bytes):void 0,lessonUpdates:(n.lessonUpdates||[]).filter(i=>z(t,i.sub))}}async function zi(t,e,n,s=!1){let r=mi.parse(n),o=e;if(r.action!=="read"&&r.stamp!==o.stamp&&P(),r.action==="classrooms"||r.action==="catalog"||r.action==="read"||r.action==="save"||r.action==="camp"||r.action==="student"||r.action==="memoSchedule"||r.action==="assignVideo"||r.action==="editVideo"){for(let i=0;i<3;i++){let a=r.action==="read"&&r.stamp===o.stamp?r.rev??-1:-1,c=Re(),l=await t.prepare("SELECT s.id,s.label,s.updated,s.rev,s.retained_from,s.packed_bytes,s.last_edit,CASE WHEN s.rev=? AND s.retained_from>=? THEN NULL ELSE s.book END AS book FROM schools s JOIN members m ON s.id=m.school WHERE s.active=1 AND s.id=? AND m.uid=? AND m.stamp=?").bind(a,c,o.school,o.uid,o.stamp).first();if(l||P(),l.retained_from<c){await Mn(t,l,c);continue}if(r.action==="read"&&l.rev===a)return Ln(o,l,!0);r.action!=="read"&&r.action!=="save"&&l.rev!==r.rev&&le();let y;if(r.action==="read"){if(r.partial&&a>=0&&a===l.rev-1&&l.last_edit){let S=JSON.parse(l.last_edit);z(e,S.sub)&&(y=S)}}else y=Hi(r,l,e);let u=await bt(t,l,y?.lane,e);if(!u)continue;let h=u.data;if(r.action==="read")return y?Hs(e,l,h,y,u.size):Ln(e,l,!1,h,u.size);o=Zt(e,h),Wi(r,c),s&&J()>="2027-01-01"&&hn.set(h.settings,await Dn(t)),r.action==="catalog"&&await hi(t,h,o,r.change);let b={...h};delete h.lessonUpdates;let k=r.action==="camp"&&["delete","end","leave"].includes(r.change.kind);(r.action==="classrooms"&&r.change.mode==="publish"&&r.change.plan.moves.length>0||k||r.action==="assignVideo"||r.action==="editVideo"||r.action==="memoSchedule"&&r.confirm||r.action==="student"&&r.change.kind==="endWeekday")&&(b.db=structuredClone(h.db)),r.action==="classrooms"&&Li(h,o,r.change);let f=r.action==="camp"?vi(h,o,r.change):null,w=r.action==="memoSchedule"?Pi(h,o,r.id,r.change,J()):null;if(r.action==="memoSchedule"&&!r.confirm)return{plan:w,rev:l.rev};if(r.action==="assignVideo"&&Mi(h,o,r.id,r.day,r.time,r.repeat),r.action==="editVideo"&&Ii(h,o,r.id,r.ruleId,r.day,r.repeat,r.change),r.action==="student"&&Ni(h,o,r.id,r.change),r.action==="save"&&Oi(h,o,r.delta),r.action!=="catalog"&&(h.camps?.length||k)&&ki(h,o,r.action==="save"?wi(r.delta):void 0,k?bi(b,h):void 0),r.action==="camp"&&!r.confirm)return{plan:f,rev:l.rev};let d=Date.now();Fi(h,b,r,o,d,!!y),(r.action==="save"&&r.delta.rows.some(S=>S.before?.bookings.some(m=>m.from<c))||r.action==="student"&&r.change.kind==="finish"&&r.change.from<c)&&Vt(h,c);let p=await Wt(t,l,u,h,{now:d,actor:e,edit:y});if(p){let S={...l,updated:d,rev:l.rev+1,packed_bytes:p.weight};return y?Hs(e,S,h,y,p.size):{...Ln(o,S,!1,h,p.size),...f?{campPlan:f}:{}}}}le()}if(W(o)||P(),r.action==="assign"&&await tr(t,o.school,r.mask),r.action==="assign"||r.action==="remove"){let i=" WHERE id=? AND school=? AND role='teacher' AND stamp=?";(await(r.action==="remove"?t.prepare("DELETE FROM members"+i).bind(r.target,o.school,r.prior):t.prepare("UPDATE members SET mask=?,stamp=?"+i).bind(r.mask,ae(),r.target,o.school,r.prior)).run()).meta.changes||le()}return yi(t,o)}function se(t,e=200){return Response.json(t,{status:e,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff",Vary:"Cookie"}})}var Un=t=>t.slice(0,8).toUpperCase();async function es(t){let e=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(e),n=>n.toString(16).padStart(2,"0")).join("")}async function ts(t,e=ae()){let n=new TextEncoder,s=n.encode(t.normalize("NFC"));for(let r=0;r<6;r++){let o=await crypto.subtle.importKey("raw",s,"PBKDF2",!1,["deriveBits"]);s=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:n.encode(e+":"+r),iterations:1e5},o,256)}return"v1$"+e+"$"+btoa(String.fromCharCode(...new Uint8Array(s)))}async function zs(t,e,n){if(e.length>128||!n.startsWith("v1$"))return!1;let s=await ts(e,n.split("$")[1]),r=s.length^n.length;for(let o=0;o<s.length;o++)r|=s.charCodeAt(o)^n.charCodeAt(o);return r===0}var Vs=g.string().trim().toLowerCase().regex(/^[가-힣a-z0-9_-]{3,24}$/),dn="__Host-onda";async function Vi(t,e,n,s){let r=ae()+ae(),o=n?604800:43200,i=t.prepare("INSERT INTO sessions(digest,member,expires) SELECT ?,id,? FROM members WHERE id=? AND (? IS NULL OR EXISTS(SELECT 1 FROM logins WHERE member=? AND digest=?))").bind(await es(r),Date.now()+o*1e3,e,s||null,e,s||null),a=[t.prepare("DELETE FROM sessions WHERE expires<?").bind(Date.now()),i];s&&a.push(t.prepare("UPDATE logins SET seen=1,attempts=0,attempt_until=0 WHERE member=?").bind(e)),(await t.batch(a))[1].meta.changes||P();let l=se({ok:!0});return l.headers.set("Set-Cookie",dn+"="+r+"; Path=/; Secure; HttpOnly; SameSite=Strict"+(n?"; Max-Age="+o:"")),l}var $s=g.tuple([H,L(0,1440)]),Ks=g.object({format:g.literal("onda-classroom-1"),created:L(0,Number.MAX_SAFE_INTEGER),label:he,data:g.object({separateStudents:g.array(g.tuple([ke,ke]).refine(([t,e])=>t<e)).refine(t=>new Set(t.map(e=>e.join("/"))).size===t.length).optional(),originals:ai.optional(),pastCourses:ci.optional(),roomPlans:un.optional(),db:g.array(Jt).max(1e4),bookings:g.array(Xn),settings:g.array(ln).min(1).max(31),closures:Hn.optional(),holidayOpenDays:zn.optional(),removedSubjects:g.array(ge).optional(),camps:g.array(Ys.extend({id:ke,ended:H.optional(),changes:g.array(g.object({ts:L(0,Number.MAX_SAFE_INTEGER),by:g.string().max(120),message:g.string().max(2e3),directorOnly:g.literal(!0).optional()}).strict())}).strict()).optional(),lessonUpdates:g.array(g.object({id:pe,sub:ge,date:H,ts:L(0,Number.MAX_SAFE_INTEGER),by:g.enum(["teacher","director"]),kind:g.enum(["absence","videoAbsence","time","length","start","end","video"]),previous:$s.optional(),next:$s.optional(),repeat:g.boolean().optional()}).strict()).optional(),enrollmentEvents:g.array(g.object({day:H,name:he,tag:g.string().max(16).optional(),sub:ge,kind:g.enum(["new","add","drop","exit","review"]),studentKey:ke.optional(),firstOn:H.optional()}).strict()).optional()}).strict()}).strict();function Bn(t){let e=new Map(t.db.map(i=>[i.id,i])),n=new Map((t.camps||[]).map(i=>[i.id,i])),s=new Set(t.removedSubjects||[]),r=new Set,o=i=>!!t.settings[i];(t.originals?.some(i=>!t.settings[i.sub])||t.pastCourses?.some(i=>!t.settings[i.sub])||t.roomPlans?.some(i=>!t.settings[i.sub])||e.size!==t.db.length||n.size!==(t.camps||[]).length||s.size!==(t.removedSubjects||[]).length||[...s].some(i=>!o(i))||!Yn(t)||t.settings.some(i=>i.close<=i.open)||(t.camps||[]).some(i=>!o(i.sub)||s.has(i.sub))||(t.closures||[]).some(i=>i.sub!==void 0&&!o(i.sub))||(t.enrollmentEvents||[]).some(i=>!o(i.sub))||(t.lessonUpdates||[]).some(i=>!o(i.sub))||t.db.some(i=>!o(i.sub)||s.has(i.sub)||ue(i,i.start)<0||!i.camp&&i.duration>720||!!i.camp&&(!n.has(i.camp.key)||n.get(i.camp.key).sub!==i.sub||!n.get(i.camp.key).slots[i.camp.slot])))&&_(422,"\uBC31\uC5C5 \uD30C\uC77C\uC758 \uC218\uC5C5\uC774\uB098 \uACFC\uBAA9 \uC5F0\uACB0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");for(let i of t.bookings){let a=e.get(i.id),c=i.id+"/"+i.from;(!a||a.sub!==i.sub||a.name!==i.name||!["x","o"].includes(a.marks[i.from])||r.has(c))&&_(422,"\uBC31\uC5C5 \uD30C\uC77C\uC758 \uBCF4\uAC15 \uC5F0\uACB0\uC774 \uB9DE\uC9C0 \uC54A\uC544\uC694. \uBCF5\uC6D0\uD558\uC9C0 \uC54A\uC558\uC5B4\uC694."),r.add(c)}return t}function $i(t,e){return!e.db.length&&!e.bookings.length&&!e.camps?.length&&!e.lessonUpdates?.length&&!e.enrollmentEvents?.length&&!e.closures?.length&&!e.pastCourses?.length&&!e.originals?.length&&!e.roomPlans?.length&&!e.holidayOpenDays?.length&&!e.removedSubjects?.length&&te(e.settings,Wn().settings)}async function Ki(t,e,n){(!W(e)||n.stamp!==e.stamp)&&P();let s=await t.prepare("SELECT * FROM schools WHERE id=? AND active=1").bind(e.school).first();s||P();let r=await bt(t,s,void 0,e);if(r||le(),n.action==="backup"){let l=Vt(r.data,Re()),y={format:"onda-classroom-1",created:Date.now(),label:s.label,data:l},u=Ks.safeParse(y);return u.success||_(422,"\uBCF5\uC6D0 \uAC00\uB2A5\uD55C \uBC31\uC5C5 \uD615\uC2DD\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC5B4\uC694. \uC6D0\uBCF8 \uAE30\uB85D\uC740 \uADF8\uB300\uB85C\uC608\uC694."),Bn(u.data.data),se(y)}(s.rev!==n.rev||!$i(s,r.data)||await t.prepare("SELECT school FROM onda_book_written WHERE school=?").bind(e.school).first())&&_(409,"\uB4F1\uB85D\xB7\uC218\uC815 \uC774\uB825\uC774 \uC5C6\uB294 \uC0C8 \uBE48 \uCD9C\uC11D\uBD80\uC5D0\uC11C\uB9CC \uBCF5\uC6D0\uD560 \uC218 \uC788\uC5B4\uC694."),await t.prepare("SELECT id FROM members WHERE school=? AND role='teacher' LIMIT 1").bind(e.school).first()&&_(409,"\uC120\uC0DD\uB2D8\uC744 \uB4F1\uB85D\uD558\uAE30 \uC804\uC758 \uC0C8 \uCD9C\uC11D\uBD80\uC5D0\uC11C\uB9CC \uBCF5\uC6D0\uD560 \uC218 \uC788\uC5B4\uC694.");let o=Ks.safeParse(n.archive);o.success||_(422,"\uB3C5\uB9BD\uD310\uC5D0\uC11C \uC800\uC7A5\uD55C \uBC31\uC5C5 \uD30C\uC77C\uC778\uC9C0 \uD655\uC778\uD574 \uC8FC\uC138\uC694."),await t.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='parent_calendar_shares'").bind().first()&&await t.prepare("SELECT id FROM parent_calendar_shares WHERE school=? LIMIT 1").bind(e.school).first()&&_(409,"\uD559\uBD80\uBAA8 \uACF5\uC720 \uAE30\uB85D\uC774 \uC788\uB294 \uCD9C\uC11D\uBD80\uC5D0\uB294 \uBCF5\uC6D0\uD560 \uC218 \uC5C6\uC5B4\uC694.");let i=Bn(o.data.data),a=Re();return Vt(i,a),Bn(i),n.confirm!==!0?se({label:o.data.label,created:o.data.created,rows:i.db.length,rev:s.rev}):(await Wt(t,s,r,i,{actor:e,now:Date.now(),cutoff:a})||le(),se({ok:!0,rows:i.db.length}))}async function Zi(t,e){let n=String(e.recovery||"").replace(/[-\s]/g,"").toUpperCase();(!/^[0-9A-F]{40}$/.test(n)||typeof e.password!="string"||Array.from(e.password.normalize("NFC").trim()).length<6||e.password.length>128)&&_(422,"\uBCF5\uAD6C \uCF54\uB4DC\uC640 \uC0C8 \uBE44\uBC00\uBC88\uD638\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let s=Date.now();(await t.prepare("UPDATE onda_install SET tries=CASE WHEN until_ms<=? THEN 1 ELSE tries+1 END,until_ms=CASE WHEN until_ms<=? THEN ? ELSE until_ms END WHERE until_ms<=? OR tries<8").bind(s,s,s+9e5,s).run()).meta.changes||_(429,"15\uBD84 \uB4A4\uC5D0 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.");let o=await t.prepare("SELECT o.owner,l.handle FROM onda_install o JOIN logins l ON l.member=o.owner JOIN members m ON m.id=o.owner WHERE o.recovery=? AND m.role='director'").bind(await es(n)).first();return o||_(403,"\uC124\uCE58\uD560 \uB54C \uBCF4\uAD00\uD55C \uC6D0\uC7A5\uB2D8 \uBCF5\uAD6C \uCF54\uB4DC\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694."),(await t.batch([t.prepare("UPDATE logins SET digest=?,attempts=0,attempt_until=0 WHERE member=?").bind(await ts(e.password),o.owner),t.prepare("DELETE FROM sessions WHERE member=?").bind(o.owner),t.prepare("UPDATE members SET stamp=? WHERE id=?").bind(ae(),o.owner),t.prepare("UPDATE onda_install SET tries=0,until_ms=0 WHERE owner=?").bind(o.owner)]))[0].meta.changes||P(),se({code:o.handle.split("/")[0],login:o.handle.split("/")[1]})}async function bn(t,e,n){try{if(!e)return se({error:"\uC800\uC7A5\uC18C \uC5F0\uACB0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."},503);(t.method!=="POST"||t.headers.get("x-rollbook")!=="1"||!t.headers.get("content-type")?.startsWith("application/json")||t.headers.get("sec-fetch-site")==="cross-site")&&P();let s=t.headers.get("x-onda-restore")==="1",r=s?12e6:4e6;Number(t.headers.get("content-length"))>r&&_(413,"\uD55C \uBC88\uC5D0 \uCC98\uB9AC\uD560 \uC218 \uC788\uB294 \uD06C\uAE30\uB97C \uB118\uC5C8\uC5B4\uC694.");let o=await t.text();o.length>r&&q();let i=JSON.parse(o);if(s&&i.action!=="restore"&&q(),i.action==="recoverOwner")return await Zi(e,i);let a=await es((t.headers.get("cookie")||"").split(";").map(y=>y.trim()).find(y=>y.startsWith(dn+"="))?.slice(dn.length+1)||"");if(i.action==="logout"){await e.prepare("DELETE FROM sessions WHERE digest=?").bind(a).run();let y=se({ok:!0});return y.headers.set("Set-Cookie",dn+"=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Strict"),y}if(i.action==="login"){(typeof i.password!="string"||!i.password||i.code!==void 0&&typeof i.code!="string"||typeof i.login!="string")&&P();let y=i.code===void 0?null:String(i.code).trim().toUpperCase(),u=String(i.login).normalize("NFC").trim().toLowerCase();if(!/^[가-힣a-z0-9_-]{3,24}$/.test(u))return se({error:"\uC544\uC774\uB514\uC640 \uBE44\uBC00\uBC88\uD638\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694."},401);let h=await e.prepare("SELECT l.member,l.digest,l.handle FROM logins l JOIN members m ON m.id=l.member JOIN schools s ON s.id=m.school WHERE s.active=1 AND (SELECT count(*) FROM schools)=1 AND l.handle=upper(s.id)||'/'||? AND (? IS NULL OR upper(s.id)=?)").bind(u,y,y).first();if(h){let b=Date.now();if(!(await e.prepare("UPDATE logins SET attempts=CASE WHEN attempt_until<=? THEN 1 ELSE attempts+1 END,attempt_until=CASE WHEN attempt_until<=? THEN ? ELSE attempt_until END WHERE member=? AND (attempt_until<=? OR attempts<8)").bind(b,b,b+9e5,h.member,b).run()).meta.changes)return se({error:"\uB85C\uADF8\uC778 \uC2DC\uB3C4\uAC00 \uB9CE\uC544\uC694. \uC7A0\uC2DC \uD6C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694."},429)}return!h||!await zs(h.handle,String(i.password),h.digest)?se({error:"\uC544\uC774\uB514\uC640 \uBE44\uBC00\uBC88\uD638\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694."},401):Vi(e,h.member,i.keep===!0,h.digest)}let c=await e.prepare("SELECT m.*,l.handle FROM sessions x JOIN members m ON x.member=m.id JOIN schools s ON s.id=m.school LEFT JOIN logins l ON l.member=m.id WHERE x.digest=? AND x.expires>? AND s.active=1").bind(a,Date.now()).first();if(!c)return se({error:"\uB85C\uADF8\uC778\uC774 \uD544\uC694\uD574\uC694."},401);if(["messageCount","messageList","messageSend","messageConfirm"].includes(String(i.action)))return se(await ps(e,c,i,_));if(i.action==="reviewList"||i.action==="reviewSave")return se(await _s(e,c,i,J(),Re(),async y=>{let u=await e.prepare("SELECT id,rev,book,retained_from,packed_bytes,last_edit FROM schools WHERE id=? AND rev=? AND active=1").bind(c.school,y).first();if(!u)return;let h=await bt(e,u,void 0,c);if(!h)return;let b=h.data;return n?.trim()&&J()>="2027-01-01"&&hn.set(b.settings,await Dn(e)),{book:b,actor:Zt(c,b)}},{isClosed:Q,at:ue,sameLearner:ie},_));if(i.action==="backup"||i.action==="restore")return await Ki(e,c,i);if(i.action==="parentShareIssue"||i.action==="parentShareList"||i.action==="parentShareRevoke"){if((i.stamp!==c.stamp||!W(c))&&P(),i.action==="parentShareList"&&i.check!==!0)return se({links:await Is(e,c.school)});if(i.action==="parentShareRevoke")return await Ls(e,c.school,ke.parse(i.id)),se({ok:!0});let y=i.action==="parentShareList",u=Re(),h=y?await Ms(e,c.school):[];if(y&&!h.length)return se({links:[]});let b=await Ts(e,c.school,c);b||le();let k=Zt(c,b),f=new Map,w=b.db.filter(E=>E.camp?.mode==="skip"),d=async(E,T)=>{f.has(E)||f.set(E,Cs(e,E,n));let{holidays:U,pending:j}=await f.get(E),C=T.map(Y=>({...Y,skipped:Y.once?void 0:new Set(w.filter(K=>K.sub===Y.sub&&ie(K,Y)).flatMap(K=>K.camp.dates))})),oe=As(E,C,b.bookings,b.closures||[],U,b.holidayOpenDays||[],j);return Ye(oe,u)};if(y){let E=[];for(let T of h){let{id:U,year:j,label:C,expires:oe,subject_key:Y}=T,K=Y.startsWith("legacy:"),de=b.db.find(Z=>!Z.camp&&!Z.withdrawn&&z(k,Z.sub)&&(K?!Z.studentKey&&"legacy:"+Z.id===Y:Z.studentKey===Y)),ne="missing";if(de){let Z=kt(b,de).filter(G=>!G.withdrawn&&z(k,G.sub));if(!K||!Pe(Z))try{let G=await d(j,Z),me=Ye(JSON.parse(T.snapshot),u);ne=G.holidayPending&&!me.holidayPending?"unavailable":JSON.stringify(G.days)===JSON.stringify(me.days)&&G.holidayPending===!!me.holidayPending?"same":"changed"}catch{ne="unavailable"}}E.push({id:U,year:j,label:C,expires:oe,status:ne,rowId:de?.id})}return se({links:E})}let p=pe.parse(i.id),S=L(1900,2200).parse(i.year);S<+u.slice(0,4)&&_(422,"\uCD9C\uC11D\uBD80 \uBCF4\uAD00 \uAE30\uAC04\uC774 \uC9C0\uB09C \uC5F0\uB3C4\uC608\uC694.");let m=b.db.find(E=>E.id===p&&!E.camp&&!E.withdrawn&&z(k,E.sub));m||le();let x=kt(b,m).filter(E=>!E.withdrawn&&z(k,E.sub));!m.studentKey&&Pe(x)&&_(422,"\uAC19\uC740 \uC774\uB984\uC758 \uB4F1\uB85D\uC744 \uBA3C\uC800 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");let v=await d(S,x),R=m.studentKey||"legacy:"+x.reduce((E,T)=>Math.min(E,T.id),p);return se(await js(e,c.school,R,m.name+(m.tag?" \xB7 "+m.tag:""),v))}if(i.action==="officialHolidays")return i.stamp!==c.stamp&&P(),se(await rn(e,L(2028,2200).parse(i.year),n));if(["issue","reset","self"].includes(String(i.action))){(i.stamp!==c.stamp||i.action!=="self"&&!W(c)||i.action==="self"&&!W(c)&&!c.handle)&&P();let y=c.id,u=c.school,h="",b=!1,k=[];if(i.action==="issue"){i.director&&P();let d=he.parse(i.label);h=Vs.parse(i.login),y=ae(),k.push(e.prepare(gi).bind(y,"local:"+y,"local:"+y,u,"teacher",await tr(e,u,Js.parse(i.mask)),d,ae(),Date.now()))}else if(i.action==="reset"){let d=await e.prepare("SELECT m.*,l.handle FROM members m JOIN logins l ON l.member=m.id WHERE m.id=?").bind(ke.parse(i.target)).first();(!d||d.role!=="teacher"||d.school!==c.school)&&P(),y=d.id,u=d.school,h=d.handle.split("/")[1],b=!0}else h=c.handle?c.handle.split("/")[1]:Vs.parse(i.login),b=!!c.handle;let f=Un(u)+"/"+h;if(!b&&await e.prepare("SELECT member FROM logins WHERE handle=?").bind(f).first()&&_(409,"\uC774\uBBF8 \uC0AC\uC6A9 \uC911\uC778 \uC544\uC774\uB514\uC608\uC694."),(typeof i.password!="string"||Array.from(i.password.normalize("NFC").trim()).length<6||i.password.length>128)&&_(422,"\uBE44\uBC00\uBC88\uD638\uB97C 6~128\uC790\uB85C \uC785\uB825\uD574 \uC8FC\uC138\uC694."),i.action==="self"&&b){let d=await e.prepare("SELECT digest FROM logins WHERE member=?").bind(y).first();(!d||!await zs(f,String(i.current||""),d.digest))&&_(422,"\uD604\uC7AC \uBE44\uBC00\uBC88\uD638\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.")}let w=await ts(i.password);return b?(k.push(e.prepare("UPDATE logins SET digest=?,seen=0,attempts=0,attempt_until=0 WHERE member=?").bind(w,y)),k.push(e.prepare("DELETE FROM sessions WHERE member=? AND digest<>?").bind(y,a))):k.push(e.prepare("INSERT INTO logins(member,handle,digest) VALUES(?,?,?)").bind(y,f,w)),await e.batch(k),se({code:Un(u),login:h})}(i.action==="teacher"||i.action==="school")&&P();let l=await zi(e,c,i,!!n?.trim());return se({...l,code:Un(c.school),login:c.handle?.split("/")[1]||""})}catch(s){return s instanceof wt?se({error:"\uC800\uC7A5 \uB2E8\uC704\uAC00 \uB108\uBB34 \uCEE4\uC11C \uC774\uBC88 \uBCC0\uACBD\uC744 \uBC18\uC601\uD560 \uC218 \uC5C6\uC5B4\uC694. \uAE30\uB85D\uC744 \uBC31\uC5C5\uD558\uACE0 \uAD00\uB9AC\uC790\uC5D0\uAC8C \uBB38\uC758\uD558\uC138\uC694."},413):s instanceof fn?se({error:s.message},s.status):s instanceof g.ZodError||s instanceof SyntaxError?se({error:"\uC774\uB984\uACFC \uC544\uC774\uB514\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694."},422):se({error:"\uC800\uC7A5\uC18C \uC5F0\uACB0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."},503)}}function Ji(t){let e=t.sql;function n(s){function r(o){return{bind:(...i)=>r(i),first(){return e.exec(s,...o).toArray()[0]??null},all(){return{results:e.exec(s,...o).toArray(),meta:{size_after:e.databaseSize}}},run(){return e.exec(s,...o).toArray(),{meta:{changes:e.exec("SELECT changes() AS n").one().n,size_after:e.databaseSize}}}}}return r([])}return{prepare:n,batch:s=>t.transactionSync(()=>s.map(r=>r.run()))}}function Xi(t,e){let n=t.sql;if(n.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='onda_install'").toArray().length)return;let s=JSON.parse(e.ONDA_BOOT||"{}");if(!/^[A-Z0-9]{3,8}$/.test(s.code)||!/^[-a-z0-9_가-힣]{3,24}$/.test(s.login)||typeof s.label!="string"||!s.label.trim()||s.label.length>40||!/^v1\$[a-f0-9-]{36}\$[a-zA-Z0-9+/]{43}=$/.test(s.hash)||!/^[a-f0-9]{32}$/.test(s.marker)||!/^[a-f0-9]{64}$/.test(s.recovery))throw Error("Installer configuration missing");let r=s.code.toLowerCase(),o=crypto.randomUUID(),i="local:"+o,a=Date.now(),c={db:[],bookings:[],settings:["\uC601\uC5B4 \uB7A9\uC2E4","\uC218\uD559","\uB9AC\uB4DC\uC778","\uAE30\uD0C0"].map((l,y)=>({name:l,limit:0,duration:y===0?50:60,open:780,close:1140}))};t.transactionSync(()=>{n.exec("CREATE TABLE `members` (\n	`id` text PRIMARY KEY NOT NULL,\n	`email` text NOT NULL,\n	`uid` text,\n	`school` text NOT NULL,\n	`role` text NOT NULL,\n	`mask` integer NOT NULL,\n	`label` text NOT NULL,\n	`stamp` text NOT NULL,\n	`created` integer NOT NULL,\n	FOREIGN KEY (`school`) REFERENCES `schools`(`id`) ON UPDATE no action ON DELETE no action\n);\n\nCREATE UNIQUE INDEX `members_email_unique` ON `members` (`email`);\nCREATE UNIQUE INDEX `members_uid_unique` ON `members` (`uid`);\nCREATE INDEX `members_school_idx` ON `members` (`school`);\nCREATE TABLE `schools` (\n	`id` text PRIMARY KEY NOT NULL,\n	`label` text NOT NULL,\n	`active` integer DEFAULT 1 NOT NULL,\n	`rev` integer DEFAULT 0 NOT NULL,\n	`book` text NOT NULL,\n	`updated` integer NOT NULL\n);\n\nCREATE TABLE `logins` (\n	`member` text PRIMARY KEY NOT NULL,\n	`handle` text NOT NULL,\n	`digest` text NOT NULL,\n	`seen` integer DEFAULT 0 NOT NULL,\n	FOREIGN KEY (`member`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nCREATE UNIQUE INDEX `logins_handle_unique` ON `logins` (`handle`);\nCREATE TABLE `sessions` (\n	`digest` text PRIMARY KEY NOT NULL,\n	`member` text NOT NULL,\n	`expires` integer NOT NULL,\n	FOREIGN KEY (`member`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nALTER TABLE `logins` ADD `attempts` integer DEFAULT 0 NOT NULL;\nALTER TABLE `logins` ADD `attempt_until` integer DEFAULT 0 NOT NULL;\nALTER TABLE `schools` ADD `retained_from` text DEFAULT '' NOT NULL;\nCREATE INDEX `schools_retention_idx` ON `schools` (`retained_from`,`id`);\n-- Only installed in a fresh, single-academy database. No production data is imported.\nALTER TABLE schools ADD COLUMN change_token TEXT NOT NULL DEFAULT '';\nALTER TABLE schools ADD COLUMN last_edit TEXT;\nALTER TABLE schools ADD COLUMN packed_bytes INTEGER NOT NULL DEFAULT 0;\nCREATE TABLE roll_parts (\n  school TEXT NOT NULL REFERENCES schools(id) ON DELETE CASCADE,\n  lane INTEGER NOT NULL, period TEXT NOT NULL,\n  body TEXT NOT NULL CHECK (json_valid(body)),\n  PRIMARY KEY(school,lane,period)\n) WITHOUT ROWID;\nCREATE INDEX sessions_by_expiry ON sessions(expires);\nCREATE INDEX sessions_by_member ON sessions(member);\nCREATE TABLE IF NOT EXISTS parent_calendar_shares (digest TEXT PRIMARY KEY, id TEXT NOT NULL UNIQUE, school TEXT NOT NULL, subject_key TEXT NOT NULL, year INTEGER NOT NULL, label TEXT NOT NULL, snapshot TEXT NOT NULL, expires INTEGER NOT NULL, UNIQUE(school,subject_key,year));\nCREATE TABLE IF NOT EXISTS official_holiday_cache (year INTEGER PRIMARY KEY, payload TEXT NOT NULL DEFAULT '[]', updated INTEGER NOT NULL DEFAULT 0, next_check INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'waiting');\n\nCREATE TABLE onda_install(\n marker TEXT PRIMARY KEY,\n owner TEXT NOT NULL UNIQUE REFERENCES members(id),\n recovery TEXT NOT NULL,\n tries INTEGER DEFAULT 0 NOT NULL,\n until_ms INTEGER DEFAULT 0 NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS `schedule_reviews` (\n	`school` text NOT NULL,\n	`topic` text NOT NULL,\n	`version` integer NOT NULL,\n	`updated` integer NOT NULL,\n	`state` text NOT NULL,\n	PRIMARY KEY(`school`, `topic`),\n	FOREIGN KEY (`school`) REFERENCES `schools`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nCREATE INDEX IF NOT EXISTS `review_updated_idx` ON `schedule_reviews` (`school`,`updated`);\nCREATE TABLE IF NOT EXISTS `teacher_messages` (\n	`id` text PRIMARY KEY NOT NULL,\n	`school` text NOT NULL,\n	`sender` text NOT NULL,\n	`recipient` text NOT NULL,\n	`body` text NOT NULL,\n	`sent` integer NOT NULL,\n	`confirmed` integer,\n	FOREIGN KEY (`school`) REFERENCES `schools`(`id`) ON UPDATE no action ON DELETE cascade,\n	FOREIGN KEY (`sender`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade,\n	FOREIGN KEY (`recipient`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nCREATE INDEX IF NOT EXISTS `message_inbox_idx` ON `teacher_messages` (`school`,`recipient`,`confirmed`,`sent`);\nCREATE INDEX IF NOT EXISTS `message_outbox_idx` ON `teacher_messages` (`school`,`sender`,`confirmed`,`sent`);\nCREATE TABLE IF NOT EXISTS onda_book_written (school TEXT PRIMARY KEY);\n"),n.exec("INSERT INTO schools(id,label,book,updated,retained_from) VALUES(?,?,?,?,?)",r,s.label.trim(),JSON.stringify(c),a,Re()),n.exec("INSERT INTO members(id,email,uid,school,role,mask,label,stamp,created) VALUES(?,?,?,?,'director',15,'\uC6D0\uC7A5\uB2D8',?,?)",o,i,i,r,crypto.randomUUID(),a),n.exec("INSERT INTO logins(member,handle,digest) VALUES(?,?,?)",o,s.code+"/"+s.login,s.hash),n.exec("INSERT INTO onda_install(marker,owner,recovery) VALUES(?,?,?)",s.marker,o,s.recovery)})}function cr(t=Date.now()){return(Math.floor((t+9*36e5-6e5)/864e5)+1)*864e5-9*36e5+6e5}var ns=class{state;env;db;constructor(e,n){this.state=e,this.env=n,this.db=Ji(e.storage),e.blockConcurrencyWhile(async()=>{Xi(e.storage,n),e.storage.sql.exec("CREATE TABLE IF NOT EXISTS `schedule_reviews` (\n	`school` text NOT NULL,\n	`topic` text NOT NULL,\n	`version` integer NOT NULL,\n	`updated` integer NOT NULL,\n	`state` text NOT NULL,\n	PRIMARY KEY(`school`, `topic`),\n	FOREIGN KEY (`school`) REFERENCES `schools`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nCREATE INDEX IF NOT EXISTS `review_updated_idx` ON `schedule_reviews` (`school`,`updated`);"),e.storage.sql.exec("CREATE TABLE IF NOT EXISTS `teacher_messages` (\n	`id` text PRIMARY KEY NOT NULL,\n	`school` text NOT NULL,\n	`sender` text NOT NULL,\n	`recipient` text NOT NULL,\n	`body` text NOT NULL,\n	`sent` integer NOT NULL,\n	`confirmed` integer,\n	FOREIGN KEY (`school`) REFERENCES `schools`(`id`) ON UPDATE no action ON DELETE cascade,\n	FOREIGN KEY (`sender`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade,\n	FOREIGN KEY (`recipient`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nCREATE INDEX IF NOT EXISTS `message_inbox_idx` ON `teacher_messages` (`school`,`recipient`,`confirmed`,`sent`);\nCREATE INDEX IF NOT EXISTS `message_outbox_idx` ON `teacher_messages` (`school`,`sender`,`confirmed`,`sent`);"),e.storage.sql.exec("CREATE TABLE IF NOT EXISTS onda_book_written (school TEXT PRIMARY KEY);"),await e.storage.getAlarm()===null&&await e.storage.setAlarm(cr())})}async alarm(){let e=this.state.storage;try{if(await cn(this.db),!(await $t(this.db)).ready)throw Error("Maintenance pending");e.sql.exec("DELETE FROM sessions WHERE expires<=?",Date.now()),await e.setAlarm(cr())}catch{await e.setAlarm(Date.now()+15*6e4)}}async fetch(e){let n=new URL(e.url).pathname;if(n==="/api/status"&&e.method==="GET"){let s=this.state.storage.sql.exec("SELECT marker FROM onda_install").one().marker,r=await $t(this.db);return Response.json({version:"3.1",marker:s,ready:r.ready,from:r.from,alarm:await this.state.storage.getAlarm()!==null},{headers:ze})}if(n==="/api/book"&&e.method==="POST")return bn(e,this.db,this.env.KASI_HOLIDAY_SERVICE_KEY);if(n==="/api/parent-calendar"&&e.method==="POST")try{if(!e.headers.get("content-type")?.startsWith("application/json")||Number(e.headers.get("content-length"))>180)throw Error();let s=await e.text();if(s.length>180)throw Error();let r=JSON.parse(s)?.token,o=typeof r=="string"?await an(this.db,r):null,i=Re();if(o&&o.year>=+i.slice(0,4))return Response.json(Ye(o,i),{headers:ze})}catch{return Response.json(null,{status:503,headers:ze})}return Response.json(null,{status:404,headers:ze})}};var Yi={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","X-Robots-Tag":"noindex,nofollow,noarchive","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'self'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};function Ue(t=404){return Response.json(null,{status:t,headers:ze})}async function Gi(t,e){try{if(!t.headers.get("content-type")?.startsWith("application/json")||Number(t.headers.get("content-length"))>180)return Ue();let n=await t.text();if(n.length>180)return Ue();let s=JSON.parse(n),r=typeof s?.token=="string"?await an(e,s.token):null,o=Re();return!r||r.year<+o.slice(0,4)?Ue():Response.json(Ye(r,o),{headers:ze})}catch{return Ue(503)}}var tc={async fetch(t,e){let n=new URL(t.url),s=n.pathname;if(s.startsWith("/api/")){let o=t.headers.get("origin"),i=s==="/api/status"&&t.method==="GET";if(!i&&t.method!=="POST"||o&&o!==n.origin||t.headers.get("sec-fetch-site")==="cross-site")return Ue(403);if(!i&&s!=="/api/book"&&s!=="/api/parent-calendar")return Ue();if(e.LEDGER){let a=e.LEDGER.get(e.LEDGER.idFromName("school-v1"),{locationHint:"apac"});try{return await a.fetch(t)}catch{return Response.json({error:"\uC800\uC7A5\uC18C\uC5D0 \uC5F0\uACB0\uD558\uC9C0 \uBABB\uD588\uC5B4\uC694. \uC7A0\uC2DC \uB4A4 \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694."},{status:503,headers:ze})}}return e.DB?s==="/api/book"?bn(t,e.DB,e.KASI_HOLIDAY_SERVICE_KEY):s==="/api/parent-calendar"?Gi(t,e.DB):Ue():Ue(503)}if(!["GET","HEAD"].includes(t.method))return Ue(405);if(s!=="/"&&s!=="/parent-calendar"&&s!=="/index.html"&&s!=="/parent-calendar.html")return e.ASSETS.fetch(t);let r=await e.ASSETS.fetch(new Request(new URL(s.startsWith("/parent-calendar")?"/parent-calendar.html":"/index.html",n)));return r.status!==200?Ue(503):new Response(t.method==="HEAD"?null:r.body,{headers:{...Yi,"content-type":"text/html; charset=utf-8"}})},async scheduled(t,e){if(await cn(e.DB),!(await $t(e.DB)).ready)throw Error("Maintenance pending")}};export{ns as SchoolLedger,tc as default};
+    ON CONFLICT(school,topic) DO UPDATE SET version=excluded.version,updated=excluded.updated,state=excluded.state`)
+    .bind(actor.school,topic,version+1,Date.now(),actor.school,JSON.stringify(state),actor.school,head.rev,actor.id,actor.stamp,actor.role,actor.school,topic,version).run();
+   if(!result.meta.changes)return stale();
+   return {ok:true}
+  }
+  if(done&&!director)continue;
+  const details=group.examples.map(item=>{
+   const parts=item.parts.filter(p=>visible(actor,p.sub));
+   if(!parts.length)return null;
+   if(parts.length!==item.parts.length)return {date:item.date,parts};
+   return {...item,parts}
+  }).filter(x=>x!==null).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!details.length)continue;
+  const responses=state.responses.filter(x=>director||x.by===actor.id)
+   .map(({by,label,choice,note,at})=>({mine:by===actor.id,label,choice,note,at}));
+  const status=state.decision||(responses.length?'reviewed':'waiting');
+  list.push({kind,topic,signature,version,done,status,distinct:director&&distinct,
+   details:details.slice(0,12),more:details.length>12,days:director?group.dates.size:new Set(details.map(x=>x.date)).size,responses})
+ }
+ if(write)return forbidden();
+ list.sort((x,y)=>priority[x.kind]-priority[y.kind]||x.details[0].date.localeCompare(y.details[0].date));
+ return {token,rev:head.rev,list}
+}
+
+return {detectReviews,reviewRequest};
+})();
+// lib/history.ts
+const part3=(()=>{
+// Version 1.0 pages are objects. Only cold monthly pages can be encoded as arrays.
+// SQLite's existing json_valid(body) constraint and atomic revision stay intact.
+const utf8=new TextEncoder();
+const tag='onda-month-gzip-1';
+const maxPage=1_800_000;
+function boundary(now       ){
+ const local=new Date(now+9*3600000);
+ const year=local.getUTCFullYear(),month=local.getUTCMonth()-3;
+ const day=Math.min(local.getUTCDate(),new Date(Date.UTC(year,month+1,0)).getUTCDate());
+ return new Date(Date.UTC(year,month,day)).toISOString().slice(0,10)
+}
+function base64(bytes           ){
+ let binary='';
+ for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
+ return btoa(binary)
+}
+function verify(ok        )           {if(!ok)throw Error('Damaged monthly attendance data')}
+async function transform(input           ,expand        ,limit       ){
+ const stream=expand?new DecompressionStream('gzip'):new CompressionStream('gzip');
+ const writer=stream.writable.getWriter(),reader=stream.readable.getReader();
+ const feed=(async()=>{await writer.write(input);await writer.close()})();
+ const drain=(async()=>{
+  const chunks             =[];
+  let size=0;
+  for(;;){
+   const chunk=await reader.read();
+   if(chunk.done)break;
+   size+=chunk.value.length;
+   if(size>limit){await reader.cancel();throw Error('Monthly data limit exceeded')}
+   chunks.push(chunk.value)
+  }
+  const result=new Uint8Array(size);
+  let at=0;
+  for(const chunk of chunks){result.set(chunk,at);at+=chunk.length}
+  return result
+ })();
+ return (await Promise.all([drain,feed]))[0]
+}
+async function unpack(key       ,body       ){
+ if(body.startsWith('{'))return body;
+ const data=JSON.parse(body);
+ verify(Array.isArray(data)&&data.length===4&&data[0]===tag&&data[1]===key&&/^\d+\/\d{4}-\d{2}$/.test(key));
+ const n=data[2];
+ verify(Number.isSafeInteger(n)&&n>0&&n<=maxPage&&typeof data[3]==='string'&&data[3].length<=maxPage);
+ const binary=atob(data[3]),bytes=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ const plain=await transform(bytes,true,n);
+ verify(plain.length===n&&plain[0]===123);
+ return new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(plain)
+}
+async function pack(key       ,body       ){
+ const plain=utf8.encode(body);
+ if(plain.length<180||plain.length>maxPage)return body;
+ const encoded=JSON.stringify([tag,key,plain.length,base64(await transform(plain,false,maxPage+65536))]);
+ if(encoded.length>=plain.length)return body;
+ // Verify the exact UTF-8 round trip before scheduling the SQL update.
+ verify(await unpack(key,encoded)===body);
+ return encoded
+}
+
+return {maxPage,boundary,unpack,pack};
+})();
+// lib/parts.ts
+const part4=(()=>{
+const {boundary,pack,unpack,maxPage}=part3;
+                                          
+                            
+                                      
+                                      
+                                                                                                                   
+                                                    
+                                                                                                                  
+class SectionTooLarge extends Error {}
+const encoder=new TextEncoder();
+const bytes=(v       )=>encoder.encode(v).length;
+const fields=['marks','videoMarks','special','notes','memoLog','handled']         ;
+                                                      
+
+// One stable key per student, irrespective of the number of lessons. A compact
+// page holds a few students in one month to reduce D1 reads. The roster (period
+// '') holds schedules, never the historical marks. Split lanes stay independent.
+const student=(r    )=>r.studentKey||'row-'+r.id;
+function laneFor(r    ){
+ let v=2166136261;
+ for(const ch of student(r))v=Math.imul(v^ch.charCodeAt(0),16777619);
+ return v&31
+}
+                                                           
+                               
+const partKey=(lane       ,period       )=>lane+'/'+period;
+function split(b     ,cut=''){
+ // Keep the recent part of the boundary month separate. Only this one
+ // month may have a second page per lane. No schema migration is needed.
+ const periodFor=(date       )=>{
+  const month=date.slice(0,7);
+  return cut&&month===cut.slice(0,7)&&date.slice(0,10)>=cut?month+'~':month
+ };
+ const {db,bookings,...other}=b;
+ const header=JSON.stringify({...other,db:[],bookings:[]});
+ const pages=new Map             ();
+ const ids=new Map            ();
+ const get=(id       ,lane       ,period       )=>{
+  const k=partKey(lane,period);
+  let page=pages.get(k);
+  if(!page){page=Object.create(null)        ;pages.set(k,page)}
+  return page[id]??={rows:{}}
+ };
+ for(const r of db){
+  if(ids.has(r.id))throw Error('duplicate class');
+  ids.set(r.id,r);
+  const lane=laneFor(r),sid=student(r),staticRow={...r};
+  for(const field of fields){
+   const dates=r[field];if(!dates)continue;
+   staticRow[field]={};
+   for(const date of Object.keys(dates)){
+    const section=get(sid,lane,periodFor(date));
+    const values=section.rows[r.id]??={};
+    const dict=(values[field]??={})                          ;
+    dict[date]=dates[date]
+   }
+  }
+  get(sid,lane,'').rows[r.id]=staticRow
+ }
+ for(const booking of bookings){
+  const r=ids.get(booking.id);if(!r)throw Error('missing absence');
+  (get(student(r),laneFor(r),periodFor(booking.date)).bookings??=[]).push(booking)
+ }
+ const raw=new Map               ();
+ for(const [key,page] of pages)raw.set(key,JSON.stringify(page));
+ return {header,raw}
+}
+function join(header       ,raw                   ){
+ const data=JSON.parse(header)        ;
+ if(data.db.length||data.bookings.length)throw Error('expected a new database');
+ const rows=new Map            ();
+ for(const key of [...raw.keys()].sort()){
+  const page=JSON.parse(raw.get(key) )        ;
+  for(const [sid,slice] of Object.entries(page)){
+   if(key.endsWith('/')){
+    for(const x of Object.values(slice.rows)){
+     const r=x       ;
+     if(student(r)!==sid||rows.has(r.id)||key!==partKey(laneFor(r),''))throw Error('invalid roster');
+     rows.set(r.id,r)
+    }
+    continue
+   }
+   for(const [id,values] of Object.entries(slice.rows)){
+    const r=rows.get(+id);
+    if(!r||student(r)!==sid)throw Error('unmatched monthly history');
+    for(const f of fields)if(values[f])Object.assign(r[f]??={},values[f])
+   }
+   for(const k of slice.bookings||[]){
+    const r=rows.get(k.id);if(!r||student(r)!==sid)throw Error('unmatched booking');
+    data.bookings.push(k)
+   }
+  }
+ }
+ data.db=[...rows.values()].sort((a,b)=>a.id-b.id);
+ data.bookings.sort((a,b)=>a.id-b.id||a.date.localeCompare(b.date)||a.from.localeCompare(b.from));
+ return data
+}
+// A header and its pages must be from the same revision, including empty books.
+async function loadParts(db           ,head     ,lane        ,actor        )                       {
+ const scoped=lane!==undefined;
+ const query='SELECT p.lane,p.period,p.body FROM schools s LEFT JOIN roll_parts p ON s.id=p.school'+(scoped?' AND p.lane=?':'')+
+  ' WHERE s.id=? AND s.rev=?'+(actor?' AND s.active=1 AND EXISTS(SELECT 1 FROM members WHERE school=s.id AND uid=? AND stamp=?)':'');
+ const values=[...(scoped?[lane]:[]),head.id,head.rev,...(actor?[actor.uid,actor.stamp]:[])];
+ const {results,meta}=await db.prepare(query).bind(...values).all                                              ();
+ if(!results.length)return null;
+ const raw=new Map               (),stored=new Map               ();
+ for(const v of results)if(v.body!==null){
+  const key=partKey(v.lane,v.period);
+  stored.set(key,v.body);
+  raw.set(key,await unpack(key,v.body))
+ }
+ return {raw,stored,lane,size:meta?.size_after,data:join(head.book,raw)}
+}
+async function fullBook(db           ,id       ,actor       ){
+ const head=await db.prepare('SELECT id,rev,book,retained_from,packed_bytes,last_edit FROM schools WHERE id=? AND active=1').bind(id).first      ();
+ return head?(await loadParts(db,head,undefined,actor))?.data:undefined
+}
+                                                                             
+const MAX_SECTION=maxPage;
+function usage(size       ){
+ return Math.min(100,Math.round(size*1000/1_000_000_000)/10)
+}
+// CAS on the school revision is always the first statement. Later statements are
+// additionally guarded by a fresh, server-only nonce. A stale writer changes
+// zero rows. Any SQL error rolls back the complete D1 batch including the header.
+async function persist(db           ,head     ,old         ,data     ,options            ){
+ const {actor,edit,now,cutoff}=options;
+ if(old.lane!==undefined&&old.lane!==edit?.lane)throw Error('wrong scope');
+ const cut=boundary(now);
+ const {header,raw}=split(data,cut);
+ const token=crypto.randomUUID();
+ const headersize=bytes(header);
+ if(headersize>MAX_SECTION)throw new SectionTooLarge();
+ const tasks                      =[];
+ let weight=old.lane===undefined?headersize:head.packed_bytes+headersize-bytes(head.book);
+ for(const [k,plain] of raw){
+  const [index,period]=k.split('/');
+  if(old.lane!==undefined&&+index!==old.lane)throw Error('lane changed');
+  const previous=old.stored.get(k);
+  const cold=!!period&&period<=cut.slice(0,7);
+  if(bytes(plain)>MAX_SECTION)throw new SectionTooLarge();
+  const same=previous!==undefined&&old.raw.get(k)===plain;
+  const v=cold?(same&&previous.startsWith('[')?previous:await pack(k,plain)):plain;
+  if(previous===v){if(old.lane===undefined)weight+=bytes(v);continue}
+  const count=bytes(v);
+  if(count>MAX_SECTION)throw new SectionTooLarge();
+  weight+=count-(old.lane===undefined?0:bytes(previous||''));
+  tasks.push(db.prepare('INSERT INTO roll_parts(school,lane,period,body) SELECT id,?,?,? FROM schools WHERE id=? AND change_token=? ON CONFLICT(school,lane,period) DO UPDATE SET body=excluded.body')
+   .bind(+index,period,v,head.id,token));
+ }
+ for(const [k,v] of old.stored)if(!raw.has(k)){
+  if(old.lane!==undefined)weight-=bytes(v);
+  const [index,period]=k.split('/');
+  tasks.push(db.prepare('DELETE FROM roll_parts WHERE school=? AND lane=? AND period=? AND EXISTS(SELECT 1 FROM schools WHERE id=? AND change_token=?)').bind(head.id,+index,period,head.id,token))
+ }
+ const update=db.prepare('UPDATE schools SET book=?,rev=rev+1,updated=?,retained_from=?,change_token=?,last_edit=?,packed_bytes=? WHERE id=? AND rev=? AND retained_from=?'+
+  (actor?' AND active=1 AND EXISTS(SELECT 1 FROM members WHERE school=? AND uid=? AND stamp=?)':''))
+  .bind(header,now,cutoff||head.retained_from,token,edit?JSON.stringify(edit):null,weight,head.id,head.rev,head.retained_from,...(actor?[head.id,actor.uid,actor.stamp]:[]));
+ if(actor)tasks.push(db.prepare('INSERT OR IGNORE INTO onda_book_written(school) SELECT id FROM schools WHERE id=? AND change_token=?').bind(head.id,token));
+ const result=await db.batch([update,...tasks]);
+ if(result[0]?.meta?.changes!==1)return null;
+ return {weight,size:result.at(-1)?.meta?.size_after,sections:tasks.length}
+}
+
+return {SectionTooLarge,bytes,laneFor,split,join,loadParts,fullBook,usage,persist};
+})();
+// lib/official-holidays.ts
+const part5=(()=>{
+                                        
+                                                                                         
+                          
+const hour=3600000;
+const endpoint='https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo';
+const retryAfter=6*hour, refreshAfter=24*hour;
+const tables=new WeakMap                             ();
+const entities                      ={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};
+const decode=(s       )=>s.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);/gi,(whole       ,key       )=>{
+ if(entities[key])return entities[key];
+ const n=key.startsWith('#x')?parseInt(key.slice(2),16):Number(key.slice(1));
+ return key.startsWith('#')&&n>0&&n<=0x10ffff?String.fromCodePoint(n):whole
+});
+const tag=(s       ,name       )=>s.match(new RegExp('<'+name+'>([\\s\\S]*?)</'+name+'>','i'))?.[1]?.trim()||'';
+
+function parseHolidayMonth(xml       ,year       ,month       )          {
+ if(xml.length>200000||!/^<\?xml|^\s*<response[\s>]/i.test(xml.trimStart())||!/<response[\s>]/i.test(xml)||/<!DOCTYPE/i.test(xml))throw Error('invalid response');
+ if(!['00','0','0000'].includes(tag(xml,'resultCode')))throw Error('upstream error');
+ const total=tag(xml,'totalCount');
+ if(!/^\d{1,3}$/.test(total))throw Error('missing row count');
+ const items=[...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)];
+ if(items.length!==Number(total))throw Error('incomplete month');
+ const prefix=String(year)+String(month).padStart(2,'0');
+ return items.flatMap(([,item])=>{
+  if(tag(item,'isHoliday')!=='Y')return [];
+  const raw=tag(item,'locdate'),label=decode(tag(item,'dateName')).trim();
+  if(!/^\d{8}$/.test(raw)||!raw.startsWith(prefix)||!label||label.length>60||/[<>\x00-\x1f]/.test(label))throw Error('unexpected holiday');
+  const date=[raw.slice(0,4),raw.slice(4,6),raw.slice(6)].join('-');
+  const valid=new Date(date+'T00:00:00Z');
+  if(!Number.isFinite(+valid)||valid.toISOString().slice(0,10)!==date)throw Error('invalid date');
+  // Recurring Sundays are not named public holidays for this schedule.
+  return /^(일요일|토요일|주말)$/.test(label)?[]:[{date,label}]
+ })
+}
+async function fetchOfficialYear(year       ,key       ,request        =fetch)                        {
+ const results            =[];
+ for(let base=1;base<=12;base+=4){
+  results.push(...await Promise.all(Array.from({length:4},(_,i)=>base+i).map(async month=>{
+   const url=new URL(endpoint);
+   url.search=new URLSearchParams({ServiceKey:key,solYear:String(year),solMonth:String(month).padStart(2,'0'),numOfRows:'100',pageNo:'1'}).toString();
+   // Never follow a redirect carrying a service key. Workers accept manual
+   // redirect handling and the non-2xx check below rejects every redirect.
+   const result=await request(url,{signal:AbortSignal.timeout(3000),redirect:'manual',headers:{accept:'application/xml,text/xml'}});
+   if(!result.ok)throw Error('upstream unavailable');
+   return parseHolidayMonth(await result.text(),year,month)
+  })))
+ }
+ const names=new Map                    ();
+ for(const {date,label} of results.flat()){
+  if(!names.has(date))names.set(date,new Set());
+  names.get(date) .add(label)
+ }
+ // Don't turn a partial or not-yet-published future year into a closure calendar.
+ const fixed=['01-01','03-01','05-05','06-06','08-15','10-03','10-09','12-25'];
+ const labels=[...names.values()].flatMap(x=>[...x]);
+ if(!fixed.every(d=>names.has(year+'-'+d))||!labels.some(x=>/설날|설연휴|설 연휴/.test(x))||!labels.some(x=>/추석/.test(x)))return null;
+ return [...names].sort(([a],[b])=>a.localeCompare(b)).map(([date,ds])=>({date,label:[...ds].join(' · ').slice(0,120)}))
+}
+function prepareCache(db           ){
+ let promise=tables.get(db);
+ if(!promise){
+  // Both independent SQLite adapters return synchronously. Defer setup so
+  // asynchronous adapters and synchronous failures share the same retry path.
+  promise=Promise.resolve().then(()=>
+   db.prepare("CREATE TABLE IF NOT EXISTS official_holiday_cache (year INTEGER PRIMARY KEY, payload TEXT NOT NULL DEFAULT '[]', updated INTEGER NOT NULL DEFAULT 0, next_check INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'waiting')").run()
+  ).catch(err=>{tables.delete(db);throw err});
+  tables.set(db,promise)
+ }
+ return promise
+}
+function result(row         ){
+ return {status:row.updated?'ready':row.state,holidays:JSON.parse(row.payload)             ,checkedAt:row.updated||null,stale:!!row.updated&&row.state!=='ok'}
+}
+async function officialHolidayYear(db           ,year       ,secret        ,{request=fetch,now=Date.now}                                    ={}){
+ const stamp=now(), current=new Date(stamp+9*hour).getUTCFullYear(),raw=secret?.trim();
+ if(!raw)return {status:'not_configured',holidays:[]};
+ if(year>current+1)return {status:'waiting',holidays:[]};
+ let key=raw;
+ if(raw.includes('%'))try{key=decodeURIComponent(raw)}catch{return {status:'unavailable',holidays:[]}}
+ await prepareCache(db);
+ const read=()=>db.prepare('SELECT * FROM official_holiday_cache WHERE year=?').bind(year).first          ();
+ let row=await read();
+ if(row&&row.next_check>stamp)return result(row);
+ // Claim the refresh for the entire deployment, not once per teacher or cloud region.
+ await db.prepare('INSERT OR IGNORE INTO official_holiday_cache(year) VALUES(?)').bind(year).run();
+ const lock=await db.prepare("UPDATE official_holiday_cache SET next_check=? WHERE year=? AND next_check<=?").bind(stamp+45000,year,stamp).run();
+ if(!lock.meta.changes){row=await read();return row?result(row):{status:'waiting',holidays:[]}}
+ try{
+  const holidays=await fetchOfficialYear(year,key,request);
+  if(holidays){
+   await db.prepare("UPDATE official_holiday_cache SET payload=?,updated=?,next_check=?,state='ok' WHERE year=?").bind(JSON.stringify(holidays),now(),now()+refreshAfter,year).run()
+  }else{
+   await db.prepare("UPDATE official_holiday_cache SET next_check=?,state='waiting' WHERE year=?").bind(now()+retryAfter,year).run()
+  }
+ }catch{
+  // Keep the last complete response and never log a request URL containing the service key.
+  await db.prepare("UPDATE official_holiday_cache SET next_check=?,state='unavailable' WHERE year=?").bind(now()+retryAfter,year).run()
+ }
+ row=await read();
+ return row?result(row):{status:'unavailable',holidays:[]}
+}
+
+// Use only complete calendars already obtained by the normal calendar UI.
+// A schedule edit must never contact an external API or persist calendar data in a book.
+async function cachedHolidayDays(db           ){
+ const present=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='official_holiday_cache'").first();
+ if(!present)return new Set        ();
+ const years=await db.prepare('SELECT payload FROM official_holiday_cache WHERE year>=2028 AND updated>0').all                  ();
+ return new Set(years.results.flatMap(row=>(JSON.parse(row.payload)             ).map(h=>h.date)))
+}
+
+return {parseHolidayMonth,fetchOfficialYear,officialHolidayYear,cachedHolidayDays};
+})();
+// lib/holiday-baseline.ts
+const part6=(()=>{
+// Published annual lists used by the rollbook for 2026 and 2027.
+const holidayBaseline                                 ={
+ 2026:[
+  ['01-01','새해 첫날'],['02-16','설 연휴'],['02-17','설날'],['02-18','설 연휴'],
+  ['03-01','3·1절'],['03-02','3·1절 대체공휴일'],
+  ['05-01','노동절'],['05-05','어린이날'],['05-24','부처님오신날'],['05-25','부처님오신날 대체공휴일'],
+  ['06-03','전국동시지방선거일'],['06-06','현충일'],['07-17','제헌절'],
+  ['08-15','광복절'],['08-17','광복절 대체공휴일'],
+  ['09-24','추석 연휴'],['09-25','추석'],['09-26','추석 연휴'],
+  ['10-03','개천절'],['10-05','개천절 대체공휴일'],['10-09','한글날'],['12-25','성탄절']
+ ],
+ 2027:[
+  ['01-01','새해 첫날'],['02-06','설 연휴'],['02-07','설날'],['02-08','설 연휴'],['02-09','설날 대체공휴일'],
+  ['03-01','3·1절'],
+  ['05-01','노동절'],['05-03','노동절 대체공휴일'],['05-05','어린이날'],['05-13','부처님오신날'],
+  ['06-06','현충일'],['07-17','제헌절'],['07-19','제헌절 대체공휴일'],
+  ['08-15','광복절'],['08-16','광복절 대체공휴일'],['09-14','추석 연휴'],['09-15','추석'],['09-16','추석 연휴'],
+  ['10-03','개천절'],['10-04','개천절 대체공휴일'],['10-09','한글날'],['10-11','한글날 대체공휴일'],
+  ['12-25','성탄절'],['12-27','성탄절 대체공휴일']
+ ]
+};
+return {holidayBaseline};
+})();
+// lib/parent-share.ts
+const part7=(()=>{
+const {holidayBaseline}=part6;
+const {officialHolidayYear}=part5;
+
+                                     
+                                                                                                                                     
+                                                        
+                                             
+                                                                   
+const dayMs=86400000;
+const setup=new WeakMap                             ();
+const TOKEN=/^[A-Za-z0-9_-]{43}$/;
+const publicCalendarHeaders={
+ 'Cache-Control':'private, no-store, max-age=0','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow, noarchive'
+};
+function table(db           ){
+ let pending=setup.get(db);
+ if(!pending){
+  pending=Promise.resolve().then(()=>db.prepare('CREATE TABLE IF NOT EXISTS parent_calendar_shares (digest TEXT PRIMARY KEY, id TEXT NOT NULL UNIQUE, school TEXT NOT NULL, subject_key TEXT NOT NULL, year INTEGER NOT NULL, label TEXT NOT NULL, snapshot TEXT NOT NULL, expires INTEGER NOT NULL, UNIQUE(school,subject_key,year))').bind().run()).catch(e=>{setup.delete(db);throw e});
+  setup.set(db,pending)
+ }
+ return pending
+}
+async function hash(s       ){
+ const data=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+ return Array.from(new Uint8Array(data),n=>n.toString(16).padStart(2,'0')).join('')
+}
+function annualSnapshot(year       ,rows              ,bookings                  ,closures               ,holidays                ,openDays         ,holidayPending=false)         {
+ const active=rows.filter(r=>!r.withdrawn),ids=new Set(active.map(r=>r.id)),yearText=String(year);
+ const opened=new Set(openDays),holiday=new Set(holidays.map(x=>x.date).filter(d=>!opened.has(d)));
+ const makeup=new Set(bookings.filter(x=>ids.has(x.id)&&x.date.startsWith(yearText+'-')).map(x=>x.date));
+ const days           =[];
+ const end=Date.UTC(year+1,0,1);
+ for(let t=Date.UTC(year,0,1);t<end;t+=dayMs){
+  const dt=new Date(t),d=dt.toISOString().slice(0,10),w=dt.getUTCDay();
+  const matches=active.filter(r=>r.start<=d&&(!r.end||d<r.end)&&r.w===w);
+  const closed=matches.filter(r=>holiday.has(d)||closures.some(c=>c.start<=d&&d<=c.end&&(c.sub===undefined||r.sub===c.sub)));
+  const flags=(matches.some(r=>!closed.includes(r)&&!r.skipped?.has(d))?1:0)|(closed.length?2:0)|(makeup.has(d)?4:0);
+  if(flags)days.push([dt.getUTCMonth()+1,dt.getUTCDate(),flags])
+ }
+ return {year,days,holidayPending}
+}
+async function shareHolidays(db           ,year       ,secret        ){
+ if(year<2028)return {holidays:(holidayBaseline[year]||[]).map(([d,label])=>({date:year+'-'+d,label})),pending:!holidayBaseline[year]};
+ const result=await officialHolidayYear(db,year,secret);
+ return {holidays:result.holidays,pending:result.status!=='ready'||('stale' in result&&result.stale===true)}
+}
+async function issueParentShare(db           ,school       ,key       ,label       ,snapshot         ){
+ const raw=crypto.getRandomValues(new Uint8Array(32));
+ const token=btoa(String.fromCharCode(...raw)).replace(/=+$/,'').replaceAll('+','-').replaceAll('/','_');
+ const digest=await hash(token),id=crypto.randomUUID();
+ const stamp=Date.now(),expires=Math.max(Date.UTC(snapshot.year+1,0,1)-9*3600000+30*dayMs,stamp+30*dayMs);
+ await table(db);
+ await db.prepare('DELETE FROM parent_calendar_shares WHERE school=? AND expires<=?').bind(school,stamp).run();
+ await db.prepare('INSERT INTO parent_calendar_shares(digest,id,school,subject_key,year,label,snapshot,expires) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(school,subject_key,year) DO UPDATE SET digest=excluded.digest,id=excluded.id,label=excluded.label,snapshot=excluded.snapshot,expires=excluded.expires')
+  .bind(digest,id,school,key,snapshot.year,label,JSON.stringify(snapshot),expires).run();
+ return {id,token,expires}
+}
+async function inspectParentShares(db           ,school       ){
+ // A read-only dashboard check must not initialise the sharing table.
+ if(!await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='parent_calendar_shares'").bind().first())return [];
+ const q=await db.prepare('SELECT id,year,label,expires,subject_key,snapshot FROM parent_calendar_shares WHERE school=? AND expires>? ORDER BY year DESC,label')
+  .bind(school,Date.now()).all                                                                                        ();
+ return q.results
+}
+async function listParentShares(db           ,school       ){
+ await table(db);
+ return (await db.prepare('SELECT id,year,label,expires FROM parent_calendar_shares WHERE school=? AND expires>? ORDER BY year DESC,label').bind(school,Date.now()).all()).results
+}
+async function revokeParentShare(db           ,school       ,id       ){
+ await table(db);
+ await db.prepare('DELETE FROM parent_calendar_shares WHERE school=? AND id=?').bind(school,id).run()
+}
+// An issued calendar is a snapshot. Moving the book boundary alone would
+// otherwise leave older dates in a still-valid shared calendar.
+function trimCalendar(snapshot         ,from       ){
+ const boundary=+from.slice(5,7)*100 + +from.slice(8);
+ const year=+from.slice(0,4);
+ if(snapshot.year<=year)snapshot.days=snapshot.days.filter(([m,d])=>snapshot.year===year&&m*100+d>=boundary);
+ return snapshot
+}
+async function expireCalendarDays(db           ,school       ,from       ){
+ if(!await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='parent_calendar_shares'").bind().first())return;
+ const year=+from.slice(0,4);
+ await db.prepare('DELETE FROM parent_calendar_shares WHERE school=? AND (year<? OR expires<=?)').bind(school,year,Date.now()).run();
+ const shares=await db.prepare('SELECT id,snapshot FROM parent_calendar_shares WHERE school=? AND year=?').bind(school,year).all                             ();
+ const changes                      =[];
+ for(const share of shares.results){
+  const next=JSON.stringify(trimCalendar(JSON.parse(share.snapshot),from));
+  if(next!==share.snapshot)changes.push(db.prepare('UPDATE parent_calendar_shares SET snapshot=? WHERE school=? AND id=? AND snapshot=?').bind(next,school,share.id,share.snapshot))
+ }
+ if(changes.length)await db.batch(changes)
+}
+async function readParentShare(db           ,token       ){
+ if(!TOKEN.test(token))return null;
+ await table(db);
+ const row=await db.prepare('SELECT c.snapshot FROM parent_calendar_shares c JOIN schools s ON s.id=c.school WHERE c.digest=? AND c.expires>? AND s.active=1')
+  .bind(await hash(token),Date.now()).first                   ();
+ return row?JSON.parse(row.snapshot)            :null
+}
+
+return {publicCalendarHeaders,annualSnapshot,shareHolidays,issueParentShare,inspectParentShares,listParentShares,revokeParentShare,trimCalendar,expireCalendarDays,readParentShare};
+})();
+// lib/retention.ts
+const part8=(()=>{
+const {loadParts, persist,}=part4;
+                                        
+const {expireCalendarDays}=part7;
+
+                            
+                                             
+const dayMs=86400000;
+const dateText=(stamp       )=>new Date(stamp).toISOString().slice(0,10);
+const shift=(date       ,n       )=>dateText(Date.parse(date)+n*dayMs);
+const weekday=(day       )=>new Date(day).getUTCDay();
+const firstOn=(day       ,w       )=>shift(day,(7+w-weekday(day))%7);
+const later=(a       ,b       )=>a>b?a:b;
+
+// Keep the anniversary day. A Feb 29 anniversary in a non-leap year
+// uses the last day of February. Only the server clock drives expiry.
+function retentionStart(stamp=Date.now()){
+ const today=new Date(stamp+9*3600000);
+ const y=today.getUTCFullYear()-2,m=today.getUTCMonth();
+ return dateText(Date.UTC(y,m,Math.min(today.getUTCDate(),new Date(Date.UTC(y,m+1,0)).getUTCDate())))
+}
+
+function trimDates(map                                 ,from       ,exceptions             ){
+ if(map)for(const d of Object.keys(map))if(d.slice(0,10)<from&&!exceptions?.has(d))delete map[d]
+}
+
+// A video can use a different weekday from its carrier row and continue
+// independently of the classroom enrollment. Test the actual lesson date.
+function nextVideoBase(r    ,a     ,from       ){
+ const move=a.move||0,w=(r.w+move+7)%7;
+ if(w===6||a.start==null)return;
+ const min=later(later(shift(r.start,move),from),a.from||'');
+ let d=a.date||firstOn(min,w);
+ if(d<min||weekday(d)!==w)return;
+ if(a.skip?.length){
+  const skip=new Set(a.skip);
+  while(skip.has(d)){if(a.date)return;d=shift(d,7)}
+ }
+ const base=shift(d,-move);
+ if((!a.independent&&r.end&&base>=r.end)||(a.until&&d>=a.until))return;
+ return base
+}
+
+// Move the timetable baseline, carrying the last regular time forward.
+// An individual time exception on the boundary must not become the new default.
+function rebase(r    ,start       ){
+ if(start<=r.start)return;
+ const current=Object.keys(r.times).filter(d=>d<=start).sort().at(-1);
+ if(!current)throw new Error('Missing recurring class time');
+ r.times[start]=r.times[current];
+ trimDates(r.times,start);
+ r.start=start
+}
+
+function keepRow(r    ,from       ,pinned             ){
+ // A retained makeup is keyed to its original absence. Keep just that
+ // dependency until the makeup itself ages out, even on a withdrawn row.
+ trimDates(r.marks,from,pinned);
+ trimDates(r.special,from);
+ for(const map of [r.videoMarks,r.notes,r.memoLog,r.handled])trimDates(map,from);
+ if(r.alerts)r.alerts=r.alerts.filter(a=>{
+  if(a.date&&a.date<from||a.until&&a.until<=from)return false;
+  if(a.skip)a.skip=a.skip.filter(d=>d>=from);
+  return true
+ });
+ // Never drop or recalculate a recent enrollment just because a change
+ // or cancellation left it with no remaining scheduled occurrences.
+ if(r.start>=from)return true;
+ const anchors=[...(pinned||[])];
+ if(r.withdrawn){
+  anchors.push(...Object.keys(r.marks));
+ }else if(r.camp){
+  r.camp.dates=r.camp.dates.filter(d=>d>=from||pinned?.has(d));
+  if(!r.camp.dates.length)return false;
+  anchors.push(r.camp.dates[0]);
+  r.w=weekday(r.camp.dates[0]);
+ }else{
+  const first=firstOn(later(from,r.start),r.w);
+  const regular=!r.once&&(!r.end||first<r.end);
+  if(regular)anchors.push(first);
+  if(r.alerts)r.alerts=r.alerts.filter(a=>{
+   if(a.kind!=='video')return regular;
+   const base=nextVideoBase(r,a,from);
+   if(!base)return false;
+   if(!a.date&&a.move&&a.move<0&&shift(r.start,a.move)<from&&(!a.from||a.from<from))a.from=from;
+   anchors.push(base);
+   return true
+  });
+  // Even if a lesson was later cancelled, keep unexpired recorded attendance.
+  if(!anchors.length&&(Object.keys(r.videoMarks||{}).length||Object.keys(r.marks).length))anchors.push(first);
+ }
+ if(!anchors.length)return false;
+ rebase(r,anchors.sort()[0]);
+ return true
+}
+
+// This mutates only a private copy obtained from the school's current revision.
+function trimBook(b     ,from       ){
+ const pinned=new Map                    ();
+ b.bookings=b.bookings.filter(k=>k.date>=from);
+ for(const k of b.bookings){
+  if(k.from>=from)continue;
+  if(!pinned.has(k.id))pinned.set(k.id,new Set());
+  pinned.get(k.id) .add(k.from)
+ }
+ b.db=b.db.filter(r=>keepRow(r,from,pinned.get(r.id)));
+ const ids=new Set(b.db.map(r=>r.id));
+ if(b.bookings.some(k=>!ids.has(k.id)))throw new Error('Retained makeup lost its class');
+ if(b.pastCourses){
+  b.pastCourses=b.pastCourses.filter(a=>a.day>=from);
+  for(const a of b.pastCourses){
+   a.bookings=a.bookings.filter(k=>k.date>=from);
+   for(const r of a.rows){
+    const pinned=new Set(a.bookings.filter(k=>k.id===r.id).map(k=>k.from));
+    trimDates(r.marks,from,pinned);
+    for(const m of [r.notes,r.memoLog,r.videoMarks,r.handled,r.special])trimDates(m,from);
+    if(r.alerts)r.alerts=r.alerts.filter(x=>(!x.date||x.date>=from)&&(!x.until||x.until>from))
+   }
+  }
+ }
+ if(b.originals)for(const a of b.originals){
+  if(a.asOf<from)for(const e of a.entries)if(!b.db.some(x=>x.id===e.id&&x.sub===a.sub&&!x.withdrawn&&(!x.end||x.end>=from))){
+   e.name='보관 기간 만료';delete e.tag
+  }
+ }
+ if(b.roomPlans){
+  const prior=new Map               ();
+  for(const x of b.roomPlans)if(!x.draft&&!x.once&&x.from<from&&x.from>(prior.get(x.sub)||''))prior.set(x.sub,x.from);
+  b.roomPlans=b.roomPlans.filter(x=>x.from>=from||!x.once&&!x.draft&&prior.get(x.sub)===x.from);
+  for(const x of b.roomPlans){
+   for(const d of x.days)d.seats=d.seats.filter(([id])=>ids.has(id));
+   x.moves=x.moves.filter(m=>ids.has(m.id))
+  }
+ }
+ if(b.separateStudents){
+  const identities=new Set(b.db.map(r=>r.studentKey));
+  b.separateStudents=b.separateStudents.filter(([x,y])=>identities.has(x)&&identities.has(y));
+  if(!b.separateStudents.length)delete b.separateStudents
+ }
+ if(b.enrollmentEvents)b.enrollmentEvents=b.enrollmentEvents.filter(e=>e.day>=from);
+ if(b.lessonUpdates)b.lessonUpdates=b.lessonUpdates.filter(e=>ids.has(e.id)&&e.date>=from);
+ if(b.holidayOpenDays)b.holidayOpenDays=b.holidayOpenDays.filter(d=>d>=from);
+ if(b.closures)b.closures=b.closures.filter(c=>c.end>=from);
+ if(b.camps){
+  const assigned=new Set(b.db.map(r=>r.camp?.key));
+  const midnight=Date.parse(from)-9*3600000;
+  b.camps=b.camps.filter(c=>{
+   if(!assigned.has(c.id)&&(c.to<from||c.ended&&c.ended<=from))return false;
+   if(c.from<from&&c.to>=from&&(!c.ended||c.ended>from))c.from=from;
+   c.changes=c.changes.filter(e=>e.ts>=midnight);
+   return true
+  })
+ }
+ return b
+}
+
+async function retainSchool(db           ,s       ,from       ){
+ if(s.retained_from>=from)return true;
+ const snapshot=await loadParts(db,s);
+ if(!snapshot)return false;
+ const data=trimBook(snapshot.data,from);
+ await expireCalendarDays(db,s.id,from);
+ return !!await persist(db,s,snapshot,data,{now:Date.now(),cutoff:from})
+}
+
+// Run on the server even for schools with no activity. No caller can provide
+// a school, a cutoff, or data. Keep each Worker invocation bounded.
+async function cleanDueSchools(db           ){
+ const from=retentionStart();
+ await db.prepare('DELETE FROM schedule_reviews WHERE updated<?').bind(Date.parse(from+'T00:00:00+09:00')).run();
+ const due=await db.prepare('SELECT id FROM schools WHERE retained_from<? ORDER BY retained_from,id LIMIT 8').bind(from).all             ();
+ for(const {id} of due.results){
+  const school=await db.prepare('SELECT id,rev,book,retained_from,packed_bytes,last_edit FROM schools WHERE id=? AND retained_from<?').bind(id,from).first        ();
+  if(school)try{await retainSchool(db,school,from)}catch{console.error('Rollbook retention incomplete; will retry')}
+ }
+}
+
+async function retentionStatus(db           ){
+ const from=retentionStart();
+ const pending=await db.prepare('SELECT 1 FROM schools WHERE retained_from<? LIMIT 1').bind(from).first();
+ return {from,ready:!pending}
+}
+
+return {retentionStart,trimBook,retainSchool,cleanDueSchools,retentionStatus};
+})();
+// lib/register.ts
+const part9=(()=>{
+const {messageRequest}=part1;
+const {reviewRequest}=part2;
+const {loadParts, fullBook, laneFor, persist, usage, SectionTooLarge}=part4;
+                                             
+const {z}=ZOD;
+const {officialHolidayYear,cachedHolidayDays}=part5;
+const {holidayBaseline}=part6;
+const {annualSnapshot,issueParentShare,listParentShares,inspectParentShares,revokeParentShare,shareHolidays,trimCalendar}=part7;
+const {retainSchool,retentionStart,trimBook}=part8;
+
+                                                                                                                
+                                                                                                       
+                                         
+                                                       
+                                                                                                                            
+                                                                                                                                                                                                                                                                                                                                                                                                                                    
+const uuid=()=>crypto.randomUUID();
+const rooms=['영어 랩실','수학','리드인','기타']         ;
+function empty()     {return {db:[],settings:rooms.map(name=>({name,limit:0,duration:name===rooms[0]?50:60,open:780,close:1140})),bookings:[]}}
+const integer=(lo       ,hi       )=>z.number().int().min(lo).max(hi);
+const id=integer(1,2147483647),minute=integer(0,1439),duration=integer(1,720),subject=integer(0,30);
+const subjectMask=integer(1,0x7fffffff);
+const catalogChange=z.discriminatedUnion('kind',[
+ z.object({kind:z.literal('add'),name:z.string().max(80)}).strict(),
+ z.object({kind:z.literal('rename'),sub:subject,name:z.string().max(80)}).strict(),
+ z.object({kind:z.literal('remove'),sub:subject}).strict(),
+ z.object({kind:z.literal('restore'),sub:subject}).strict()
+]);
+const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>{const t=Date.parse(s);return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===s&&s>='1900-01-01'&&s<'2201-01-01'});
+const line=z.string().trim().min(1).max(60);
+const closure=z.object({start:date,end:date,label:line,sub:subject.optional()}).strict().refine(r=>r.end>=r.start);
+const closures=z.array(closure).max(1000);
+const holidayOpenDays=z.array(date).max(1000).refine(ds=>new Set(ds).size===ds.length);
+                                     
+const coord=z.object({c:integer(0,9),y:integer(0,1000),h:integer(1,10)}).strict();
+const key=z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
+const rule=z.object({id:key,kind:z.enum(['check','video','task']),start:minute.nullish(),offset:integer(-720,720),text:z.string().max(500),sound:z.boolean(),date:date.nullish(),from:date.optional(),until:date.optional(),skip:z.array(date).max(200).optional(),noNotify:z.literal(true).optional(),move:integer(-6,6).optional(),independent:z.literal(true).optional()}).strict();
+const campDays=z.array(integer(0,6)).min(1).max(7).refine(a=>new Set(a).size===a.length);
+const campDuration=integer(1,1440);
+const campSlot=z.object({days:campDays,start:minute,length:campDuration,limit:integer(0,500)}).strict();
+const campInfo=z.object({
+ title:line,teacher:z.string().trim().max(30),sub:subject,from:date,to:date,
+ slots:z.array(campSlot).min(1).max(20),makeup:z.enum(['none','period','open'])
+}).strict();
+                                                                                                                               
+const campEntry=z.object({
+ key:z.string().uuid(),slot:integer(0,19),dates:z.array(date).min(1).max(366),
+ mode:z.enum(['keep','skip','move']),time:minute.optional(),guest:z.literal(true).optional()
+}).strict();
+const campMember=z.union([
+ z.object({id}).strict(),
+ z.object({name:line.max(20),tag:line.max(16).optional()}).strict()
+]);
+const campCommand=z.discriminatedUnion('kind',[
+ z.object({kind:z.literal('create'),info:campInfo}).strict(),
+ z.object({kind:z.literal('correct'),key:z.string().uuid(),title:line,teacher:z.string().trim().max(30),sub:subject}).strict(),
+ z.object({kind:z.literal('limit'),key:z.string().uuid(),slot:integer(0,19),limit:integer(0,500)}).strict(),
+ z.object({kind:z.literal('assign'),key:z.string().uuid(),slot:integer(0,19),from:date,to:date,days:campDays,
+  members:z.array(campMember).min(1).max(200),mode:z.enum(['keep','skip','move']),time:minute.optional()}).strict(),
+ z.object({kind:z.literal('leave'),key:z.string().uuid(),id,from:date}).strict(),
+ z.object({kind:z.literal('end'),key:z.string().uuid(),from:date}).strict(),
+ z.object({kind:z.literal('delete'),key:z.string().uuid()}).strict()
+]);
+const row=z.object({
+ camp:campEntry.optional(),
+ id,name:line,tag:z.string().trim().min(1).max(16).optional(),sub:subject,w:integer(0,6),duration:campDuration,once:z.boolean().optional(),start:date,end:date.nullish(),
+ times:z.record(date,minute),special:z.record(date,minute),marks:z.record(date,z.enum(['p','x','o','n'])),
+ videoMarks:z.record(date,z.enum(['p','x'])).optional(),
+ countDay:integer(1,31).optional(),studentKey:z.string().uuid().optional(),family:z.string().max(160).optional(),tint:integer(0,5).optional(),
+ alerts:z.array(rule).max(200).optional(),handled:z.record(z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}_[a-zA-Z0-9_-]+$/),z.union([integer(0,1450),z.literal("done")])).optional(),
+ notes:z.record(date,z.string().trim().min(1).max(350)).optional(),
+ memoLog:z.record(date,z.object({raw:z.string().max(350),ts:integer(0,Number.MAX_SAFE_INTEGER)}).strict()).optional(),
+ source:coord.extend({cells:z.array(coord).min(1).max(12)}).optional(),
+ withdrawn:z.literal(true).optional(),estimated:z.boolean().optional(),provisional:z.boolean().optional(),unknown:z.boolean().optional()
+}).strict();
+const booking=z.object({id,from:date,date,start:minute,name:line,sub:subject,length:campDuration}).strict();
+const room=z.object({name:line.max(20),limit:integer(0,500),duration,open:minute,close:integer(1,1440)}).strict();
+                                                                                                 
+const entry=z.object({row,bookings:z.array(booking)}).strict()
+ .refine(e=>!!e.row.camp||e.row.duration<=720&&e.bookings.every(k=>k.length<=720));
+const change=z.object({id,before:entry.nullable(),after:entry.nullable()}).strict();
+const roomChange=z.object({sub:subject,before:room,after:room}).strict();
+const roomChoiceList=z.array(z.object({w:integer(0,6),room:key.nullable(),version:z.string().uuid().optional()}).strict()).max(7);
+const delta=z.object({rows:z.array(change).max(4000),rooms:z.array(roomChange).max(31),closures:z.object({before:closures,after:closures}).strict().optional(),holidayOpenDays:z.object({before:holidayOpenDays,after:holidayOpenDays}).strict().optional(),initial:z.boolean().optional(),roomChoices:roomChoiceList.optional(),enroll:z.object({group:z.string().max(160),link:id.nullable(),roomChoices:roomChoiceList.optional()}).strict().optional()}).strict();
+const ident=z.string().uuid();
+
+// An assignment references the stable lesson, never a student name or an account.
+const classroom=z.object({key,name:line.max(30),tone:integer(0,7),limit:integer(0,500)}).strict();
+const classroomDay=z.object({w:integer(0,6),rooms:z.array(classroom).max(100),seats:z.array(z.tuple([id,key,key])).max(10000)}).strict();
+const classroomMove=z.object({id,token:key,w:integer(0,6),time:minute,was:minute,length:duration}).strict();
+const classroomPlan=z.object({
+ sub:subject,from:date,once:z.boolean(),days:z.array(classroomDay).length(7),
+ moves:z.array(classroomMove).max(2000),draft:z.boolean(),version:ident.optional(),base:ident.optional()
+}).strict().refine(p=>{
+ if(!p.draft&&(p.moves.length||p.base))return false;
+ if(new Set(p.days.map(x=>x.w)).size!==7||new Set(p.moves.map(m=>m.id)).size!==p.moves.length)return false;
+ const seen=new Set        ();
+ return p.days.every(d=>{
+  const keys=new Set(d.rooms.map(x=>x.key));
+  if(keys.size!==d.rooms.length||new Set(d.rooms.map(x=>x.name.normalize('NFC'))).size!==d.rooms.length)return false;
+  for(const [n,k] of d.seats){if(!keys.has(k)||seen.has(n))return false;seen.add(n)}
+  return true
+ })
+});
+                                                 
+const classroomChanges=z.discriminatedUnion('mode',[
+ z.object({mode:z.literal('pin'),sub:subject}).strict(),
+ z.object({mode:z.literal('discard'),sub:subject}).strict(),
+ z.object({mode:z.enum(['draft','publish']),plan:classroomPlan}).strict()
+]);
+const classroomHistory=z.array(classroomPlan).max(3000).refine(plans=>new Set(plans.map(x=>x.sub+'/'+(x.draft?'draft':x.from+'/'+x.once))).size===plans.length);
+
+// These read-only sections never enter a teacher's attendance payload or patch.
+const originalGrid=z.object({
+ sub:subject,title:line,asOf:date,imported:z.boolean(),
+ entries:z.array(z.object({id,w:integer(0,6),name:line,tag:line.optional(),time:minute,length:campDuration,
+  cells:z.array(coord).max(12).optional(),ended:z.boolean().optional(),pending:z.boolean().optional(),
+  column:integer(0,100),label:line.optional()}).strict()).min(1).max(10000)
+}).strict();
+const originalsSchema=z.array(originalGrid).max(31).refine(x=>new Set(x.map(a=>a.sub)).size===x.length);
+const pastCourse=z.object({
+ key:ident,sub:subject,title:line,day:date,kept:z.boolean(),
+ rows:z.array(row).min(1).max(10000),bookings:z.array(booking)
+}).strict().refine(a=>a.rows.every(r=>r.sub===a.sub&&!r.camp)&&a.bookings.every(k=>k.sub===a.sub));
+const pastSchema=z.array(pastCourse).max(10000).refine(x=>new Set(x.map(a=>a.key)).size===x.length);
+function captureOriginal(b     ,sub       ,asOf=kstDay()){
+ if(b.originals?.some(x=>x.sub===sub)||!b.settings[sub])return;
+ const rows=b.db.filter(x=>x.sub===sub&&!x.camp&&!x.once&&!x.withdrawn);
+ const imported=rows.some(r=>r.source);
+ const layout=b.roomPlans?.filter(p=>p.sub===sub&&!p.once&&!p.draft&&p.from<=asOf).sort((a,b)=>b.from.localeCompare(a.from))[0];
+ const entries=rows.filter(r=>imported?!!r.source:onDay(r,nextWeekday(asOf,r.w))).map(r=>{
+  const d=layout?.days.find(x=>x.w===r.w);
+  const seat=d?.seats.find(([n,,tok])=>n===r.id&&tok===roomToken(r));
+  const index=seat?d .rooms.findIndex(a=>a.key===seat[1]):-1;
+  const cells=r.source?.cells||(r.source?[{h:r.source.h,y:r.source.y,c:r.source.c}]:undefined);
+  return {id:r.id,w:r.w,name:r.name,tag:r.tag,ended:!!r.end,pending:r.provisional,
+   time:Math.max(0,at({...r,special:{}},nextWeekday(r.start>asOf?r.start:asOf,r.w))),length:r.duration,
+   cells:cells?.map(c=>({h:c.h,y:c.y,c:c.c})),column:index+1,label:index>=0?d .rooms[index].name:undefined}
+ });
+ if(entries.length)(b.originals??=[]).push(originalGrid.parse({sub,title:b.settings[sub].name,asOf,imported,entries}))
+}
+function protectLater(r    ,d       ){
+ if(Object.keys(r.times).some(x=>x>d&&x>kstDay()))reject(422,'이후에 예약된 등원 시간이 있어요. 예약을 확인한 뒤 해당 날짜부터 변경해 주세요.')
+}
+function preserveBeforePatch(b     ,before    ,after         ){
+ if(before.once||before.camp||before.withdrawn)return;
+ const old=before.times;
+ if(after){
+  if(before.end!==after.end&&after.end)protectLater(before,after.end);
+  const lost=Object.keys(old).filter(d=>d>kstDay()&&after.times[d]===undefined);
+  if(lost.some(d=>Object.keys({...old,...after.times}).some(a=>a<d&&old[a]!==after.times[a])||
+   b.roomPlans?.some(p=>!p.draft&&!p.once&&p.sub===before.sub&&nextWeekday(p.from,before.w)===d)))
+    reject(422,'예약된 시간은 지울 수 없어요. 새로고침 후 해당 날짜에서 변경해 주세요.');
+  if(before.name===after.name&&before.tag===after.tag&&before.duration===after.duration&&before.w===after.w&&before.end===after.end&&eq(before.times,after.times)&&eq(before.source,after.source))return
+ }
+ captureOriginal(b,before.sub)
+}
+
+
+const common={stamp:ident};
+const studentChange=z.discriminatedUnion('kind',[
+ z.object({kind:z.literal('correctSubject'),sub:subject}).strict(),
+ z.object({kind:z.literal('removeEnrollment')}).strict(),
+ z.object({kind:z.literal('rename'),name:line.max(20),tag:z.string().trim().max(16).optional()}).strict(),
+ z.object({kind:z.literal('erasePast'),key:ident,confirm:z.literal(true)}).strict(),
+ z.object({kind:z.literal('withdraw'),keep:z.boolean()}).strict(),
+ z.object({kind:z.literal('link'),other:id}).strict(),
+ z.object({kind:z.literal('separate'),other:id}).strict(),
+ z.object({kind:z.literal('unseparate'),other:id}).strict(),
+ z.object({kind:z.literal('finish'),from:date,waive:z.literal(true).optional()}).strict(),
+ z.object({kind:z.literal('endWeekday'),from:date}).strict(),
+ z.object({kind:z.literal('countDay'),day:integer(1,31)}).strict()
+]);
+const memoSchedule=z.discriminatedUnion('kind',[
+ z.object({kind:z.literal('week'),from:date,days:z.array(integer(0,6)).min(1).max(7),time:minute.optional(),allTime:z.literal(true).optional(),roomChoices:roomChoiceList.optional()}).strict(),
+ z.object({kind:z.literal('video'),from:date,to:date,time:minute,repeat:z.boolean(),ruleId:key.optional()}).strict()
+]);
+const editVideoChange=z.discriminatedUnion('kind',[
+ z.object({kind:z.literal('time'),time:minute}).strict(),
+ z.object({kind:z.literal('cancel')}).strict()
+]);
+const featuresSchema=z.object({video:z.boolean(),camp:z.boolean(),mail:z.boolean()}).strict();
+const startCourse=z.object({
+ name:z.string().max(80),minutes:integer(1,720),rooms:z.array(z.string().max(80)).min(1).max(100)
+}).strict();
+const requestBody=z.discriminatedUnion("action",[
+ z.object({action:z.literal("initialize"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),courses:z.array(startCourse).min(1).max(31),features:featuresSchema}).strict(),
+ z.object({action:z.literal("features"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),features:featuresSchema}).strict(),
+ z.object({action:z.literal("read"),rev:integer(0,Number.MAX_SAFE_INTEGER).optional(),stamp:ident.optional(),partial:z.boolean().optional()}).strict(),
+ z.object({action:z.literal("classrooms"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),change:classroomChanges}).strict(),
+ z.object({action:z.literal("catalog"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),change:catalogChange}).strict(),
+ z.object({action:z.literal("camp"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),confirm:z.boolean(),change:campCommand}).strict(),
+ z.object({action:z.literal("save"),...common,delta,clientRev:integer(0,Number.MAX_SAFE_INTEGER).optional()}).strict(),
+ z.object({action:z.literal("student"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),id,change:studentChange}).strict(),
+ z.object({action:z.literal("memoSchedule"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),id,confirm:z.boolean(),change:memoSchedule}).strict(),
+ z.object({action:z.literal("assignVideo"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),id,day:date,time:minute,repeat:z.boolean()}).strict(),
+ z.object({action:z.literal("editVideo"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),id,ruleId:key,day:date,repeat:z.boolean(),change:editVideoChange}).strict(),
+ z.object({action:z.literal("team"),...common}).strict(),
+ z.object({action:z.literal("assign"),...common,target:ident,prior:ident,mask:subjectMask}).strict(),
+ z.object({action:z.literal("remove"),...common,target:ident,prior:ident}).strict(),
+]);
+class Notice extends Error{status       ;constructor(status       ,text       ){super(text);this.status=status}}
+function reject(status       ,text       )      {throw new Notice(status,text)}
+function deny()      {return reject(403,"이 계정에는 권한이 없어요. 원장님께 아이디와 담당 과목을 확인해 주세요.")}
+function conflict()      {return reject(409,"같은 기록이 다른 기기에서 바뀌었어요. 최신 내용을 확인하고 다시 선택해 주세요.")}
+function invalid()      {return reject(422,"입력한 기록을 확인해 주세요. 변경 내용은 저장되지 않았어요.")}
+const owns=(p       )=>p.role==="director";
+
+const allowed=(p       ,s       )=>!!(p.mask&(1<<s));
+// Subject indices are stable. Retiring a subject never renumbers a class
+// or reuses a teacher's permission bit for a different subject.
+function activeMask(b     ){
+ return b.settings.reduce((mask,_,i)=>b.removedSubjects?.includes(i)?mask:mask|(1<<i),0)
+}
+function scopePerson(p       ,b     ){
+ const active=activeMask(b);
+ return {...p,mask:owns(p)?active:p.mask&active}
+}
+async function requireActiveMask(db           ,school       ,mask       ){
+ const result=await db.prepare('SELECT book FROM schools WHERE id=? AND active=1').bind(school).first               ();
+ if(!result)deny();
+ if((activeMask(JSON.parse(result.book))&mask)!==mask)reject(422,'사용 중인 과목만 선택해 주세요. 과목 목록을 다시 확인해 주세요.');
+ return mask
+}
+const subjectTitle=(name       ,i       )=>i===0&&name==='영어 랩실'?'영어':name;
+async function manageCatalog(db           ,b     ,p       ,c                              ){
+ if(!owns(p))deny();
+ const names=b.settings.map((room,i)=>subjectTitle(room.name,i)),removed=new Set(b.removedSubjects||[]);
+ const index=c.kind==='add'?names.length:c.sub;
+ if(c.kind!=='add'&&(!b.settings[index]||removed.has(index)!==(c.kind==='restore')))conflict();
+ if(c.kind==='remove'){
+  if(names.length-removed.size<=1)reject(422,'과목은 한 개 이상 남겨 주세요.');
+  if(b.db.some(x=>x.sub===index)||b.bookings.some(x=>x.sub===index)||b.camps?.some(x=>x.sub===index)||b.closures?.some(x=>x.sub===index))
+   reject(422,'이 과목에 연결된 수업, 특강, 보강 또는 휴원일이 있어요. 기록을 보호하기 위해 삭제할 수 없어요.');
+  const linked=await db.prepare("SELECT id FROM members WHERE school=? AND role='teacher' AND (mask & ?)<>0 LIMIT 1").bind(p.school,1<<index).first();
+  if(linked)reject(422,'담당 선생님이 있어요. 학원 관리에서 선생님의 담당 과목을 먼저 변경해 주세요.');
+  removed.add(index)
+ }else if(c.kind==='restore'){
+  removed.delete(index)
+ }else{
+  const name=c.name.normalize('NFKC').trim().replace(/\s+/g,' ');
+  if(!/^[가-힣A-Za-z0-9][가-힣A-Za-z0-9 ·+()._/-]{0,19}$/.test(name))
+   reject(422,'과목명은 한글, 영문, 숫자로 시작하는 20자 이내로 입력해 주세요.');
+  const key=(s       )=>s.replace(/\s/g,'').toLowerCase();
+  if(['전체','전체과목','영어랩실'].includes(key(name)))reject(422,'다른 과목명을 입력해 주세요. 영어 랩실은 ‘영어’로 표시해요.');
+  const dup=names.findIndex((s,i)=>i!==index&&key(s)===key(name));
+  if(dup>=0)reject(422,removed.has(dup)?'삭제한 과목에 같은 이름이 있어요. 목록에서 복원해 주세요.':'같은 이름의 과목이 있어요.');
+  if(c.kind==='add'){
+   if(names.length>=31)reject(422,'과목은 삭제한 과목을 포함해 31개까지 관리할 수 있어요. 삭제한 과목을 복원해 이름을 변경해 주세요.');
+   b.settings.push({name,limit:0,duration:60,open:780,close:1140})
+  }else b.settings[index].name=!b.features&&index===0&&name==='영어'?rooms[0]:name
+ }
+ if(removed.size)b.removedSubjects=[...removed];else delete b.removedSubjects
+}
+const editableClosure=(p       ,c        )=>owns(p)?c.sub===undefined:c.sub!==undefined&&allowed(p,c.sub);
+const eq=(a        ,b        )=>JSON.stringify(a)===JSON.stringify(b);
+const addMember="INSERT INTO members(id,email,uid,school,role,mask,label,stamp,created) VALUES(?,?,?,?,?,?,?,?,?)";
+async function team(db           ,p       ){
+ if(!owns(p))deny();
+ const staff=await db.prepare("SELECT m.id,m.label,COALESCE(l.handle,m.email) AS email,m.mask,m.stamp,COALESCE(l.seen,m.uid IS NOT NULL) AS joined,l.handle FROM members m LEFT JOIN logins l ON l.member=m.id WHERE m.school=? AND m.role='teacher' ORDER BY created").bind(p.school).all();
+ return {staff:staff.results}
+}
+function view(p       ,s       ,same        ,b     =empty(),size        ){
+ const meta={stamp:p.stamp,school:s.label,role:p.role,host:false,mask:p.mask,label:p.label,email:p.email,rev:s.rev,updated:s.updated,retainedFrom:s.retained_from};
+ if(same)return {...meta,same:true};
+
+ p=scopePerson(p,b);
+ meta.mask=p.mask;
+ const defaults=empty().settings;
+ let enrollmentEvents;
+ if(owns(p)){
+  const active=new Map                    ();
+  for(const r of b.db)if(r.studentKey&&enrolled(r,kstDay())){
+   if(!active.has(r.studentKey))active.set(r.studentKey,new Set());
+   active.get(r.studentKey) .add(r.sub)
+  }
+  enrollmentEvents=(b.enrollmentEvents||[]).map(({studentKey,...event})=>({...event,current:studentKey?[...(active.get(studentKey)||[])].sort():event.kind==='exit'?[]:null}))
+ }
+ const welcome=teacherWelcome(b,p,kstDay());
+ const welcomeTasks=owns(p)?undefined:welcome,directorWelcome=owns(p)?welcome:undefined;
+ const lessonUpdates=b.lessonUpdates?.filter(e=>allowed(p,e.sub));
+ return {...meta,needsSetup:!!b.needsSetup,features:b.features,separateStudents:owns(p)?b.separateStudents:undefined,originals:owns(p)?b.originals:undefined,pastCourses:owns(p)?b.pastCourses:undefined,roomPlans:b.roomPlans?.filter(x=>allowed(p,x.sub)&&(!x.draft||owns(p))),removedSubjects:owns(p)?b.removedSubjects:undefined,camps:b.camps?.filter(c=>allowed(p,c.sub)).map(c=>owns(p)?c:{...c,changes:c.changes.filter(item=>!item.directorOnly)}),enrollmentEvents,welcomeTasks,directorWelcome,lessonUpdates,used:owns(p)?usage(size||s.packed_bytes):undefined,book:{closures:(b.closures||[]).filter(c=>c.sub===undefined||allowed(p,c.sub)),holidayOpenDays:b.holidayOpenDays||[],db:b.db.filter(r=>allowed(p,r.sub)),bookings:b.bookings.filter(k=>allowed(p,k.sub)),settings:b.settings.map((r,i)=>owns(p)||allowed(p,i)?r:{...defaults[3],name:""})}}
+}
+const onDay=(r    ,d       )=>r.camp?r.camp.dates.includes(d):r.start<=d&&(!r.end||r.end>d)&&new Date(d).getUTCDay()===r.w;
+function at(r    ,d       ){const t=Object.keys(r.times).filter(x=>x<=d).sort().at(-1);return r.special[d]??(t?r.times[t]:-1)}
+function sameLearner(a    ,b    ){
+ if(a.id===b.id)return true;
+ if(a.studentKey&&b.studentKey)return a.studentKey===b.studentKey;
+ if(a.tag||b.tag)return a.name===b.name&&!!a.tag&&a.tag===b.tag;
+ return a.name===b.name
+}
+// Keep the cost of a normal roll call proportional to edited dates, even
+// when years of completed special lessons are retained for attendance history.
+function affectedAttendanceDays(patch                      ){
+ if(patch.initial||patch.rooms.length||patch.closures||patch.holidayOpenDays)return;
+ const days=new Set        ();
+ for(const {before,after} of patch.rows){
+  if(!before||!after)return;
+  const {marks:oldMarks,notes:notes1,memoLog:log1,handled:h1,videoMarks:v1,...a}=before.row;
+  const {marks,notes:notes2,memoLog:log2,handled:h2,videoMarks:v2,...b}=after.row;
+  if(!eq(a,b))return;
+  for(const d of [...Object.keys(oldMarks),...Object.keys(marks)])if(oldMarks[d]!==marks[d])days.add(d);
+  if(!eq(before.bookings,after.bookings))for(const k of [...before.bookings,...after.bookings])days.add(k.date)
+ }
+ return days
+}
+// Special lessons are independent attendance rows. Regular schedules always remain
+// intact. A temporary change applies only on an actual, open, assigned date.
+function campOverride(b     ,r    ,d       ){
+ if(r.once||!b.camps?.length)return;
+ return b.db.find(x=>x.camp&&x.camp.mode!=='keep'&&x.sub===r.sub&&
+   sameLearner(x,r)&&x.camp.dates.includes(d)&&!isClosed(b,r.sub,d))?.camp
+}
+function campDayList(info                         ,slot       ){
+ const result         =[];
+ for(let d=info.from;d<=info.to;d=offsetDay(d,1))if(info.slots[slot].days.includes(weekday(d)))result.push(d);
+ return result
+}
+// A seat that was freed by a temporary skip or move may have been filled
+// meanwhile. Check the restored regular class before releasing the assignment.
+function campRestorations(prior     ,next     ){
+ const released=new Map              (),today=kstDay();
+ const remaining=new Map(next.db.filter(x=>x.camp).map(x=>[x.id,new Set(x.camp .dates)]));
+ for(const r of prior.db){
+  if(!r.camp||r.camp.mode==='keep')continue;
+  for(const d of r.camp.dates){
+   if(d<today||remaining.get(r.id)?.has(d)||isClosed(prior,r.sub,d))continue;
+   if(!released.has(d))released.set(d,[]);
+   released.get(d) .push(r)
+  }
+ }
+ return released
+}
+function validateCamps(b     ,p       ,checkDays             ,restored                   ){
+ if(!b.camps?.length&&!restored?.size)return;
+ const byDay=new Map              (),lookup=new Map(b.db.map(r=>[r.id,r]));
+ const camps=new Map((b.camps||[]).map(c=>[c.id,c])),base      =[],videos                      =[];
+ for(const r of b.db){
+  if(r.withdrawn)continue;
+  if(!r.camp){
+   base.push(r);
+   for(const a of lessonRules(r))if(a.kind==='video'&&a.start!=null)videos.push({r,a});
+   continue
+  }
+  for(const d of r.camp.dates){
+   if(checkDays&&!checkDays.has(d)||isClosed(b,r.sub,d))continue;
+   if(!byDay.has(d))byDay.set(d,[]);
+   byDay.get(d) .push(r)
+  }
+ }
+ for(const d of restored?.keys()||[])if(!byDay.has(d))byDay.set(d,[]);
+ for(const [d,active] of byDay){
+                                                                         
+  const blocks        =[],counts=new Map               ();
+  for(const r of active){
+   const tag=r.camp ,slot=camps.get(tag.key)?.slots[tag.slot];
+   if(!slot)invalid();
+   const key=tag.key+'/'+tag.slot,n=(counts.get(key)||0)+1;
+   counts.set(key,n);
+   if(slot.limit&&n>slot.limit)reject(422,d+' 특강 정원 '+slot.limit+'명을 넘어요. 인원이나 정원을 확인해 주세요.');
+   if(active.some(x=>x!==r&&x.camp .key===tag.key&&x.camp .slot===tag.slot&&sameLearner(x,r)))
+    reject(422,d+' 같은 학생이 이미 이 시간에 배정되어 있어요.');
+   blocks.push({r,start:slot.start,end:slot.start+slot.length,kind:'특강',changed:true})
+  }
+  for(const r of base){
+   if(!onDay(r,d)||isClosed(b,r.sub,d))continue;
+   const overrides=r.once?[]:active.filter(x=>x.sub===r.sub&&x.camp .mode!=='keep'&&sameLearner(r,x));
+   if(overrides.length>1)reject(422,d+' 정규수업 조정이 중복돼요. 한 시간대에서만 조정해 주세요.');
+   const t=overrides[0]?.camp;
+   if(t?.mode==='skip'){
+    if(r.marks[d])reject(422,d+' 정규수업에 이미 출결이 있어 쉬는 날로 바꿀 수 없어요.');
+    continue
+   }
+   if(['x','o','n'].includes(r.marks[d]))continue;
+   const start=t?.time??at(r,d);
+   if(t&&start+r.duration>1440)reject(422,d+' 정규수업 종료 시간을 확인해 주세요.');
+   const returned=!r.once&&restored?.get(d)?.some(x=>x.sub===r.sub&&sameLearner(r,x));
+   blocks.push({r,start,end:start+r.duration,kind:returned?'복귀할 정규수업':'수업',changed:!!t||!!returned})
+  }
+  for(const k of b.bookings)if(k.date===d&&lookup.has(k.id))
+   blocks.push({r:lookup.get(k.id) ,start:k.start,end:k.start+k.length,kind:'보강',changed:false});
+  for(const x of blocks){
+   if(!x.changed)continue;
+   const cap=b.settings[x.r.sub].limit;
+   const who=(allowed(p,x.r.sub)?x.r.name+(x.r.tag?' ('+x.r.tag+')':'')+' · ':'')+(x.kind==='복귀할 정규수업'?'원래 시간으로 돌아갈 정규수업이 ':'');
+   const events           =[];
+   for(const o of blocks){
+    if(o===x)continue;
+    if(o.r.provisional&&o.r.special[d]===undefined&&(sameLearner(o.r,x.r)||cap&&o.r.sub===x.r.sub))
+     reject(422,d+' 시간이 정해지지 않은 수업이 있어요. 먼저 시간을 확인해 주세요.');
+    if(o.end<=x.start||x.end<=o.start)continue;
+    if(sameLearner(o.r,x.r))reject(422,d+' '+who+(o.kind==='수업'?'기존 수업':o.kind)+'과 시간이 겹쳐요. 날짜나 정규수업 조정을 확인해 주세요.');
+    if(cap&&o.r.sub===x.r.sub&&(o.kind==='보강'||!['x','o','n'].includes(o.r.marks[d])))
+     events.push([Math.max(x.start,o.start),1],[Math.min(x.end,o.end),-1])
+   }
+   for(const {r,a} of videos)if(a.start >=x.start&&a.start <x.end&&sameLearner(r,x.r)&&!isClosed(b,r.sub,d)&&videoOn(r,a,d)){
+    // A video in the same registration normally shares the classroom row.
+    if(x.kind==='복귀할 정규수업'&&sameRegistration(r,x.r))continue;
+    reject(422,d+' '+who+'화상수업 시작 시간과 겹쳐요. 다른 시간을 골라 주세요.')
+   }
+   if(cap&&!['x','o','n'].includes(x.r.marks[d])){
+    let count=1;
+    for(const [,n]of events.sort((a,b)=>a[0]-b[0]||a[1]-b[1])){
+     count+=n;
+     if(count>cap)reject(422,d+' 교실 정원 '+cap+'명을 넘어요. 특강과 정규수업 인원을 확인해 주세요.')
+    }
+   }
+  }
+ }
+}
+function changeCamp(b     ,p       ,c                            ){
+ const today=kstDay();
+ const info               =c.kind==='create'?{...c.info,id:uuid(),changes:[]}:b.camps?.find(x=>x.id===c.key);
+ if(!info||!allowed(p,info.sub)||!['teacher','director'].includes(p.role))deny();
+ const rows=b.db.filter(x=>x.camp?.key===info.id);
+ const lastActive=info.ended?offsetDay(info.ended,-1):info.to;
+ let message='',count=0,first='',last='';
+ if(c.kind==='create'){
+  if(info.to<info.from||info.to>offsetDay(info.from,365))reject(422,'특강 기간은 시작일부터 최대 366일까지로 정해 주세요.');
+  for(const [i,s] of info.slots.entries()){
+   if(s.start+s.length>1440)reject(422,(i+1)+'번째 시간대는 당일 밤 12시까지 마칠 수 있어요.');
+   const days=campDayList(info,i).filter(d=>!isClosed(b,info.sub,d));
+   if(!days.length)reject(422,(i+1)+'번째 시간대에 수업일이 없어요. 요일과 휴원일을 확인해 주세요.');
+   if(info.slots.slice(0,i).some(o=>o.start===s.start&&days.some(d=>o.days.includes(weekday(d)))))
+    reject(422,'같은 요일에 시작 시간이 중복돼요.');
+   count+=days.length
+  }
+  (b.camps??=[]).push(info);
+  message='시간표 생성 · 총 '+count+'회'
+ }else if(c.kind==='correct'){
+  if(!owns(p))deny();
+  if(!allowed(p,c.sub))reject(422,'사용 중인 과목을 선택해 주세요.');
+  if(info.sub!==c.sub){
+   if(rows.some(r=>r.camp .mode!=='keep'))
+    reject(422,'정규수업을 쉬거나 시간을 조정한 배정이 있어요. 해당 배정을 먼저 확인해 주세요.');
+   for(const [i,slot] of info.slots.entries()){
+    if(!campDayList(info,i).some(d=>!isClosed(b,c.sub,d)))reject(422,(i+1)+'번째 시간대에 수업일이 없어요. 새 과목의 휴원일을 확인해 주세요.');
+   }
+   if(rows.some(r=>r.camp .dates.some(d=>isClosed(b,r.sub,d)!==isClosed(b,c.sub,d))))
+    reject(422,'두 과목의 휴원일이 달라 학생의 특강 날짜가 달라져요. 휴원일이나 배정을 먼저 확인해 주세요.');
+   transferSubject(b,rows,c.sub);
+   info.sub=c.sub;
+   // The previous history can contain names no longer assigned to this class.
+   for(const entry of info.changes)entry.directorOnly=true
+  }
+  info.title=c.title;info.teacher=c.teacher;
+  message='특강 이름·과목·담당 정보 수정'
+ }else if(c.kind==='assign'){
+  const slot=info.slots[c.slot];
+  if(!slot||lastActive<today||c.from<info.from||c.to>lastActive||c.to<c.from||
+    c.days.some(w=>!slot.days.includes(w))||(c.mode==='move')!==(c.time!==undefined))invalid();
+  const dates=campDayList(info,c.slot).filter(d=>c.from<=d&&d<=c.to&&c.days.includes(weekday(d)));
+  const open=dates.filter(d=>!isClosed(b,info.sub,d));
+  if(!open.length)reject(422,'선택한 기간에 수업일이 없어요. 요일과 휴원일을 확인해 주세요.');
+  first=open[0];last=open.at(-1) ;count=open.length;
+  let next=Math.max(0,...b.db.map(x=>x.id))+1;
+  const names         =[];
+  for(const member of c.members){
+   let name       ,tag                 ,studentKey                 ,guest               ;
+   if('id' in member){
+    const source=b.db.find(x=>x.id===member.id);
+    if(!source||!allowed(p,source.sub)||source.withdrawn||(!source.camp&&!enrolled(source,today)))deny();
+    name=source.name;tag=source.tag;studentKey=source.studentKey;guest=source.camp?.guest
+   }else{
+    name=member.name;tag=member.tag;guest=true;
+    if(b.db.some(x=>allowed(p,x.sub)&&!x.withdrawn&&(x.camp||enrolled(x,today))&&x.name===name&&(!tag||(x.tag||'')===tag)))
+     reject(422,'같은 이름이 있어요. 명단에서 선택하거나 동명이인 구분을 추가해 주세요.');
+    studentKey=uuid()
+   }
+   const start=dates[0];
+   const r    ={id:next++,name,tag,studentKey,sub:info.sub,once:true,w:weekday(start),start,end:offsetDay(dates.at(-1) ,1),
+    times:{[start]:slot.start},marks:{},special:{},duration:slot.length,
+    camp:{key:info.id,slot:c.slot,dates,mode:c.mode,time:c.time,guest}};
+   if(c.mode!=='keep'){
+    const targets=b.db.filter(x=>!x.withdrawn&&!x.once&&x.sub===info.sub&&sameLearner(x,r)&&open.some(d=>onDay(x,d)));
+    if(new Set(targets.map(x=>x.studentKey||studentGroup(x))).size>1)
+     reject(422,name+' 학생의 정규수업이 여러 등록에 걸쳐 있어요. 동명이인 구분을 확인해 주세요.');
+    if(!targets.length)reject(422,name+' 학생은 해당 날짜에 조정할 정규수업이 없어요. ‘그대로 유지’를 선택해 주세요.');
+    if(targets.some(x=>open.some(d=>onDay(x,d)&&(x.marks[d]||x.special[d]!==undefined))))
+     reject(422,name+' 학생의 출결 또는 개별 시간 변경이 이미 있어요. 정규수업을 유지하거나 기간을 바꿔 주세요.')
+   }
+   b.db.push(row.parse(r));
+   names.push(name)
+  }
+  message=names.slice(0,3).join(', ')+(names.length>3?' 외 '+(names.length-3)+'명':'')+' 배정 · '+first.slice(5)+'부터 '+count+'회'+(c.mode==='skip'?' · 정규수업 휴강':c.mode==='move'?' · 정규 시간 조정':'')
+ }else if(c.kind==='limit'){
+  if(!info.slots[c.slot]||lastActive<today)invalid();
+  info.slots[c.slot].limit=c.limit;
+  message=c.limit?'정원 '+c.limit+'명으로 변경':'정원 제한 해제'
+ }else{
+  const affected=c.kind==='leave'?rows.filter(x=>x.id===c.id):rows;
+  if(c.kind==='leave'&&!affected.length)conflict();
+  const remove=new Set        ();
+  if(c.kind!=='delete'&&(c.from<info.from||c.from>lastActive))invalid();
+  for(const r of affected){
+   const keep=r.camp .dates.filter(d=>c.kind!=='delete'&&d<c.from);
+   if(Object.keys(r.marks).some(d=>!keep.includes(d))||b.bookings.some(k=>k.id===r.id&&!keep.includes(k.from)))
+    reject(422,'출결이나 보강 기록이 있어요. 기록이 있는 날짜 다음 날부터 종료해 주세요.');
+   if(c.kind==='end'&&info.makeup==='period'&&b.bookings.some(k=>k.id===r.id&&k.date>=c.from&&r.marks[k.from]==='x'))
+    reject(422,'종료일 이후의 특강 보강 예약을 먼저 확인해 주세요.');
+   count+=r.camp .dates.length-keep.length;
+   if(!keep.length)remove.add(r.id);
+   else{r.camp .dates=keep;r.end=offsetDay(keep.at(-1) ,1)}
+  }
+  b.db=b.db.filter(r=>!remove.has(r.id));
+  if(c.kind==='delete'){
+   b.camps=b.camps .filter(x=>x.id!==info.id);
+   message='시간표 삭제'
+  }else if(c.kind==='end'){
+   info.ended=c.from;message=c.from.slice(5)+'부터 특강 종료'
+  }else{
+   if(!count)reject(422,'선택한 날짜 이후에 배정된 수업이 없어요.');
+   message=affected[0].name+' · '+c.from.slice(5)+'부터 배정 해제'
+  }
+ }
+ info.changes.unshift({ts:Date.now(),by:owns(p)?'원장님':'선생님',message});
+ info.changes.length=Math.min(info.changes.length,20);
+ return {key:info.id,message,count,first,last}
+}
+
+// Completion follows the actual booked day, including a lesson taken in
+// advance. Without a booking the original absence is the earliest date.
+function checkCompletion(from       ,k                  ,today       ){
+ if((k?.date??from)>today)reject(422,k?'예약한 보강일 당일부터 완료할 수 있어요.':'결석일 전에는 먼저 보강 날짜와 시간을 예약해 주세요.')
+}
+function checkCompletedEdits(before           ,after      ,today       ){
+ const r=after.row;
+ const past=new Map(before?.bookings.map(k=>[k.from,k]));
+ const current=new Map(after.bookings.map(k=>[k.from,k]));
+ for(const d of Object.keys(r.marks)){
+  if(r.marks[d]==='n'&&before?.row.marks[d]!=='n'&&before?.row.marks[d]!=='x')reject(422,'결석으로 기록된 수업만 보강 없음으로 처리할 수 있어요.');
+  if(r.marks[d]!=='o')continue;
+  const prior=past.get(d),next=current.get(d);
+  // Preserve untouched historical records, including imported data.
+  if(before?.row.marks[d]==='o'&&prior?.date===next?.date)continue;
+  checkCompletion(d,next,today);
+  if(prior&&prior.date>today&&!next)checkCompletion(d,prior,today)
+ }
+}
+function checkBooking(b     ,k        ){
+ const start=k.start,end=start+k.length,s=b.settings[k.sub];
+ if(start<s.open||end>s.close)reject(422,"교실의 보강 가능 시간을 확인해 주세요.");
+ const events           =[];
+ const lookup=new Map(b.db.map(r=>[r.id,r])),student=lookup.get(k.id);
+ if(!student)invalid();
+ if(isClosed(b,k.sub,k.date))reject(422,'휴원일에는 보강을 예약할 수 없어요. 다른 날짜를 골라 주세요.');
+ if(b.db.some(r=>!r.withdrawn&&sameLearner(student,r)&&lessonRules(r).some(a=>
+  a.start!=null&&a.start>=start&&a.start<end&&videoOn(r,a,k.date))))
+  reject(422,'이 학생의 화상수업과 보강 시간이 겹쳐요. 다른 시간을 골라 주세요.');
+ function add(other              ,sub       ,t       ,n       ){
+  if(t>=end||t+n<=start)return;
+  if(other&&sameLearner(student ,other))reject(422,"이 학생의 다른 일정과 시간이 겹쳐요. 다른 시간을 골라 주세요.");
+  if(sub===k.sub)events.push([Math.max(start,t),1],[Math.min(end,t+n),-1])
+ }
+ for(const r of b.db){
+  if(r.withdrawn||!onDay(r,k.date)||['x','o','n'].includes(r.marks[k.date]))continue;
+  if(r.provisional){
+   if(sameLearner(student,r)||(s.limit&&(r.sub===k.sub||r.unknown)))reject(422,"미확정 수업이 있어요. 원장님께 시간 확인을 요청하세요.");
+   continue
+  }
+  const special=campOverride(b,r,k.date);
+  if(special?.mode!=='skip'&&!(r.camp&&isClosed(b,r.sub,k.date)))add(r,r.sub,special?.time??at(r,k.date),r.duration)
+ }
+ for(const o of b.bookings)if(k!==o&&o.date===k.date)add(lookup.get(o.id),o.sub,o.start,o.length);
+ let count=0;for(const [,n]of events.sort((a,b)=>a[0]-b[0]||a[1]-b[1])){count+=n;if(s.limit&&count>=s.limit)reject(422,"방금 정원이 찼어요. 다른 시간을 골라 주세요.")}
+}
+const absentOn=(r    ,d       )=>['x','o','n'].includes(r.marks[d]);
+// Existing bookings do not appear in the set of newly created reservations.
+// Check moved lessons even in a room with no attendance limit.
+function checkExistingMakeups(b     ,r    ,old              ,rows                  ){
+ function time(x    ,d       ){
+  if(x.withdrawn||!onDay(x,d)||absentOn(x,d))return;
+  const override=campOverride(b,x,d);
+  if(override?.mode!=='skip')return override?.time??at(x,d)
+ }
+ for(const k of b.bookings){
+  const owner=rows.get(k.id)?.row;
+  if(!owner||!sameLearner(r,owner))continue;
+  const t=time(r,k.date);
+  if(t===undefined||t>=k.start+k.length||k.start>=t+r.duration)continue;
+  if(old&&old.duration===r.duration&&time(old,k.date)===t)continue;
+  reject(422,k.date+' 보강과 시간이 겹쳐요. 정규 수업이나 보강 시간을 바꿔 주세요.')
+ }
+}
+// A weekly seat check only needs dates where occupancy can change, plus the
+// first regular week following each date-specific exception.
+function checkRoom(b     ,r    ,from       ,studentConflicts=false,oneDay=false){
+ const limit=b.settings[r.sub].limit;
+ if(!limit&&!studentConflicts&&!oneDay)return;
+ const dates=new Set        ([from]);
+ const candidates=b.db.filter(x=>!x.camp&&!x.withdrawn&&x.w===r.w&&(!x.end||x.end>from)&&
+  (limit&&x.sub===r.sub||studentConflicts&&sameLearner(x,r)||x===r));
+ const addDate=(d       ,exception=false)=>{
+  if(d<from||weekday(d)!==r.w||r.end&&d>=r.end)return;
+  dates.add(d);if(exception)dates.add(offsetDay(d,7))
+ };
+ if(!oneDay){
+  for(const x of b.db)if(x.camp&&x.sub===r.sub)for(const d of x.camp.dates)addDate(d,true);
+  for(const x of candidates){
+   addDate(x.start);
+   for(const d of Object.keys(x.times))addDate(d);
+   for(const d of [...Object.keys(x.special),...Object.keys(x.marks)])addDate(d,true)
+  }
+ }
+ const bookings=new Map                  ();
+ for(const k of b.bookings)if((oneDay?k.date===from:k.date>=from)&&weekday(k.date)===r.w){
+  if(!oneDay)addDate(k.date);
+  const items=bookings.get(k.date)||[];items.push(k);bookings.set(k.date,items)
+ }
+ for(const d of [...dates].sort()){
+  if(!onDay(r,d)||['x','o','n'].includes(r.marks[d])||studentConflicts&&!oneDay&&r.special[d]!==undefined)continue;
+  const override=campOverride(b,r,d);
+  if(override?.mode==="skip")continue;
+  const t=override?.time??at(r,d),end=t+r.duration,events           =[];
+  function add(x              ,sub       ,start       ,length       ){
+   if(start>=end||start+length<=t)return;
+   if(studentConflicts&&x&&sameLearner(x,r))reject(422,d+' 이 학생의 다른 수업이나 보강이 겹쳐요.');
+   if(limit&&sub===r.sub)events.push([Math.max(t,start),1],[Math.min(end,start+length),-1])
+  }
+  for(const x of candidates){
+   if(x.id===r.id||!onDay(x,d)||['x','o','n'].includes(x.marks[d]))continue;
+   if(x.provisional)reject(422,d+' 시간이 정해지지 않은 수업이 있어요.');
+   const o=campOverride(b,x,d);
+   if(o?.mode!=="skip")add(x,x.sub,o?.time??at(x,d),x.duration)
+  }
+  for(const k of bookings.get(d)||[]){
+   const owner=b.db.find(x=>x.id===k.id);
+   if(oneDay&&owner&&sameLearner(owner,r)&&k.start<end&&t<k.start+k.length)
+    reject(422,d+' 보강과 시간이 겹쳐요. 예약 시간을 먼저 확인해 주세요.');
+   add(owner,k.sub,k.start,k.length)
+  }
+  let seats=0;
+  for(const [,v] of events.sort((a,b)=>a[0]-b[0]||a[1]-b[1])){
+   seats+=v;
+   if(limit&&seats>=limit)reject(422,d+' 이 시간은 정원이 찼어요. 다른 시간을 골라 주세요.')
+  }
+ }
+}
+function protectVideoAttendance(b     ,r    ){
+ for(const x of registration(b,r)){
+  for(const d of Object.keys(x.videoMarks||{})){
+   if(onDay(r,d)&&lessonRules(x).some(a=>videoOn(x,a,d)))
+    reject(422,d+' 화상 출결이 이미 있어요. 해당 날짜의 출결을 확인하거나 다음 수업일부터 적용해 주세요.')
+  }
+ }
+}
+function fixed(r    ){
+ const {marks,videoMarks,handled,memoLog,notes,special,...rest}=r;
+ return rest
+}
+function teacherEnrollment(b     ,p       ,patch                      ){
+ if(!patch.enroll||owns(p))return patch;
+ if(p.role!=='teacher'||patch.initial||patch.rooms.length||patch.closures||patch.holidayOpenDays)deny();
+ const {group,link}=patch.enroll;
+ if(!patch.rows.length||patch.rows.length>7)invalid();
+ const weekdays=new Set        (),ids=new Set        ();
+ for(const {id,before,after} of patch.rows){
+  if(before||!after||after.bookings.length)deny();
+  const r=after.row,oneDay=new Date(Date.parse(r.start)+86400000).toISOString().slice(0,10);
+  if(!allowed(p,r.sub)||r.camp||r.source||r.alerts||r.handled||r.memoLog||r.notes||r.videoMarks||r.studentKey||r.withdrawn||r.provisional||r.estimated||r.unknown||r.tint!==undefined||Object.keys(r.marks).length||Object.keys(r.special).length)deny();
+  if(r.id!==id||ids.has(id)||r.family!==group||r.name.length>20||weekdays.has(r.w)||new Date(r.start).getUTCDay()!==r.w||
+   Object.keys(r.times).length!==1||r.times[r.start]===undefined||(r.once?r.end!==oneDay:!!r.end))invalid();
+  weekdays.add(r.w);ids.add(id)
+ }
+ // The teacher's roster omits other subjects, so only the server allocates permanent IDs.
+ const used=new Set(b.db.map(r=>r.id)),nextGroup='group-'+uuid();
+ let id=1;
+ const rows=patch.rows.map(({after})=>{
+  while(used.has(id))id++;
+  const row={...after .row,id,family:nextGroup};used.add(id++);
+  return {id:row.id,before:null,after:{row,bookings:[]}}
+ });
+ return {...patch,rows,enroll:{...patch.enroll,group:nextGroup,link}}
+}
+const cachedDays=new WeakMap                    ();
+// Evaluate the final book, including edits committed by a concurrent writer.
+// A weekly timetable can only change at a boundary or a dated exception.
+// Sample the first occurrence after each boundary, and the following week
+// for exceptions. No arbitrary end date or day-by-day scan of a long break.
+function checkRoomPolicy(b     ,prior          ,updates                               ,today       ){
+ const clock=(t       )=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+ for(const [sub,s] of b.settings.entries()){
+  const old=updates.find(x=>x.sub===sub)?.before;
+  const lower=!!old&&s.limit>0&&(!old.limit||s.limit<old.limit);
+  const later=!!old&&s.open>old.open,earlier=!!old&&s.close<old.close;
+  if(!lower&&!later&&!earlier&&!prior)continue;
+  const dates=new Set        (),reservations=new Map                  ();
+  for(const k of b.bookings){
+   if(k.sub!==sub||k.date<today)continue;
+   const end=k.start+k.length;
+   const reopened=prior&&isClosed(prior,sub,k.date)&&!isClosed(b,sub,k.date);
+   if(((later||reopened)&&k.start<s.open)||((earlier||reopened)&&end>s.close))
+    reject(422,k.date+' '+clock(k.start)+'~'+clock(end)+' 보강이 '+s.name+'의 허용 시간('+clock(s.open)+'~'+clock(s.close)+') 밖이에요. 보강 예약이나 가능 시간을 확인해 주세요.');
+   dates.add(k.date);
+   if(!reservations.has(k.date))reservations.set(k.date,[]);
+   reservations.get(k.date) .push(k)
+  }
+  if(!s.limit||(!lower&&!prior))continue;
+  const weekly=Array.from({length:7},()=>[]         ),camps=new Map              ();
+  const exception=(d       )=>{if(d>=today){dates.add(d);dates.add(offsetDay(d,7))}};
+  const week=(d       )=>{if(d>=today)for(let i=0;i<7;i++)dates.add(offsetDay(d,i))};
+  week(today);
+  for(const r of b.db){
+   if(r.sub!==sub||r.withdrawn)continue;
+   if(r.camp){
+    for(const d of r.camp.dates)if(d>=today){
+     exception(d);
+     if(!camps.has(d))camps.set(d,[]);
+     camps.get(d) .push(r)
+    }
+    continue
+   }
+   if(r.end&&r.end<=today)continue;
+   weekly[r.w].push(r);
+   for(const d of [r.start,...Object.keys(r.times)])if(d>=today)dates.add(nextWeekday(d,r.w));
+   if(r.end)dates.add(nextWeekday(r.end,r.w));
+   for(const d of Object.keys(r.special))exception(d);
+   for(const d of Object.keys(r.marks))if(d>=today&&absentOn(r,d))exception(d)
+  }
+  for(const c of [...(b.closures||[]),...(prior?.closures||[])]){
+   if(c.end<today||c.sub!==undefined&&c.sub!==sub)continue;
+   week(c.start);week(offsetDay(c.end,1))
+  }
+  for(const [year,days] of Object.entries(holidayBaseline))for(const [md] of days)exception(year+'-'+md);
+  for(const d of cachedDays.get(b.settings)||[])exception(d);
+  for(const d of [...dates].sort()){
+   if(d>'2200-12-31'||isClosed(b,sub,d)||!lower&&(!prior||!isClosed(prior,sub,d)))continue;
+   const events           =[],active=camps.get(d)||[];
+   const add=(t       ,n       )=>events.push([t,1],[t+n,-1]);
+   let pending=0;
+   for(const r of weekly[weekday(d)]){
+    if(!onDay(r,d)||absentOn(r,d))continue;
+    const override=!r.once&&active.length?campOverride(b,r,d):undefined;
+    if(override?.mode==='skip')continue;
+    if(r.provisional&&r.special[d]===undefined&&override?.time===undefined){pending++;continue}
+    add(override?.time??at(r,d),r.duration)
+   }
+   for(const r of active)if(!absentOn(r,d))add(at(r,d),r.duration);
+   for(const k of reservations.get(d)||[])add(k.start,k.length);
+   let count=0,peak=0,when=0;
+   for(const [t,n] of events.sort((x,y)=>x[0]-y[0]||x[1]-y[1])){
+    count+=n;
+    if(count>peak){peak=count;when=t}
+   }
+   if(peak>s.limit)reject(422,d+' '+clock(when)+' '+s.name+'에 '+peak+'명이 겹쳐 정원 '+s.limit+'명을 넘어요. 수업·보강 일정이나 정원을 확인해 주세요.');
+   if(peak+pending>s.limit)reject(422,d+' '+s.name+'에 시간이 미정인 수업이 있어요. 정원을 확인할 수 있도록 수업 시간을 먼저 정해 주세요.')
+  }
+ }
+}
+
+// Compare only changed fields. Historical marks stay readable and editable
+// notes or unrelated settings must not be blocked by a prior closure.
+function guardClosedAttendance(b     ,before           ,after      ){
+ const r=after.row;
+ for(const key of ['marks','videoMarks']         ){
+  const old=before?.row[key]||{},next=r[key]||{};
+  for(const d of new Set([...Object.keys(old),...Object.keys(next)])){
+   if(old[d]===next[d])continue;
+   // Completing a previously booked makeup does not release or restore
+   // the regular seat. Its own session may be on a different, open day.
+   const completing=key==='marks'&&old[d]==='x'&&next[d]==='o';
+   const k=completing?after.bookings.find(x=>x.from===d):undefined;
+   const prior=k&&before?.bookings.some(x=>eq(x,k));
+   const session=prior?k.date:d;
+   if(isClosed(b,r.sub,session))reject(422,session+' · 휴원일에는 출결을 변경할 수 없어요. 휴원 설정을 확인해 주세요.');
+   if(next[d]==='o'&&key==='marks'&&!prior){
+    const target=after.bookings.find(x=>x.from===d);
+    if(target&&isClosed(b,r.sub,target.date))reject(422,target.date+' · 휴원일에는 보강을 완료할 수 없어요.')
+   }
+  }
+ }
+}
+
+function apply(b     ,p       ,patch                      ){
+ const teacherAdds=!!patch.enroll&&!owns(p);
+ patch=teacherEnrollment(b,p,patch);
+ const today=kstDay();
+ const priorClosures=patch.closures||patch.holidayOpenDays?{...b}:null;
+ if(patch.initial)deny();
+ if(patch.closures){
+  if([...patch.closures.before,...patch.closures.after].some(c=>!editableClosure(p,c)))deny();
+  const existing=b.closures||[];
+  if(!eq(existing.filter(c=>editableClosure(p,c)),patch.closures.before))conflict();
+  const after=[...existing.filter(c=>!editableClosure(p,c)),...patch.closures.after];
+  if(after.length>1000||new Set(after.map(c=>JSON.stringify([c.sub,c.start,c.end,c.label]))).size!==after.length)invalid();
+  b.closures=after
+ }
+ if(patch.holidayOpenDays){
+  if(!owns(p))deny();
+  if(!eq(b.holidayOpenDays||[],patch.holidayOpenDays.before))conflict();
+  b.holidayOpenDays=[...patch.holidayOpenDays.after].sort()
+ }
+ const rows=new Map              (b.db.map(r=>[r.id,{row:r,bookings:[]}]));
+ for(const k of b.bookings)rows.get(k.id)?.bookings.push(k);
+ const changed          =[];
+ if(patch.enroll&&patch.initial||patch.roomChoices!==undefined&&(patch.enroll||patch.initial||!owns(p)))deny();
+ const newRegular      =[];
+ const videoChanges                                           =[];
+ const alarmChanges                             =[];
+ const roomChecks                      =[];
+ if(new Set(patch.rooms.map(x=>x.sub)).size!==patch.rooms.length)invalid();
+ for(const {sub,before,after}of patch.rooms){
+  if(!owns(p)||!allowed(p,sub))deny();
+  if(!eq(room.parse(b.settings[sub]),before))conflict();
+  if(after.name!==before.name||after.close<=after.open)invalid();
+  b.settings[sub]=after
+ }
+ const ids=new Set        ();
+ for(const {id,before,after}of patch.rows){
+  if(ids.has(id))invalid();ids.add(id);
+  const current=rows.get(id);
+  if((current&&!allowed(p,current.row.sub))||(after&&!allowed(p,after.row.sub))||(before&&!allowed(p,before.row.sub)))deny();
+  if(!eq(current?canonical(entry.parse(current)):null,before?canonical(before):null))conflict();
+  if(!owns(p)&&!(teacherAdds&&!before&&after)&&(!before||!after||!eq(fixed(before.row),fixed(after.row))))deny();
+  if(before&&after&&before.row.sub!==after.row.sub)
+   reject(422,'학생 설정의 수강 과목 수정·삭제에서 과목을 변경해 주세요.');
+  if(before?.row.camp||after?.row.camp){
+   if(!before||!after||!before.row.camp||!eq({...before.row,marks:{}},{...after.row,marks:{}}))deny();
+   const info=b.camps?.find(c=>c.id===before.row.camp .key);
+   if(!info)conflict();
+   for(const [d,mark] of Object.entries(after.row.marks)){
+    if(mark===before.row.marks[d])continue;
+    if(isClosed(b,info.sub,d))reject(422,'휴원일에는 특강 출결을 기록할 수 없어요.');
+    if(mark==='o'&&(info.makeup==='none'||info.makeup==='period'&&(kstDay()>info.to||info.ended&&kstDay()>=info.ended)))
+     reject(422,'이 특강은 현재 보강 완료 처리할 수 없어요.')
+   }
+   for(const k of after.bookings)if(!before.bookings.some(o=>eq(o,k))&&
+    (info.makeup==='none'||info.makeup==='period'&&(k.date>info.to||info.ended&&k.date>=info.ended)))
+     reject(422,'특강의 보강 가능 기간을 확인해 주세요.')
+  }
+  if(before&&!patch.initial)preserveBeforePatch(b,before.row,after?.row??null);
+  if(!after){rows.delete(id);continue}
+  const r=after.row;
+  if(r.id!==id||at(r,r.start)<0||Object.values(r.times).some(m=>m+r.duration>1440)||Object.values(r.special).some(m=>m+r.duration>1440))invalid();
+  if(Object.keys(r.marks).some(d=>!onDay(r,d)))invalid();
+  if(!patch.initial&&!r.withdrawn){
+   const old=before?.row;
+   if(!eq(old?.alerts,r.alerts))alarmChanges.push({r,before:old?lessonRules(old):[]});
+   if(old&&r.end&&(!old.end||r.end<old.end)){
+    const end=r.end;
+    r.end=old.end;
+    endRegular(r,end)
+   }
+   if(old&&(!eq(old.times,r.times)||!eq(old.special,r.special)||old.duration!==r.duration)){
+    const dates=[...new Set([...Object.keys(old.special),...Object.keys(r.special),...Object.keys(old.times),...Object.keys(r.times)])]
+     .filter(d=>old.special[d]!==r.special[d]||old.times[d]!==r.times[d]).sort();
+    for(const d of dates){
+     if(old.special[d]!==r.special[d]&&onDay(r,d)&&campOverride(b,r,d))
+      reject(422,d+' 특강으로 조정된 수업이에요. 특강 시간표에서 정규수업 조정을 확인해 주세요.')
+    }
+    roomChecks.push({r,from:old.duration!==r.duration?nextWeekday(kstDay()>r.start?kstDay():r.start,r.w):dates[0]||r.start})
+   }
+  }
+  // A moved video is recorded on its actual date, never on the backing weekday.
+  for(const [day,state] of Object.entries(r.videoMarks||{})){
+   if(state!==before?.row.videoMarks?.[day])videoChanges.push({row:r,day,wasSeparate:!!before?.row.videoMarks?.[day]})
+  }
+  if(!patch.initial){
+   guardClosedAttendance(b,before,after);
+   checkCompletedEdits(before,after,today)
+  }
+  const dates=new Set        ();
+  for(const k of after.bookings){
+   if(k.id!==r.id||k.sub!==r.sub||k.name!==r.name||!['x','o'].includes(r.marks[k.from])||dates.has(k.from))invalid();
+   dates.add(k.from);
+   if(!before?.bookings.some(o=>eq(o,k))){if(k.length!==r.duration||r.provisional)invalid();changed.push(k)}
+  }
+  if(!before&&after&&!r.withdrawn)newRegular.push(r);
+  rows.set(id,after)
+ }
+ const values=Array.from(rows.values());
+ if((patch.enroll?.roomChoices||patch.roomChoices)?.some(c=>c.room!==null)&&newRegular.length)captureOriginal(b,newRegular[0].sub);
+ b.db=values.map(e=>e.row);b.bookings=values.flatMap(e=>e.bookings);
+ if(patch.enroll){
+  const {group,link}=patch.enroll,added=newRegular.filter(r=>r.family===group);
+  if(!added.length||added.length!==newRegular.length||patch.rows.length!==added.length||patch.rooms.length)invalid();
+  const r=added[0];
+  if(added.some(x=>x.name!==r.name||x.sub!==r.sub||x.tag!==r.tag||x.once!==r.once))invalid();
+  const addedIds=new Set(added.map(x=>x.id));
+  const kst=kstDay(),target=link===null?null:b.db.find(x=>x.id===link&&!addedIds.has(x.id)&&allowed(p,x.sub));
+  if(link!==null&&(!target||target.camp||!currentRegistration(target,kst)||(!r.once&&!target.once&&target.sub===r.sub)||target.name!==r.name))conflict();
+  let alreadyEnrolled=false;
+  if(target){
+   const current=related(b,target).filter(x=>enrolled(x,kst));
+   alreadyEnrolled=current.some(x=>!addedIds.has(x.id));
+   if(!r.once&&current.some(x=>x.sub===r.sub&&!addedIds.has(x.id)))reject(422,'이미 수강 중인 과목이에요. 기존 요일을 수정해 주세요.');
+   const targetRows=registration(b,target);
+   if(ambiguous(targetRows))reject(422,'동명이인 등록을 먼저 확인해 주세요.');
+   const studentKey=target.studentKey||uuid();
+   for(const row of targetRows)linkSeatIdentity(b,row,studentKey);
+   for(const row of added)row.studentKey=studentKey;
+   for(const row of added){if(target.tag)row.tag=target.tag;else delete row.tag;if(!row.countDay&&target.countDay)row.countDay=target.countDay}
+  }else{
+   const same=b.db.filter(x=>!x.camp&&!addedIds.has(x.id)&&!x.withdrawn&&(!x.end||x.end>kst)&&x.name===r.name&&(!teacherAdds||allowed(p,x.sub)));
+   if(same.length&&(!r.tag||same.some(x=>x.tag===r.tag)))reject(422,'같은 이름이 이미 있어요. 다른 구분 표시를 입력하거나 기존 학생을 선택해 주세요.');
+   const studentKey=uuid();for(const row of added)row.studentKey=studentKey
+  }
+  if(patch.enroll.roomChoices!==undefined)enrollRooms(b,added,patch.enroll.roomChoices);
+  if(!r.once)logEnrollment(b,r,alreadyEnrolled?'add':'new',added.map(x=>x.start).sort()[0]);
+ }
+ if(patch.roomChoices!==undefined)enrollRooms(b,newRegular,patch.roomChoices);
+ if(!patch.initial&&patch.roomChoices===undefined&&patch.enroll?.roomChoices===undefined)
+  checkUnspecifiedRooms(b,newRegular);
+ if(!patch.initial){
+  for(const {r,before} of alarmChanges)guardAlarmChanges(b,r,before);
+  for(const r of newRegular){
+   protectVideoAttendance(b,r);
+   checkRoom(b,r,r.start)
+  }
+  for(const {r,from} of roomChecks)checkRoom(b,r,from)
+ }
+ for(const {row:r,day,wasSeparate} of videoChanges){
+  if(r.withdrawn||weekday(day)===6||!lessonRules(r).some(a=>videoOn(r,a,day)))
+   reject(422,'이 날짜에 배정된 화상수업이 없어요. 시간표를 다시 확인해 주세요.');
+  const group=registration(b,r).filter(x=>!x.withdrawn);
+  if(!wasSeparate&&group.some(x=>onDay(x,day)&&campOverride(b,x,day)?.mode!=='skip'))reject(422,'등원 수업이 있는 날은 등원 수업 줄에 출결을 기록해 주세요.');
+  if(group.some(x=>x.id!==r.id&&x.videoMarks?.[day]&&lessonRules(x).some(a=>videoOn(x,a,day))))conflict()
+ }
+ if(!patch.initial){
+  if(priorClosures)for(const k of b.bookings){
+   if(k.date>=today&&rows.get(k.id)?.row.marks[k.from]==='x'&&
+      !isClosed(priorClosures,k.sub,k.date)&&isClosed(b,k.sub,k.date))
+    reject(422,k.date+'에 보강 예약이 있어요. 예약을 옮기거나 취소한 뒤 휴원일을 등록해 주세요.')
+  }
+  if(priorClosures||patch.rooms.length)checkRoomPolicy(b,priorClosures,patch.rooms,today);
+  for(const k of changed)checkBooking(b,k);
+  for(const {before,after} of patch.rows)if(after&&!after.row.camp&&!after.row.withdrawn){
+   const r=after.row,old=before?.row;
+   // Check only seats reopened by THIS change. Compare the final schedule,
+   // so an absence reversal and its booking cancellation remain atomic.
+   if(old)for(const d of Object.keys(old.marks)){
+    if(absentOn(old,d)&&!absentOn(r,d)&&onDay(r,d)&&!isClosed(b,r.sub,d))
+     checkRoom(b,r,d,false,true)
+   }
+   if(!old||!eq(r.special,old.special)||!eq(r.times,old.times)||r.duration!==old.duration||
+      r.w!==old.w||r.start!==old.start||r.end!==old.end||r.provisional!==old.provisional){
+    checkExistingMakeups(b,r,old,rows)
+   }
+  }
+ }
+ return b
+}
+function canonical(value      ){
+ for(const f of ['marks','handled','notes','memoLog','videoMarks','special']         ){
+  const v=value.row[f];
+  if(v)value.row[f]=Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0))         ;
+ }
+ value.bookings.sort((a,b)=>a.date.localeCompare(b.date)||a.from.localeCompare(b.from));
+ return value
+}
+
+function studentGroup(r    ){
+ return r.once?'single'+r.id:r.family||((r.source?'canva:':'local:')+r.sub+':'+r.name)
+}
+const kstDay=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+const currentRegistration=(r    ,day       )=>!r.withdrawn&&(!r.end||r.end>day);
+const enrolled=(r    ,day       )=>!r.once&&currentRegistration(r,day);
+function sameRegistration(x    ,r    ){
+ return x.sub===r.sub&&studentGroup(x)===studentGroup(r)&&x.name===r.name&&x.studentKey===r.studentKey
+}
+function registration(b     ,r    ){
+ return b.db.filter(x=>sameRegistration(x,r))
+}
+function related(b     ,r    ){
+ return r.studentKey?b.db.filter(x=>!x.camp&&x.studentKey===r.studentKey):registration(b,r)
+}
+function ambiguous(candidates      ){
+ return candidates.some((r,i)=>candidates.slice(i+1).some(o=>r.w===o.w&&r.start<(o.end||'9999')&&o.start<(r.end||'9999')))
+}
+function logEnrollment(b     ,r    ,kind               ,firstOn        ){
+ (b.enrollmentEvents??=[]).push({day:kstDay(),name:r.name,tag:r.tag,sub:r.sub,kind,studentKey:r.studentKey,firstOn})
+}
+function teacherWelcome(b     ,p       ,today       ){
+ const latest=new Map                        ();
+ for(const event of b.enrollmentEvents||[])if(event.studentKey&&allowed(p,event.sub)){
+  latest.set(event.studentKey+'/'+event.sub,event)
+ }
+ const grouped=new Map              (),firstLessons=new Map               ();
+ for(const r of b.db){
+  if(!r.studentKey||!allowed(p,r.sub)||r.once||r.withdrawn||r.camp)continue;
+  const key=r.studentKey+'/'+r.sub;
+  if(!latest.has(key))continue;
+  // Do not count a weekday that ended before its first occurrence.
+  let first=nextWeekday(r.start,r.w);
+  // A closure before the first class should not consume the welcome week.
+  for(let n=0;n<54&&(!r.end||first<r.end)&&isClosed(b,r.sub,first);n++)first=offsetDay(first,7);
+  if(r.end&&first>=r.end)continue;
+  if(first<(firstLessons.get(key)||'9999'))firstLessons.set(key,first);
+  if(enrolled(r,today)){
+   const items=grouped.get(key)||[];items.push(r);grouped.set(key,items)
+  }
+ }
+ return [...grouped].flatMap(([key,rows])=>{
+  const event=latest.get(key);
+  if(!event||(event.kind!=='new'&&event.kind!=='add'))return [];
+  rows.sort((a,b)=>a.start.localeCompare(b.start)||a.id-b.id);
+  const firstOn=firstLessons.get(key);
+  if(!firstOn)return [];
+  const until=new Date(Date.parse(firstOn)+7*86400000).toISOString().slice(0,10);
+  if(until<=today)return [];
+  return [{ids:rows.map(r=>r.id),sub:rows[0].sub,firstOn,until}]
+ }).sort((a,b)=>a.firstOn.localeCompare(b.firstOn)||a.sub-b.sub)
+
+}
+// Corrections keep row IDs and referential links. Validation runs on the
+// complete school book, and a failed correction never reaches the write.
+function transferSubject(b     ,rows      ,dest       ){
+ const ids=new Set(rows.map(r=>r.id));
+ for(const r of rows){
+  for(const day of [...Object.keys(r.marks),...Object.keys(r.videoMarks||{})]){
+   if(!isClosed(b,r.sub,day)&&isClosed(b,dest,day))reject(422,day+'에 출결이 있지만 새 과목은 휴원일이에요. 휴원일을 확인해 주세요.')
+  }
+  if(!r.camp&&!r.once&&!r.family)r.family=studentGroup(r);
+  r.sub=dest
+ }
+ const affected=b.bookings.filter(k=>ids.has(k.id));
+ for(const k of affected)k.sub=dest;
+ for(const r of rows)if(!r.camp&&!r.withdrawn)checkRoom(b,r,r.start);
+ for(const k of affected)if(k.date>=kstDay())checkBooking(b,k)
+}
+function correctEnrollment(b     ,p       ,row    ,change                                                                                  ){
+ if(!owns(p))deny();
+ const rows=registration(b,row),ids=new Set(rows.map(r=>r.id)),oldSub=row.sub;
+ if(ambiguous(rows)||rows.some(r=>r.withdrawn||r.camp))reject(422,'같은 이름의 등록이나 퇴원 기록이 겹쳐요. 학생 구분을 먼저 확인해 주세요.');
+ const dest=change.kind==='correctSubject'?change.sub:undefined;
+ if(b.db.some(x=>x.camp&&x.camp.mode!=='keep'&&(x.sub===oldSub||x.sub===dest)&&sameLearner(x,row)&&x.camp.dates.some(d=>rows.some(r=>onDay(r,d)))))
+  reject(422,'특강에서 조정 중인 정규수업이에요. 특강 시간표에서 해당 배정을 먼저 확인해 주세요.');
+ const events=b.enrollmentEvents||[];
+ const latest=!row.once&&row.studentKey?events.findLast(e=>e.studentKey===row.studentKey&&e.sub===oldSub):undefined;
+ const enrollment=latest&&['new','add'].includes(latest.kind)?latest:undefined;
+ if(dest===undefined){
+  if(b.bookings.some(k=>ids.has(k.id))||rows.some(r=>[r.marks,r.videoMarks,r.notes,r.memoLog,r.handled].some(o=>Object.keys(o||{}).length)))
+   reject(422,'출결·보강·메모 또는 알림 처리 기록이 있어요. 기록을 보호하기 위해 잘못 등록한 수강을 삭제할 수 없어요. 과목 변경은 가능해요.');
+  b.db=b.db.filter(r=>!ids.has(r.id));
+  if(enrollment)b.enrollmentEvents=events.filter(e=>e!==enrollment)
+ }else{
+  if(!allowed(p,dest)||dest===oldSub)reject(422,'변경할 과목을 선택해 주세요.');
+  const others=b.db.filter(x=>x.sub===dest&&!x.camp&&!x.withdrawn&&!ids.has(x.id));
+  if(others.some(x=>sameLearner(x,row)&&!x.once&&!row.once&&rows.some(r=>r.start<(x.end||'9999')&&x.start<(r.end||'9999'))))
+   reject(422,'이 학생은 이미 해당 과목에 등록되어 있어요. 기존 수강 과목을 확인해 주세요.');
+  if(others.some(x=>x.name===row.name&&(x.tag||'')===(row.tag||'')&&!sameLearner(x,row)&&currentRegistration(x,kstDay())))
+   reject(422,'같은 이름의 학생이 있어요. 학생 구분 표시를 먼저 입력해 주세요.');
+  transferSubject(b,rows,dest);
+  if(enrollment)enrollment.sub=dest
+ }
+ return b
+}
+function manageStudent(b     ,p       ,id       ,change                              ){
+ if(change.kind==='erasePast'){
+  if(!owns(p))deny();
+  const item=b.pastCourses?.find(x=>x.key===change.key&&x.rows.some(r=>r.id===id));
+  if(!item)conflict();
+  if(item.kept&&b.db.some(r=>r.withdrawn&&item.rows.some(a=>a.id===r.id&&a.sub===r.sub&&sameRegistration(a,r))))
+    reject(422,'남은 보강을 완료한 후 보관 기록을 삭제할 수 있어요.');
+  b.pastCourses=b.pastCourses .filter(x=>x.key!==item.key);
+  return b
+ }
+ const row=b.db.find(r=>r.id===id);
+ if(!row)conflict();
+ if(row.camp||!allowed(p,row.sub))deny();
+ if(change.kind==='finish'){
+  if(!row.withdrawn||row.marks[change.from]!=='x')invalid();
+  const k=b.bookings.find(k=>k.id===id&&k.from===change.from);
+  if(isClosed(b,row.sub,change.waive?change.from:k?.date||change.from))reject(422,'휴원일에는 보강을 완료할 수 없어요. 휴원 설정과 예약을 확인해 주세요.');
+  if(!change.waive)checkCompletion(change.from,k,kstDay());
+  const saved=b.pastCourses?.slice().reverse().find(x=>x.kept&&x.sub===row.sub&&x.rows.some(a=>a.id===row.id&&a.marks[change.from]==='x'&&sameRegistration(a,row)));
+  if(saved){
+   saved.rows.find(a=>a.id===id) .marks[change.from]=change.waive?'n':'o';
+   saved.bookings=saved.bookings.filter(a=>a.id!==id||a.from!==change.from);
+   if(k&&!change.waive)saved.bookings.push({...k})
+  }
+  delete row.marks[change.from];
+  delete row.special[change.from];
+  b.bookings=b.bookings.filter(k=>k.id!==id||k.from!==change.from);
+  if(!Object.keys(row.marks).length)b.db=b.db.filter(r=>r.id!==id);
+  return b
+ }
+ if(row.withdrawn)invalid();
+ if(['correctSubject','removeEnrollment','withdraw','rename','endWeekday'].includes(change.kind))captureOriginal(b,row.sub);
+ if(change.kind==='correctSubject'||change.kind==='removeEnrollment')return correctEnrollment(b,p,row,change);
+ if(change.kind==='endWeekday'){
+  if(!owns(p)&&p.role!=='teacher')deny();
+  if(!onDay(row,change.from))reject(422,'선택한 날짜에 등록된 수업이 없어요.');
+  if(Object.keys(row.marks).some(d=>d>=change.from)||b.bookings.some(k=>k.id===id&&k.from>=change.from))
+   reject(422,'이 날짜 이후에 출결이나 보강 기록이 있어요. 기록이 없는 날짜를 선택해 주세요.');
+  endRegular(row,change.from);
+  return b
+ }
+ if(change.kind==='countDay'){
+  if(!owns(p))deny();
+  for(const r of related(b,row))if(r.sub===row.sub)r.countDay=change.day;
+  return b
+ }
+ if(change.kind==='link'||change.kind==='separate'||change.kind==='unseparate'){
+  if(!owns(p))deny();
+  const other=b.db.find(r=>r.id===change.other);
+  const kst=kstDay();
+  if(!other||other.camp||other.id===row.id||!enrolled(other,kst)||!enrolled(row,kst)||other.name!==row.name)invalid();
+  if(!allowed(p,other.sub))deny();
+  const left=related(b,row),right=related(b,other);
+  if(left.includes(other)||right.includes(row))conflict();
+  const pairs=b.separateStudents||[];
+  const prior=pairs.findIndex(([a,c])=>a===row.studentKey&&c===other.studentKey||c===row.studentKey&&a===other.studentKey);
+  if(change.kind==='unseparate'){
+   if(prior<0)conflict();
+   pairs.splice(prior,1);
+   if(!pairs.length)delete b.separateStudents;
+   return b
+  }
+  if(prior>=0)reject(422,'이미 동명이인으로 구분한 두 등록입니다. 학생별 수강 관리에서 구분을 먼저 해제해 주세요.');
+  if(ambiguous(registration(b,row))||ambiguous(registration(b,other)))
+   reject(422,'한 과목에 같은 요일의 등록이 겹칩니다. 수업 일정을 먼저 확인해 주세요.');
+  if(change.kind==='separate'){
+   // Only the two confirmed identities are distinct. New namesakes need a new decision.
+   const a=row.studentKey||uuid(),c=other.studentKey||uuid();
+   if(!row.studentKey)for(const r of left)linkSeatIdentity(b,r,a);
+   if(!other.studentKey)for(const r of right)linkSeatIdentity(b,r,c);
+   (b.separateStudents??=[]).push(a<c?[a,c]:[c,a]);
+   return b
+  }
+  if(left.some(x=>enrolled(x,kst)&&right.some(y=>enrolled(y,kst)&&y.sub===x.sub)))reject(422,'두 등록에 같은 과목이 있어요. 학생을 다시 확인해 주세요.');
+  const studentKey=row.studentKey||other.studentKey||uuid();
+  const former=new Set([...left,...right].map(r=>r.studentKey).filter(Boolean));
+  // If a third class is linked later, keep the existing distinctions and camp lessons.
+  if(pairs.length&&former.size>1){
+   const seen=new Set        (),remapped                  =[];
+   for(const [a,c] of pairs){
+    const x=former.has(a)?studentKey:a,y=former.has(c)?studentKey:c;
+    const pair                =x<y?[x,y]:[y,x],token=pair.join('/');
+    if(x!==y&&!seen.has(token)){seen.add(token);remapped.push(pair)}
+   }
+   b.separateStudents=remapped
+  }
+  for(const r of b.db)if(r.camp&&r.studentKey&&former.has(r.studentKey))linkSeatIdentity(b,r,studentKey);
+  for(const event of b.enrollmentEvents||[])if(event.studentKey&&former.has(event.studentKey))event.studentKey=studentKey;
+  // Link identities without changing the counting period for any course.
+  for(const r of [...left,...right])linkSeatIdentity(b,r,studentKey);
+  return b
+ }
+
+ const candidates=registration(b,row);
+ const ids=new Set(candidates.map(r=>r.id));
+ if(change.kind==='rename'){
+  if(ambiguous(candidates))reject(422,'겹치는 동명이인 등록이 있어요. 시간표를 먼저 확인해 주세요.');
+  const tag=change.tag===undefined?row.tag:change.tag||undefined;
+  if((change.name!==row.name||tag!==row.tag)&&b.db.some(r=>r.sub===row.sub&&r.name===change.name&&(r.tag||undefined)===tag&&!ids.has(r.id)&&!r.withdrawn&&(!r.end||r.end>kstDay())&&(!r.studentKey||r.studentKey!==row.studentKey)))reject(422,'같은 이름과 구분 표시가 있어요. 다른 구분 표시를 입력해 주세요.');
+  for(const x of b.db)if(x.camp&&x.sub===row.sub&&sameLearner(row,x))ids.add(x.id);
+  for(const r of b.db.filter(x=>ids.has(x.id))){
+   if(!r.once&&!r.family)r.family=studentGroup(r);
+   r.name=change.name;if(tag)r.tag=tag;else delete r.tag
+  }
+  for(const k of b.bookings)if(ids.has(k.id))k.name=change.name;
+ }else{
+  if(ambiguous(candidates))reject(422,'겹치는 동명이인 등록이 있어요. 시간표를 먼저 확인해 주세요.');
+  const kst=kstDay();
+  if(candidates.some(r=>enrolled(r,kst))){
+   const remain=related(b,row).some(r=>!ids.has(r.id)&&enrolled(r,kst));
+   const uncertain=b.db.some(r=>r.name===row.name&&(r.tag||undefined)===(row.tag||undefined)&&!ids.has(r.id)&&enrolled(r,kst)&&(!row.studentKey||!r.studentKey));
+   logEnrollment(b,row,remain?'drop':uncertain?'review':'exit')
+  }
+  if(!owns(p)&&!change.keep&&candidates.some(r=>Object.values(r.marks).includes('x')))deny();
+  (b.pastCourses??=[]).push(pastCourse.parse({key:uuid(),sub:row.sub,title:b.settings[row.sub].name,day:kst,kept:change.keep,
+    rows:candidates,bookings:b.bookings.filter(k=>ids.has(k.id))}));
+  const retained=new Map            ();
+  if(change.keep)for(const r of candidates){
+   const marks=Object.fromEntries(Object.entries(r.marks).filter(([,v])=>v==='x'));
+   const dates=Object.keys(marks).sort();
+   if(!dates.length)continue;
+   retained.set(r.id,{
+    id:r.id,name:r.name,tag:r.tag,sub:r.sub,w:r.w,start:dates[0],end:null,duration:r.duration,
+    times:{[dates[0]]:at(r,dates[0])},special:Object.fromEntries(dates.slice(1).map(d=>[d,at(r,d)])),marks,
+    once:r.once, family:r.family||studentGroup(r),studentKey:r.studentKey,countDay:r.countDay,withdrawn:true
+   })
+  }
+  b.db=b.db.flatMap(r=>ids.has(r.id)?(retained.has(r.id)?[retained.get(r.id) ]:[]):[r]);
+  b.bookings=b.bookings.filter(k=>!ids.has(k.id)||retained.get(k.id)?.marks[k.from]==='x')
+ }
+ return b
+}
+
+const offsetDay=(d       ,n       )=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
+const weekday=(d       )=>new Date(d).getUTCDay();
+const nextWeekday=(d       ,w       )=>offsetDay(d,(w+7-weekday(d))%7);
+const memoVideoPositions=new Set(['0:540','0:687','2:213','2:387','2:687','2:754','4:213','4:387','4:540','4:687','6:213','6:387','6:542','6:687','6:754','8:213','8:390','8:687']);
+function lessonRules(r    )                           {
+ const source=r.source?.cells?.find(c=>memoVideoPositions.has(c.c+':'+c.y));
+ return r.alerts??(source?[{id:'video',kind:'video',start:(source.h+12)*60,offset:-5,text:'화상수업 준비해 주세요.',sound:true}]:[])
+}
+function videoOn(r    ,a                                   ,d       ){
+ const base=offsetDay(d,-(a.move||0));
+ return a.kind==='video'&&a.start!=null&&weekday(d)!==6&&r.start<=base&&r.w===weekday(base)&&(a.independent||!r.end||base<r.end)&&(!a.date||a.date===d)&&(!a.from||a.from<=d)&&(!a.until||d<a.until)&&!a.skip?.includes(d)
+}
+// A rule can be anchored on another weekday without creating a classroom enrollment.
+                                                  
+function videoWindow(r    ,a          ){
+ const move=a.move??0,min=[offsetDay(r.start,move),a.from||'',a.date||''].sort().at(-1) ;
+ const end=[r.end&&!a.independent?offsetDay(r.end,move):'9999',a.until||'9999',a.date?offsetDay(a.date,1):'9999'].sort()[0];
+ return {min,end,w:(r.w+move+7)%7};
+}
+function overlappingVideo(r    ,a          ,x    ,y          ){
+ if(y.kind!=='video'||y.start!==a.start||a.start==null)return '';
+ const left=videoWindow(r,a),right=videoWindow(x,y);
+ if(left.w!==right.w)return '';
+ const end=left.end<right.end?left.end:right.end;
+ let day=nextWeekday(left.min>right.min?left.min:right.min,left.w);
+ const skipped=new Set([...(a.skip||[]),...(y.skip||[])]);
+ while(day<end&&skipped.has(day))day=offsetDay(day,7);
+ return day<end&&videoOn(r,a,day)&&videoOn(x,y,day)?day:''
+}
+// Keep the original video window on its existing row. Dates, references and historical marks stay stable.
+function endRegular(r    ,end       ){
+ protectLater(r,end);
+ const rules=lessonRules(r);
+ if(rules.some(a=>a.kind==='video'&&!a.independent)){
+  r.alerts=rules.map(a=>{
+   if(a.kind!=='video'||a.independent)return a;
+   if(a.date&&!videoOn(r,a,a.date))return a;
+   const until=r.end&&!a.date?videoWindow(r,a).end:a.until;
+   return {...a,independent:true,...(until?{until}:{})}
+  })
+ }
+ r.end=end
+}
+function isClosed(b     ,sub       ,d       ){
+ return (b.closures||[]).some(c=>c.start<=d&&d<=c.end&&(c.sub===undefined||c.sub===sub))||
+  (!!holidayBaseline[+d.slice(0,4)]?.some(([md])=>d.slice(5)===md)||!!cachedDays.get(b.settings)?.has(d))&&!b.holidayOpenDays?.includes(d)
+}
+function started(d       ,t       ){
+ const today=kstDay();
+ return d<today||d===today&&t<Math.floor((Date.now()+9*3600000)/60000)%1440
+}
+function validateVideo(b     ,r    ,rule          ,d       ){
+ if(weekday(d)===6)reject(422,'토요일에는 화상수업을 배정하지 않아요.');
+ if(rule.start==null||started(d,rule.start))reject(422,'아직 시작하지 않은 날짜와 시간을 선택해 주세요.');
+ if(rule.start+rule.offset<0||rule.start+rule.offset>=1440)reject(422,'같은 날에 알림을 받을 수 있는 시각을 선택해 주세요.');
+ if(isClosed(b,r.sub,d))reject(422,'선택한 날은 휴원일이에요. 다른 날짜를 골라 주세요.');
+ if(!videoOn(r,rule,d))reject(422,'배정할 수 있는 수업 날짜를 다시 확인해 주세요.');
+ let collision='';
+ for(const x of b.db){
+  if(x.withdrawn)continue;
+  for(const other of lessonRules(x)){
+   if(x===r&&other===rule)continue;
+   const overlap=overlappingVideo(r,rule,x,other);
+   if(overlap&&(!collision||overlap<collision))collision=overlap
+  }
+ }
+ if(collision)reject(422,collision+' 이 시간에 이미 배정된 화상수업이 있어요. 다른 시간을 골라 주세요.');
+ for(const k of b.bookings){
+  if(k.start>rule.start||rule.start>=k.start+k.length||!videoOn(r,rule,k.date))continue;
+  const owner=b.db.find(x=>x.id===k.id);
+  if(owner&&sameLearner(owner,r))reject(422,k.date+' 이 학생의 보강과 화상수업 시간이 겹쳐요. 다른 시간을 골라 주세요.')
+ }
+}
+// A date-only attendance mark must not transfer to a new lesson after a cancellation.
+// Preserve it on time edits and when another occurrence on that day still exists.
+function reconcileVideoMarks(r    ,previous            ){
+ if(!r.videoMarks)return;
+ for(const d of Object.keys(r.videoMarks)){
+  if(d<kstDay())continue;
+  const had=previous.some(a=>videoOn(r,a,d)),has=lessonRules(r).some(a=>videoOn(r,a,d));
+  if(had!==has)delete r.videoMarks[d]
+ }
+ if(!Object.keys(r.videoMarks).length)delete r.videoMarks
+}
+function guardAlarmChanges(b     ,r    ,previous            ){
+ const timing=(a          )=>[a.kind,a.start,a.move||0,a.date||'',a.from,a.until,a.skip,a.independent];
+ for(const a of lessonRules(r)){
+  if(a.kind!=='video')continue;
+  const old=previous.find(o=>o.id===a.id);
+  if(old&&eq(timing(old),timing(a)))continue;
+  if(old?.kind==='video')reject(422,'기존 화상수업의 시간 변경은 화상수업 시간표에서 해 주세요.');
+  const win=videoWindow(r,a);
+  let d=a.date||nextWeekday(win.min>kstDay()?win.min:kstDay(),win.w);
+  if(!a.date){
+   while(a.skip?.includes(d))d=offsetDay(d,7);
+   a.from=d
+  }
+  validateVideo(b,r,a,d)
+ }
+ if(previous.some(old=>old.kind==='video'&&!lessonRules(r).some(a=>a.kind==='video'&&a.id===old.id)))
+  reject(422,'화상수업을 취소하려면 화상수업 시간표에서 학생 이름을 눌러 주세요.');
+ reconcileVideoMarks(r,previous)
+}
+function assignVideo(b     ,p       ,id       ,day       ,time       ,repeat        ){
+ const target=b.db.find(r=>r.id===id);
+ if(!target||target.camp||!allowed(p,target.sub)||!(owns(p)||p.role==='teacher'&&target.sub===0))deny();
+ if(weekday(day)===6)reject(422,'토요일에는 화상수업을 배정하지 않아요.');
+ const today=kstDay();
+ if(time<5)reject(422,'화상수업 시작 시각은 오전 12시 5분 이후로 선택해 주세요.');
+ if(!enrolled(target,today))reject(422,'현재 수강 중인 학생의 정규 수업을 선택해 주세요.');
+ const group=registration(b,target).filter(r=>enrolled(r,today));
+ if(ambiguous(group))reject(422,'같은 요일에 등록이 겹쳐요. 학생 구분을 먼저 확인해 주세요.');
+ if(!group.some(r=>r.start<=day&&(!r.end||r.end>day)))reject(422,'학생의 수강 기간 안에서 날짜를 선택해 주세요.');
+ const anchors=group.flatMap(r=>{
+  const forward=nextWeekday(day,r.w),other=forward===day?[forward]:[offsetDay(forward,-7),forward];
+  return other.filter(d=>onDay(r,d)).map(d=>({r,d,move:(Date.parse(day)-Date.parse(d))/86400000}))
+ }).sort((a,b)=>{
+  if(repeat){
+   const endA=a.r.end?offsetDay(a.r.end,a.move):'9999',endB=b.r.end?offsetDay(b.r.end,b.move):'9999';
+   if(endA!==endB)return endB.localeCompare(endA)
+  }
+  return Math.abs(a.move)-Math.abs(b.move)||a.r.id-b.r.id;
+ });
+ const choice=anchors[0];
+ if(!choice)reject(422,'배정할 날짜에 연결할 정규 수업을 찾지 못했어요.');
+ const {r,move}=choice;
+ const rule          ={id:'v-'+uuid(),kind:'video',start:time,offset:-5,text:'화상수업 준비해 주세요.',sound:true,
+  ...(move?{move}:{}),...(repeat?{from:day}:{date:day})};
+ validateVideo(b,r,rule,day);
+ const rules=lessonRules(r);
+ if(rules.length>=200)reject(422,'이 학생의 알림 한도에 도달했어요. 기존 알림을 확인해 주세요.');
+ r.alerts=[...rules,rule];
+ reconcileVideoMarks(r,rules);
+}
+function editVideo(b     ,p       ,id       ,ruleId       ,day       ,repeat        ,c                                ){
+ const r=b.db.find(r=>r.id===id);
+ if(!r||r.camp||!allowed(p,r.sub)||!(owns(p)||p.role==='teacher'&&r.sub===0))deny();
+ if(r.withdrawn)reject(422,'이미 종료된 등록이에요.');
+ const previous=lessonRules(r),rules=previous.slice(),index=rules.findIndex(a=>a.id===ruleId&&videoOn(r,a,day));
+ if(index<0)reject(422,'선택한 날짜의 화상수업이 더 이상 없어요. 시간표를 다시 확인해 주세요.');
+ const source=rules[index];
+ if(started(day,source.start??0))reject(422,'이미 시작한 화상수업은 변경하거나 취소할 수 없어요.');
+ const recurring=!source.date&&!r.once;
+ if(repeat&&!recurring)reject(422,'한 번만 잡힌 화상수업이에요.');
+ if(c.kind==='time'){
+  if(weekday(day)===6)reject(422,'토요일에는 화상수업을 배정하지 않아요.');
+  if(c.time===source.start)reject(422,'현재와 다른 시작 시간을 입력해 주세요.');
+  const {date:_date,from:_from,until,skip,...base}=source;
+  const updated          ={...base,id:'v-'+uuid(),start:c.time,...(repeat?{from:day,...(until?{until}:{}),...(skip?.length?{skip}:{})}:{date:day})};
+  rules.push(updated);
+ }
+ if(!recurring)rules.splice(index,1);
+ else if(repeat){
+  if(videoWindow(r,source).min>=day)rules.splice(index,1);
+  else rules[index]={...source,until:day}
+ }
+ else{
+  const skip=[...new Set([...(source.skip||[]),day])].sort();
+  if(skip.length>200)reject(422,'이 반복 수업의 개별 변경 한도에 도달했어요.');
+  rules[index]={...source,skip}
+ }
+ if(rules.length>200)reject(422,'이 학생의 알림 한도에 도달했어요.');
+ r.alerts=rules;
+ if(c.kind==='time')validateVideo(b,r,rules.at(-1) ,day);
+ reconcileVideoMarks(r,previous);
+}
+
+// A registration may specify only the weekday and a room in that day's
+// published layout. Resolve all IDs and student tokens on the server.
+                                                            
+function defaultRooms(sub       ,w       ){
+ const count=sub===0?2:1;
+ return Array.from({length:count},(_,i)=>({key:'default_'+sub+'_'+w+'_'+i,name:(i+1)+'교실',tone:i,limit:0}))
+}
+function publishedRoomLayout(b     ,r    ){
+ const when=r.start<kstDay()?kstDay():r.start;
+ const plan=b.roomPlans?.filter(p=>p.sub===r.sub&&!p.once&&!p.draft&&p.from<=when).sort((a,b)=>b.from.localeCompare(a.from))[0];
+ const rooms=plan?.days.find(d=>d.w===r.w)?.rooms??defaultRooms(r.sub,r.w);
+ return {when,plan,rooms}
+}
+function checkUnspecifiedRooms(b     ,added      ){
+ for(const r of added){
+  if(r.once||r.camp||r.withdrawn)continue;
+  const {plan,rooms}=publishedRoomLayout(b,r);
+  if(!plan||rooms.length===1)continue;
+  const prior=plan.days.find(d=>d.w===r.w)?.seats.find(([n,,token])=>n===r.id&&token===roomToken(r));
+  if(prior&&rooms.some(x=>x.key===prior[1]))continue;
+  reject(409,'교실 배정 선택이 빠졌어요. 출석부를 새로고침한 뒤 새 요일의 교실을 선택해 주세요.')
+ }
+}
+function enrollRooms(b     ,added      ,choices             ){
+ if(!added.length){if(choices.length)invalid();return}
+ const sub=added[0].sub;
+ if(added.some(r=>r.once||r.sub!==sub||r.camp)||new Set(choices.map(x=>x.w)).size!==choices.length||
+    new Set(added.map(r=>r.w)).size!==added.length)invalid();
+ const all=b.roomPlans||[];
+ const layout=(r    )=>publishedRoomLayout(b,r);
+ // An unknown classroom is never inferred. Even a day with zero rooms must
+ // explicitly acknowledge deferral; a single available room is automatic.
+ for(const r of added)if(layout(r).rooms.length!==1&&!choices.some(c=>c.w===r.w))
+  reject(422,'새로 추가한 요일의 교실을 선택해 주세요.');
+ const work=choices.map(c=>{
+  const rows=added.filter(x=>x.w===c.w);
+  if(rows.length!==1)invalid();
+  const r=rows[0];
+  const {when,plan,rooms}=layout(r);
+  if(c.version!==plan?.version||rooms.length===1||(c.room!==null&&!rooms.some(v=>v.key===c.room)))
+    reject(409,'교실 배치가 바뀌었어요. 최신 시간표에서 등록할 교실을 다시 선택해 주세요.');
+  return {r,when,plan,room:c.room,automatic:false}
+ });
+ // Store single-room assignments when a layout exists, so adding another
+ // room later doesn't turn an already known seat into an unassigned one.
+ for(const r of added){
+  const {when,plan,rooms}=layout(r);
+  if(rooms.length===1)work.push({r,when,plan,room:rooms[0].key,automatic:true})
+ }
+ const initial=work.filter(x=>!x.plan&&!x.automatic&&x.room!==null);
+ let baseline                        ;
+ if(initial.length){
+  // Before the first saved layout, English uses the original left and
+  // right columns. Keep those seats when materializing an explicit choice.
+  const from=kstDay();
+  const days=[1,2,3,4,5,6,0].map(w=>{
+   const rooms=defaultRooms(sub,w),seats                                       =[];
+   for(const row of b.db){
+    if(row.sub!==sub||row.w!==w||row.once||row.camp||row.withdrawn||!row.source)continue;
+    const cell=row.source.cells[0]||row.source;
+    seats.push([row.id,rooms[cell.c%rooms.length].key,roomToken(row)])
+   }
+   return {w,rooms,seats}
+  });
+  baseline={sub,from,draft:false,once:false,version:uuid(),days,moves:[]}
+ }
+ const touched=new Set               ();
+ function put(p              ,r    ,room       ){
+  // A recycled numeric ID must never inherit another registration's seat.
+  for(const d of p.days)d.seats=d.seats.filter(([n])=>n!==r.id);
+  p.days.find(d=>d.w===r.w) .seats.push([r.id,room,roomToken(r)]);
+  if(p!==baseline)touched.add(p)
+ }
+ for(const {r,when,plan,room} of work){
+  if(!room)continue;
+  const p=plan||baseline;
+  if(p)put(p,r,room);
+  // A previously scheduled future layout must not silently lose a new seat.
+  // Carry it forward only when the exact room key still exists; never replace
+  // a valid deliberate future assignment or guess a different classroom.
+  for(const later of all){
+   if(later.sub!==sub||later.draft||later.once||later.from<=when||!onDay(r,nextWeekday(later.from,r.w)))continue;
+   const col=later.days.find(d=>d.w===r.w) ;
+   if(col.seats.some(([id,key,token])=>id===r.id&&token===roomToken(r)&&col.rooms.some(c=>c.key===key)))continue;
+   if(col.rooms.some(c=>c.key===room))put(later,r,room)
+  }
+ }
+ for(const p of touched)p.version=uuid();
+ if(baseline){
+  // A draft created before the first explicit assignment must not be
+  // silently rebased: that would allow it to overwrite the new seats.
+  all.push(baseline)
+ }
+ if(baseline||touched.size){
+  classroomHistory.parse(all);
+  b.roomPlans=all
+ }
+}
+
+// Linking subject registrations can change a legacy row's student key.
+function linkSeatIdentity(b     ,r    ,studentKey       ){
+ if(r.studentKey===studentKey)return;
+ const prior=roomToken(r);
+ r.studentKey=studentKey;
+ const current=roomToken(r);
+ for(const p of b.roomPlans||[])if(p.sub===r.sub){
+  for(const d of p.days)for(const a of d.seats)if(a[0]===r.id&&a[2]===prior)a[2]=current;
+  for(const m of p.moves)if(m.id===r.id&&m.token===prior)m.token=current
+ }
+}
+function roomToken(r    ){return (r.studentKey||'local')+'_'+r.w+'_'+r.id}
+function applyClassrooms(b     ,p       ,c                                 ){
+ if(!owns(p))deny();
+ const sub='sub' in c?c.sub:c.plan.sub;
+ if(!allowed(p,sub)||!b.settings[sub])deny();
+ if(c.mode==='pin'){
+  if(b.originals?.some(a=>a.sub===sub))conflict();
+  captureOriginal(b,sub);
+  if(!b.originals?.some(a=>a.sub===sub))reject(422,'먼저 정규 수업을 등록해 주세요.');
+  return
+ }
+ const all=b.roomPlans||[];
+ const keep=all.filter(a=>a.sub!==sub||!a.draft);
+ if(c.mode==='discard'){b.roomPlans=keep;return}
+ const plan=c.plan;
+ if(!plan.draft)invalid();
+ const from=plan.from;
+ if(from<kstDay())reject(422,'적용 시작일을 오늘 또는 이후로 지정해 주세요.');
+ const prev=keep.filter(a=>a.sub===sub&&(a.once?plan.once&&a.from===from:a.from<=from))
+  .sort((a,b)=>b.from.localeCompare(a.from)||Number(b.once)-Number(a.once))[0];
+ if(prev?.version!==plan.base)reject(409,'기준 배치가 바뀌었어요. 최신 배치를 확인해 주세요.');
+ const byId=new Map(b.db.map(r=>[r.id,r]));
+ const moves=new Map(plan.moves.map(x=>[x.id,x]));
+ function find(n       ,token       ,retainFuture=false){
+  const r=byId.get(n);
+  if(!r||r.sub!==sub||r.once||r.camp||r.withdrawn||roomToken(r)!==token||!onDay(r,nextWeekday(retainFuture&&!plan.once&&r.start>from?r.start:from,r.w)))
+   reject(409,'수업 정보가 바뀌었어요. 변경된 시간표로 다시 열어 주세요.');
+  return r
+ }
+ for(const d of plan.days)for(const [n,,token] of d.seats){
+  const r=find(n,token,!moves.has(n));
+  if((moves.get(n)?.w??r.w)!==d.w)invalid()
+ }
+ const changes=plan.moves.map(m=>{
+  const r=find(m.id,m.token),start=nextWeekday(from,r.w),dest=nextWeekday(from,m.w);
+  const was=plan.once?at(r,start):at({...r,special:{}},start);
+  if(r.provisional||r.duration!==m.length||was!==m.was||m.time+r.duration>1440)
+   reject(422,'기존 수업 시간과 수업 길이를 확인해 주세요.');
+  if(plan.once&&(m.w!==r.w||start!==from))invalid();
+  if(r.end&&r.end<=dest)reject(422,'종료된 수업은 이동할 수 없어요.');
+  return {m,r,start,dest}
+ });
+ captureOriginal(b,sub);
+ if(!b.originals?.some(a=>a.sub===sub))captureOriginal(b,sub,from);
+ if(c.mode==='draft'){
+  b.roomPlans=classroomHistory.parse([...keep,{...plan,version:uuid()}]);
+  return
+ }
+ // Validate all source records before mutating the transaction-local book.
+ const replacements=new Map            ();
+ let free=b.db.reduce((n,x)=>Math.max(n,x.id),0);
+ for(const {r,m,start,dest} of changes){
+  const affected=(d       )=>plan.once?d===from:d>=start;
+  if(Object.keys(r.marks).some(affected))reject(422,r.name+' 학생의 출결 기록이 있어요. 기록 이후로 적용일을 변경해 주세요.');
+  if(!plan.once&&(Object.keys(r.special).some(affected)||Object.keys(r.times).some(d=>d>start)))
+   reject(422,r.name+' 학생의 별도 시간 변경이 있어요. 기존 일정을 확인해 주세요.');
+  if(plan.once){
+   if(isClosed(b,sub,from)||campOverride(b,r,from))reject(422,'휴원 또는 특강 일정과 겹쳐요.');
+   r.special[from]=m.time;continue
+  }
+  if(m.w===r.w){r.times[start]=m.time;continue}
+  if(Object.keys(r.notes||{}).some(affected)||Object.keys(r.memoLog||{}).some(affected)||
+    r.alerts?.some(x=>x.kind!=='video'&&x.date&&affected(x.date)))
+   reject(422,r.name+' 학생에게 지정된 메모나 개별 알림이 있어요. 해당 날짜를 먼저 확인해 주세요.');
+  const fresh    ={id:++free,name:r.name,sub,w:m.w,start:dest,end:r.end??null,duration:r.duration,once:false,
+   times:{[dest]:m.time},special:{},marks:{},family:studentGroup(r)};
+  for(const f of ['tag','studentKey','countDay','tint']         )if(r[f]!==undefined)Object.assign(fresh,{[f]:r[f]});
+  const rules=r.alerts?.filter(x=>x.kind!=='video'&&!x.date);
+  if(rules?.length)fresh.alerts=rules;
+  endRegular(r,start);replacements.set(r.id,fresh)
+ }
+ if(free>2147483647||b.db.length+replacements.size>10000)reject(422,'수업 수를 확인해 주세요.');
+ for(const x of replacements.values()){
+  if(b.db.some(r=>!r.camp&&!r.once&&!r.withdrawn&&r.w===x.w&&r.sub===sub&&sameLearner(r,x)&&
+   (!x.end||r.start<x.end)&&(!r.end||r.end>x.start)&&onDay(r,nextWeekday(r.start>x.start?r.start:x.start,r.w))))
+    reject(422,x.name+' 학생의 같은 요일 정규 수업이 이미 있어요.');
+  protectVideoAttendance(b,x);b.db.push(x)
+ }
+ for(const {r,dest} of changes)checkRoom(b,replacements.get(r.id)||r,dest,true,plan.once);
+ for(const d of plan.days)for(const seat of d.seats){
+  const fresh=replacements.get(seat[0]);
+  if(fresh){seat[0]=fresh.id;seat[2]=roomToken(fresh)}
+ }
+ const saved={...plan,draft:false,moves:[],version:uuid()};
+ delete saved.base;
+ const others=all.filter(a=>a.sub!==sub||(a.draft?(!plan.version||a.version!==plan.version):a.once!==plan.once||a.from!==from));
+ b.roomPlans=classroomHistory.parse([...others,saved])
+}
+
+function changeMemoSchedule(b     ,p       ,id       ,c                             ,today       ){
+ const target=b.db.find(r=>r.id===id);
+ if(!target||target.camp||!allowed(p,target.sub)||!['teacher','director'].includes(p.role))deny();
+ if(target.withdrawn||c.from<today)reject(422,'오늘 이후의 수업을 선택해 주세요.');
+ const group=registration(b,target).filter(r=>!r.withdrawn);
+ const details={name:target.name,tag:target.tag,sub:target.sub};
+ if(c.kind==='video'){
+  if(!owns(p)&&target.sub!==0)reject(422,'화상수업은 화상수업 담당 선생님이나 원장님이 변경할 수 있어요.');
+  if(weekday(c.to)===6)reject(422,'토요일에는 화상수업을 배정하지 않아요.');
+  if(c.to<today)reject(422,'변경할 날짜는 오늘 이후로 선택해 주세요.');
+  const matches=group.flatMap(r=>lessonRules(r).filter(a=>videoOn(r,a,c.from)&&(!c.ruleId||r.id===id&&a.id===c.ruleId)).map(a=>({r,a})));
+  if(matches.length!==1)reject(422,matches.length?'그날 화상수업이 여러 건이에요. 화상수업 시간표에서 변경할 수업을 선택해 주세요.':'선택한 날짜에 화상수업이 없어요. 기존 화상수업 날짜를 확인해 주세요.');
+  const {r,a}=matches[0],move=Math.round((Date.parse(c.to)-Date.parse(c.from))/86400000)+(a.move||0);
+  if(started(c.from,a.start ))reject(422,'이미 시작한 화상수업은 변경할 수 없어요.');
+  if(Math.abs(move)>6)reject(422,'기존 수업 날짜에서 6일 이내의 새 날짜를 선택해 주세요.');
+  if(c.repeat&&(a.date||r.once))reject(422,'한 번만 등록된 화상수업이에요. 반복 수업을 바꾸려면 정기 수업 날짜를 골라 주세요.');
+  if(c.to===c.from&&a.start===c.time)reject(422,'기존 화상수업과 요일·시간이 같아요.');
+  const previous=lessonRules(r),list=previous.slice(),index=list.findIndex(x=>x.id===a.id);
+  if(a.date)list.splice(index,1);
+  else if(c.repeat){
+   if(videoWindow(r,a).min>=c.from)list.splice(index,1);
+   else list[index]={...a,until:c.from}
+  }
+  else list[index]={...a,skip:[...new Set([...(a.skip||[]),c.from])]};
+  const {date:_date,from:_from,until:_until,skip:_skip,...ruleBase}=a;
+  const delta=Math.round((Date.parse(c.to)-Date.parse(c.from))/86400000);
+  const skip=(a.skip||[]).filter(d=>d>=c.from).map(d=>offsetDay(d,delta));
+  // The exclusive end is in occurrence dates, just like the exceptions.
+  // Shift the boundary by the same amount to avoid adding an extra week.
+  const until=c.repeat&&a.until?offsetDay(a.until,delta):undefined;
+  list.push({...ruleBase,id:'v-'+uuid(),start:c.time,move,...(c.repeat?{from:c.to,...(until?{until}:{}),...(skip.length?{skip}:{})}:{date:c.to})});
+  r.alerts=row.shape.alerts.parse(list);
+  validateVideo(b,r,r.alerts .at(-1) ,c.to);
+  reconcileVideoMarks(r,previous);
+  return {...details,kind:c.kind,from:c.from,to:c.to,beforeTime:a.start,afterTime:c.time,repeat:c.repeat,...(until?{until}:{})}
+ }
+ if(target.once||!enrolled(target,today))reject(422,'현재 등록 중인 정규 수업을 선택해 주세요.');
+ if(new Set(c.days).size!==c.days.length)invalid();
+ const active=group.filter(r=>!r.once&&onDay(r,nextWeekday(c.from,r.w)));
+ if(!active.length||ambiguous(group))reject(422,'이 학생의 정규 수업이나 동명이인 등록을 먼저 확인해 주세요.');
+ const added=c.days.filter(w=>!active.some(r=>r.w===w)),removed=active.filter(r=>!c.days.includes(r.w));
+ if(c.allTime&&c.time===undefined)invalid();
+ for(const r of removed){
+  const end=nextWeekday(c.from,r.w);
+  if(Object.keys(r.marks).some(d=>d>=end)||Object.keys(r.special).some(d=>d>=end))
+   reject(422,'종료할 요일에 출결이나 변경 시간이 남아 있어요. 해당 기록을 먼저 확인해 주세요.');
+ }
+ const regular=(r    ,d       )=>r.times[Object.keys(r.times).filter(x=>x<=d).sort().at(-1)??''];
+ const before=active.map(r=>({w:r.w,time:regular(r,nextWeekday(c.from,r.w)),duration:r.duration})).sort((a,b)=>(a.w+6)%7-(b.w+6)%7);
+ if(before.some(x=>!Number.isInteger(x.time)))reject(422,'기존 등원 시간이 비어 있어요. 시간표에서 먼저 확인해 주세요.');
+ const existing=c.allTime?active.filter(r=>c.days.includes(r.w)&&regular(r,nextWeekday(c.from,r.w))!==c.time):[];
+ if(!added.length&&!removed.length&&!existing.length)reject(422,'기존 정규 수업 요일과 시간이 같아요.');
+ for(const r of existing){
+  const start=nextWeekday(c.from,r.w);
+  if(Object.keys(r.marks).some(d=>d>=start))reject(422,'변경할 요일에 이미 출결을 기록했어요. 마지막 기록 다음 날부터 적용해 주세요.');
+  if(Object.keys(r.times).some(d=>d>start))reject(422,'변경할 요일에 이미 예약된 등원 시간 변경이 있어요. 적용 날짜를 확인해 주세요.');
+ }
+ const defaults=before[0],uniform=before.every(r=>r.time===defaults.time);
+ if(added.length&&(!before.every(r=>r.duration===defaults.duration)||active.some(r=>r.provisional)))reject(422,'기존 수업 시간이 미확정이거나 요일별 수업 길이가 달라요. 개별 시간표에서 확인해 주세요.');
+ if(added.length&&c.time===undefined&&!uniform)reject(422,'요일마다 등원 시간이 달라요. 새 요일의 등원 시간을 정해 주세요.');
+ const t=c.time??defaults.time,n=defaults.duration;
+ if(added.length&&(!Number.isInteger(t)||t<0||t+n>1440))reject(422,'새 등원 시간과 수업 길이를 확인해 주세요.');
+ captureOriginal(b,target.sub);
+ for(const r of removed)endRegular(r,nextWeekday(c.from,r.w));
+ const ids=new Set(b.db.map(r=>r.id));let newId=1;
+ const newWeekdays      =[];
+ for(const w of [...added,...existing.map(r=>r.w)]){
+  const start=nextWeekday(c.from,w),prior=existing.find(r=>r.w===w),length=prior?.duration??n;
+  if(t+length>1440)reject(422,'새 등원 시간과 수업 길이를 확인해 주세요.');
+  if(!prior&&group.some(r=>r.w===w&&(!r.end||r.end>start)))reject(422,'새 요일에 이미 예정된 시간표가 있어요.');
+  const fresh    ={id:1,name:target.name,sub:target.sub,w,duration:length,start,end:null,once:false,times:{[start]:t},marks:{},special:{},family:studentGroup(target)};
+  for(const field of ['tag','studentKey','countDay','tint']         )Object.assign(fresh,target[field]===undefined?{}:{[field]:target[field]});
+  while(ids.has(newId))newId++;
+  fresh.id=newId;ids.add(newId++);
+  if(prior){prior.times[start]=t;prior.estimated=false;prior.provisional=false}
+  else {protectVideoAttendance(b,fresh);b.db.push(fresh);newWeekdays.push(fresh)}
+  checkRoom(b,prior||fresh,start,true)
+ }
+ if(c.roomChoices!==undefined)enrollRooms(b,newWeekdays,c.roomChoices);
+ else checkUnspecifiedRooms(b,newWeekdays);
+ const after=c.days.map(w=>{const prev=before.find(r=>r.w===w);return {w,time:prev&&!c.allTime?prev.time:t,duration:prev?.duration??n}}).sort((a,b)=>(a.w+6)%7-(b.w+6)%7);
+ return {...details,kind:c.kind,from:c.from,before,after,added}
+}
+
+// Metadata stays outside the editable rows. The server records only schedule
+// details after validation, alongside the same revision as the actual edit.
+                                
+                   
+                                                                    
+                                                                     
+                                                       
+  
+                                                                                                                                                     
+const updateEncoder=new TextEncoder();
+const updateBytes=(text       )=>updateEncoder.encode(text).byteLength;
+
+function withLessonUpdates(b     ,prior     ,input          ,p       ,ts       ,partial=false){
+ const current=new Map(b.db.map(r=>[r.id,r]));
+ const fresh               =[];
+ function add(r    ,kind                     ,date       ,previous            ,next            ,repeat         ){
+  if(!allowed(p,r.sub)||!date)return;
+  fresh.push({id:r.id,sub:r.sub,kind,date,by:owns(p)?'director':'teacher',ts,previous,next,repeat:repeat||undefined})
+ }
+ const keys=(a       ={},b       ={})=>new Set([...Object.keys(a),...Object.keys(b)]);
+ function compareAttendance(r    ,old    ,before          ,after          ){
+  const slots=(list          )=>new Map(list.map(k=>[k.from,[k.date,k.start]              ]));
+  const past=slots(before),currentSlots=slots(after);
+  for(const d of new Set([...keys(old.marks,r.marks),...past.keys(),...currentSlots.keys()])){
+   const prev=past.get(d),next=currentSlots.get(d),changed=!eq(prev,next);
+   const absent=(x    )=>['x','o','n'].includes(x.marks[d]);
+   if(changed||old.marks[d]!==r.marks[d]&&(absent(old)||absent(r)))
+    add(r,'absence',d,changed?prev:undefined,next)
+  }
+  for(const d of keys(old.videoMarks,r.videoMarks)){
+   if((old.videoMarks?.[d]==='x')!==(r.videoMarks?.[d]==='x'))add(r,'videoAbsence',d)
+  }
+ }
+ function compareSchedule(r    ,old     ){
+  if(r.withdrawn)return;
+  if(!old){
+   const first=nextWeekday(r.start,r.w);
+   if(onDay(r,first))add(r,'start',first,undefined,[first,at(r,first)],!r.once);
+   return
+  }
+  if(r.end!==old.end){
+   if(r.end&&onDay(old,r.end))add(r,'end',r.end,[r.end,at(old,r.end)],undefined,!r.once);
+   if(old.end&&onDay(r,old.end))add(r,'start',old.end,undefined,[old.end,at(r,old.end)],!r.once)
+  }
+  const fixed=new Set        ();
+  for(const d of keys(old.times,r.times))if(old.times[d]!==r.times[d])fixed.add(nextWeekday(d,r.w));
+  const dates=new Set(fixed);
+  for(const d of keys(old.special,r.special))if(old.special[d]!==r.special[d])dates.add(d);
+  for(const d of dates){
+   if(!onDay(r,d)||!onDay(old,d))continue;
+   const recurring=fixed.has(d)&&!r.once;
+   const time=(x    )=>at(recurring?{...x,special:{}}:x,d);
+   if(time(r)!==time(old))add(r,'time',d,[d,time(old)],[d,time(r)],recurring)
+  }
+  if(old.duration!==r.duration){
+   const d=nextWeekday(r.start>kstDay()?r.start:kstDay(),r.w);
+   if(onDay(r,d))add(r,'length',d,[d,old.duration],[d,r.duration],!r.once)
+  }
+ }
+ if(input.action==='save'&&!input.delta.initial){
+  // The validated "before" entries match the database. New teacher enrollments
+  // can be assigned different permanent IDs, so resolve those from the book.
+  if(input.delta.enroll){
+   const existed=new Set(prior.db.map(r=>r.id));
+   for(const r of b.db)if(!existed.has(r.id))compareSchedule(r)
+  }else for(const {id,before,after} of input.delta.rows){
+   const r=current.get(id);
+   if(!r||!after)continue;
+   const old=before?.row;
+   compareSchedule(r,old);
+   if(!old)continue;
+   compareAttendance(r,old,before.bookings,after.bookings);
+   if(!eq(old.alerts,r.alerts)){
+    const existing=new Set(lessonRules(old).filter(a=>a.kind==='video').map(a=>a.id));
+    for(const a of lessonRules(r))if(a.kind==='video'&&!existing.has(a.id)&&a.start!=null){
+     const d=a.date||a.from;
+     if(d&&videoOn(r,a,d))add(r,'video',d,undefined,[d,a.start],!a.date&&!r.once)
+    }
+   }
+  }
+ }else if(input.action==='classrooms'&&input.change.mode==='publish'&&input.change.plan.moves.length>0||input.action==='student'&&input.change.kind==='endWeekday'||input.action==='memoSchedule'&&input.change.kind==='week'){
+  const old=new Map(prior.db.map(r=>[r.id,r]));
+  for(const r of b.db)if(allowed(p,r.sub))compareSchedule(r,old.get(r.id))
+ }else if(input.action==='assignVideo'||input.action==='editVideo'||input.action==='memoSchedule'&&input.change.kind==='video'){
+  // The backing weekday can be different from the day on the video timetable.
+  const target=current.get(input.id) ;
+  const old=new Map(prior.db.map(r=>[r.id,r]));
+  for(const r of registration(b,target)){
+   const was=old.get(r.id);
+   if(!was||eq(was.alerts,r.alerts))continue;
+   const rules=lessonRules(was),nextRules=lessonRules(r);
+   const from=input.action==='memoSchedule'?input.change.from:input.day;
+   const removed=rules.find(a=>videoOn(was,a,from)&&!nextRules.some(q=>q.id===a.id&&videoOn(r,q,from)));
+   const inserted=nextRules.find(a=>a.kind==='video'&&!rules.some(x=>x.id===a.id));
+   const to=inserted?.date||inserted?.from||from;
+   const repeat=input.action==='memoSchedule'?input.change.kind==='video'&&input.change.repeat:input.repeat;
+   if(removed||inserted)add(r,'video',from,removed?[from,removed.start ]:undefined,inserted?[to,inserted.start ]:undefined,repeat)
+  }
+ }
+ // Drop orphaned notices before an ID can be reused. The book's actual data
+ // always has priority over this bounded, recent display history.
+ const kept               =[];
+ let budget=80000;
+ const old=input.action==='save'&&input.delta.initial?[]:prior.lessonUpdates||[];
+ for(const e of [...fresh,...old]){
+  const r=current.get(e.id);
+  if(!r&&!partial||r?.withdrawn&&(e.kind!=='absence'||!r.marks[e.date]))continue;
+  const correction=input.action==='student'&&input.change.kind==='correctSubject'||input.action==='camp'&&input.change.kind==='correct';
+  if(r&&r.sub!==e.sub&&!correction)continue;
+  const note=!r||r.sub===e.sub?e:{...e,sub:r.sub};
+  budget-=updateBytes(JSON.stringify(note))+1;
+  if(budget<0||kept.length>=500)break;
+  kept.push(note)
+ }
+ if(kept.length)b.lessonUpdates=kept
+}
+
+function guardRetention(input          ,from       ){
+ function expired()      {return reject(422,'보관 기간이 지난 수업이에요. '+from+'부터 기록할 수 있어요.')}
+ if(input.action==='camp'&&('from' in input.change&&input.change.from<from||input.change.kind==='create'&&input.change.info.from<from))expired();
+ if(input.action==='student'&&input.change.kind==='endWeekday'&&input.change.from<from)expired();
+ if(input.action!=='save')return;
+ if(input.delta.closures?.after.some(c=>c.end<from)||input.delta.holidayOpenDays?.after.some(d=>d<from))expired();
+ for(const {before,after} of input.delta.rows){
+  if(!after)continue;
+  const r=after.row;
+  if(r.start<from&&r.start!==before?.row.start||r.end&&r.end<=from&&r.end!==before?.row.end)expired();
+  for(const field of ['marks','notes','memoLog','videoMarks','special','times','handled']         ){
+   for(const d of Object.keys(r[field]||{})){
+    if(d.slice(0,10)>=from)continue;
+    if(field==='marks'&&before?.row.marks[d]&&before.bookings.some(k=>k.from===d&&k.date>=from))continue;
+    if(!eq(r[field]?.[d],before?.row[field]?.[d]))expired()
+   }
+  }
+  if(after.bookings.some(k=>k.date<from||k.from<from&&!before?.bookings.some(o=>k.from===o.from)))expired();
+  if(r.alerts?.some(a=>a.date&&a.date<from||a.until&&a.until<=from))expired()
+ }
+}
+
+// Plain attendance changes can use just one student partition. Edits that
+// affect capacity, scheduling, separate video attendance or bookings go
+// through the complete validator. The client never chooses the SQL scope.
+function singleEdit(input          ,head       ,p       )               {
+ if(input.action!=='save'||input.clientRev!==head.rev)return;
+ const patch=input.delta;
+ if(patch.rooms.length||patch.initial||patch.enroll||patch.roomChoices!==undefined||patch.closures||patch.holidayOpenDays||patch.rows.length!==1)return;
+ const {id,before,after}=patch.rows[0];
+ if(!before||!after||id!==before.row.id||id!==after.row.id||!eq(before.bookings,after.bookings)||before.bookings.some(k=>k.from<head.retained_from))return;
+ const {marks:a,notes:n1,memoLog:l1,handled:h1,...restA}=before.row;
+ const {marks:b,notes:n2,memoLog:l2,handled:h2,...restB}=after.row;
+ if(!eq(restA,restB)||!allowed(p,restA.sub)||restA.withdrawn)return;
+ // Reopening a seat requires the whole room's bookings, including other lanes.
+ if(Object.keys(a).some(d=>['x','o','n'].includes(a[d])&&!['x','o','n'].includes(b[d])))return;
+ const camps=(JSON.parse(head.book)        ).camps||[];
+ if(camps.length&&[...Object.keys(a),...Object.keys(b)].some(d=>a[d]!==b[d]&&camps.some(c=>d>=c.from&&d<=c.to)))return;
+ return {id,lane:laneFor(before.row),sub:restA.sub}
+}
+function editReply(p       ,s       ,b     ,e     ,size        ){
+ p=scopePerson(p,b);
+ const row=b.db.find(r=>r.id===e.id&&r.sub===e.sub);
+ if(!allowed(p,e.sub)||!row)deny();
+ return {edit:row,stamp:p.stamp,rev:s.rev,updated:s.updated,retainedFrom:s.retained_from,
+   used:owns(p)?usage(size||s.packed_bytes):undefined,lessonUpdates:(b.lessonUpdates||[]).filter(x=>allowed(p,x.sub))}
+}
+async function run(db           ,actor       ,body        ,useCalendar=false){
+ const input=requestBody.parse(body);
+ let p=actor;
+ if(input.action!=='read'&&input.stamp!==p.stamp)deny();
+ if(input.action==='initialize'||input.action==='features'||input.action==='classrooms'||input.action==='catalog'||input.action==='read'||input.action==='save'||input.action==='camp'||input.action==='student'||input.action==='memoSchedule'||input.action==='assignVideo'||input.action==='editVideo'){
+  for(let retry=0;retry<3;retry++){
+   const cached=input.action==='read'&&input.stamp===p.stamp?input.rev??-1:-1;
+   const from=retentionStart();
+   const school=await db.prepare('SELECT s.id,s.label,s.updated,s.rev,s.retained_from,s.packed_bytes,s.last_edit,CASE WHEN s.rev=? AND s.retained_from>=? THEN NULL ELSE s.book END AS book FROM schools s JOIN members m ON s.id=m.school WHERE s.active=1 AND s.id=? AND m.uid=? AND m.stamp=?').bind(cached,from,p.school,p.uid,p.stamp).first        ();
+   if(!school)deny();
+   // Also enforce expiry on authenticated access, including a cached poll
+   // across midnight. Reload after maintenance to avoid overwriting a save.
+   if(school.retained_from<from){await retainSchool(db,school,from);continue}
+   if(input.action==='read'&&school.rev===cached)return view(p,school,true);
+   if(input.action!=='read'&&input.action!=='save'&&school.rev!==input.rev)conflict();
+   let scoped               ;
+   if(input.action==='read'){
+    if(input.partial&&cached>=0&&cached===school.rev-1&&school.last_edit){
+     const e=JSON.parse(school.last_edit)        ;
+     if(allowed(actor,e.sub))scoped=e
+    }
+   }else if(input.action!=='initialize'&&input.action!=='features')scoped=singleEdit(input,school,actor);
+   const snapshot=await loadParts(db,school,scoped?.lane,actor);
+   if(!snapshot)continue;
+   const data=snapshot.data;
+   if(input.action==='read')return scoped?editReply(actor,school,data,scoped,snapshot.size):view(actor,school,false,data,snapshot.size);
+   if(input.action==='initialize'||input.action==='features'){
+    if(!owns(actor))deny();
+    if(input.action==='initialize'){
+     if(!data.needsSetup||!freshArchiveTarget(school,data)||await db.prepare('SELECT school FROM onda_book_written WHERE school=?').bind(p.school).first())
+       reject(409,'이미 설정된 출석부입니다. 새로고침해 주세요.');
+     initializeCourses(data,input.courses,from)
+    }else if(data.needsSetup)reject(409,'처음 설정을 먼저 마쳐 주세요.');
+    data.features=input.features;
+    checkFeatures(data);
+    const updated=Date.now(), saved=await persist(db,school,snapshot,data,{now:updated,actor});
+    if(!saved)conflict();
+    return view(actor,{...school,rev:school.rev+1,updated,packed_bytes:saved.weight},false,data,saved.size)
+   }
+   if(data.needsSetup)reject(409,'먼저 과목과 교실을 설정하세요.');
+   if(input.action==='camp'&&data.features?.camp===false)reject(409,'학원 관리에서 특강 시간표를 먼저 켜세요.');
+   if((input.action==='assignVideo'||input.action==='editVideo')&&data.features?.video===false)reject(409,'학원 관리에서 화상수업을 먼저 켜세요.');
+   p=scopePerson(actor,data);
+   guardRetention(input,from);
+   if(useCalendar&&kstDay()>='2027-01-01')cachedDays.set(data.settings,await cachedHolidayDays(db));
+   if(input.action==='catalog')await manageCatalog(db,data,p,input.change);
+   // Ordinary patches supply verified before-images. Only commands which
+   // mutate timetable rows in place need a separate copy of the prior rows.
+   const prior={...data};
+   delete data.lessonUpdates;
+   const releasing=input.action==='camp'&&['delete','end','leave'].includes(input.change.kind);
+   if(input.action==='classrooms'&&input.change.mode==='publish'&&input.change.plan.moves.length>0||releasing||input.action==='assignVideo'||input.action==='editVideo'||input.action==='memoSchedule'&&input.confirm||input.action==='student'&&input.change.kind==='endWeekday')prior.db=structuredClone(data.db);
+   if(input.action==='classrooms')applyClassrooms(data,p,input.change);
+   const campPlan=input.action==='camp'?changeCamp(data,p,input.change):null;
+   const plan=input.action==='memoSchedule'?changeMemoSchedule(data,p,input.id,input.change,kstDay()):null;
+   if(input.action==='memoSchedule'&&!input.confirm)return {plan,rev:school.rev};
+   if(input.action==='assignVideo')assignVideo(data,p,input.id,input.day,input.time,input.repeat);
+   if(input.action==='editVideo')editVideo(data,p,input.id,input.ruleId,input.day,input.repeat,input.change);
+   if(input.action==='student')manageStudent(data,p,input.id,input.change);
+   if(input.action==='save')apply(data,p,input.delta);
+   checkFeatures(data);
+   if(input.action!=='catalog'&&(data.camps?.length||releasing))
+    validateCamps(data,p,input.action==='save'?affectedAttendanceDays(input.delta):undefined,releasing?campRestorations(prior,data):undefined);
+   if(input.action==='camp'&&!input.confirm){
+    return {plan:campPlan,rev:school.rev}
+   }
+   const updated=Date.now();
+   withLessonUpdates(data,prior,input,p,updated,!!scoped);
+   if(input.action==='save'&&input.delta.rows.some(e=>e.before?.bookings.some(k=>k.from<from))
+      ||input.action==='student'&&input.change.kind==='finish'&&input.change.from<from)
+    trimBook(data,from);
+   const saved=await persist(db,school,snapshot,data,{now:updated,actor,edit:scoped});
+   if(saved){
+    const latest={...school,updated,rev:school.rev+1,packed_bytes:saved.weight};
+    return scoped?editReply(actor,latest,data,scoped,saved.size):
+     {...view(p,latest,false,data,saved.size),...(campPlan?{campPlan}:{})}
+   }
+  }
+  conflict()
+ }
+ if(!owns(p))deny();
+ if(input.action==='assign')await requireActiveMask(db,p.school,input.mask);
+ if(input.action==='assign'||input.action==='remove'){
+  const where=" WHERE id=? AND school=? AND role='teacher' AND stamp=?";
+  const action=input.action==='remove'?db.prepare('DELETE FROM members'+where).bind(input.target,p.school,input.prior):
+   db.prepare('UPDATE members SET mask=?,stamp=?'+where).bind(input.mask,uuid(),input.target,p.school,input.prior);
+  if(!(await action.run()).meta.changes)conflict()
+ }
+ return team(db,p)
+}
+function reply(body        ,status=200){
+ return Response.json(body,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Vary':'Cookie'}})
+}
+const schoolCode=(school       )=>school.slice(0,8).toUpperCase();
+async function digest(value       ){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+}
+async function passwordHash(pass       ,salt=uuid()){
+ const enc=new TextEncoder();
+ let bytes             =enc.encode(pass.normalize('NFC'));
+ for(let i=0;i<6;i++){
+  const key=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveBits']);
+  bytes=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt+':'+i),iterations:100000},key,256);
+ }
+ return 'v1$'+salt+'$'+btoa(String.fromCharCode(...new Uint8Array(bytes               )))
+}
+async function matches(handle       ,pass       ,stored       ){
+ if(pass.length>128)return false;
+ if(!stored.startsWith('v1$'))return false;
+ const hash=await passwordHash(pass,stored.split('$')[1]);
+ let diff=hash.length^stored.length;
+ for(let i=0;i<hash.length;i++)diff|=hash.charCodeAt(i)^stored.charCodeAt(i);
+ return diff===0
+}
+const loginName=z.string().trim().toLowerCase().regex(/^[가-힣a-z0-9_-]{3,24}$/);
+const cookieName='__Host-onda';
+async function enter(db           ,member       ,keep        ,proof        ){
+ const value=uuid()+uuid(),seconds=keep?604800:43200;
+ const insert=db.prepare("INSERT INTO sessions(digest,member,expires) SELECT ?,id,? FROM members WHERE id=? AND (? IS NULL OR EXISTS(SELECT 1 FROM logins WHERE member=? AND digest=?))").bind(await digest(value),Date.now()+seconds*1000,member,proof||null,member,proof||null);
+ const ops=[db.prepare("DELETE FROM sessions WHERE expires<?").bind(Date.now()),insert];
+ if(proof)ops.push(db.prepare("UPDATE logins SET seen=1,attempts=0,attempt_until=0 WHERE member=?").bind(member));
+ const out=await db.batch(ops);
+ if(!out[1].meta.changes)deny();
+ const r=reply({ok:true});r.headers.set("Set-Cookie",cookieName+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict'+(keep?'; Max-Age='+seconds:''));
+ return r
+}
+// The owner's portable file carries only classroom records, never jobs,
+// account credentials, sessions, recovery information or parent link tokens.
+const slot=z.tuple([date,integer(0,1440)]);
+const backupSchema=z.object({
+ format:z.literal('onda-classroom-1'),
+ created:integer(0,Number.MAX_SAFE_INTEGER),label:line,
+ data:z.object({
+  features:featuresSchema.optional(),
+  separateStudents:z.array(z.tuple([ident,ident]).refine(([x,y])=>x<y)).refine(p=>new Set(p.map(v=>v.join('/'))).size===p.length).optional(),
+  originals:originalsSchema.optional(),pastCourses:pastSchema.optional(),roomPlans:classroomHistory.optional(),db:z.array(row).max(10000),bookings:z.array(booking),settings:z.array(room).min(1).max(31),
+  closures:closures.optional(),holidayOpenDays:holidayOpenDays.optional(),removedSubjects:z.array(subject).optional(),
+  camps:z.array(campInfo.extend({id:ident,ended:date.optional(),changes:z.array(z.object({
+   ts:integer(0,Number.MAX_SAFE_INTEGER),by:z.string().max(120),message:z.string().max(2000),directorOnly:z.literal(true).optional()
+  }).strict())}).strict()).optional(),
+  lessonUpdates:z.array(z.object({id,sub:subject,date,ts:integer(0,Number.MAX_SAFE_INTEGER),by:z.enum(['teacher','director']),
+   kind:z.enum(['absence','videoAbsence','time','length','start','end','video']),
+   previous:slot.optional(),next:slot.optional(),repeat:z.boolean().optional()}).strict()).optional(),
+  enrollmentEvents:z.array(z.object({day:date,name:line,tag:z.string().max(16).optional(),sub:subject,kind:z.enum(['new','add','drop','exit','review']),
+   studentKey:ident.optional(),firstOn:date.optional()}).strict()).optional()
+ }).strict()
+}).strict();
+function validatedArchiveData(data     ){
+ const ids=new Map(data.db.map(r=>[r.id,r]));
+ const camps=new Map((data.camps||[]).map(c=>[c.id,c]));
+ const removed=new Set(data.removedSubjects||[]);
+ const keys=new Set        ();
+ const validSub=(sub       )=>!!data.settings[sub];
+ if(data.originals?.some(x=>!data.settings[x.sub])||data.pastCourses?.some(x=>!data.settings[x.sub])||data.roomPlans?.some(x=>!data.settings[x.sub])||ids.size!==data.db.length||camps.size!==(data.camps||[]).length||
+  removed.size!==(data.removedSubjects||[]).length||[...removed].some(s=>!validSub(s))||!activeMask(data)||
+  data.settings.some(s=>s.close<=s.open)||
+  (data.camps||[]).some(c=>!validSub(c.sub)||removed.has(c.sub))||
+  (data.closures||[]).some(c=>c.sub!==undefined&&!validSub(c.sub))||
+  (data.enrollmentEvents||[]).some(e=>!validSub(e.sub))||
+  (data.lessonUpdates||[]).some(e=>!validSub(e.sub))||
+  data.db.some(r=>!validSub(r.sub)||removed.has(r.sub)||at(r,r.start)<0||(!r.camp&&r.duration>720)||
+   !!r.camp&&(!camps.has(r.camp.key)||camps.get(r.camp.key) .sub!==r.sub||!camps.get(r.camp.key) .slots[r.camp.slot])))reject(422,'백업 파일의 수업이나 과목 연결을 확인해 주세요.');
+ for(const k of data.bookings){
+  const target=ids.get(k.id),key=k.id+'/'+k.from;
+  if(!target||target.sub!==k.sub||target.name!==k.name||!['x','o'].includes(target.marks[k.from])||keys.has(key))
+   reject(422,'백업 파일의 보강 연결이 맞지 않아요. 복원하지 않았어요.');
+  keys.add(key)
+ }
+ return data
+}
+// The bootstrap flag belongs only to a brand-new deployment. Never infer it from an empty roster.
+function initializeCourses(book     ,inputs                              ,from       ){
+ const normalize=(s       )=>s.normalize('NFKC').trim().replace(/\s+/g,' ');
+ const key=(s       )=>s.replace(/\s/g,'').toLowerCase();
+ const used=new Set(['전체','전체과목','영어랩실']);
+ const plans                =[];
+ book.settings=inputs.map((input,sub)=>{
+  const name=normalize(input.name);
+  if(!/^[가-힣A-Za-z0-9][가-힣A-Za-z0-9 ·+()._/-]{0,19}$/.test(name)||used.has(key(name)))
+   reject(422,'과목 이름을 확인하세요. 중복되거나 예약된 이름은 사용할 수 없어요.');
+  used.add(key(name));
+  const names=input.rooms.map(normalize);
+  if(names.some(n=>!n||n.length>30||/[<>\u0000-\u001f]/.test(n))||new Set(names.map(key)).size!==names.length)
+   reject(422,name+'의 교실 이름을 확인하세요. 같은 과목에 같은 이름의 교실을 두 번 쓸 수 없어요.');
+  const columns=names.map((name,i)=>({name,key:uuid(),limit:0,tone:i%8}));
+  plans.push({sub,from,once:false,draft:false,version:uuid(),moves:[],days:Array.from({length:7},(_,w)=>({w,rooms:columns.map(c=>({...c})),seats:[]}))});
+  return {name,limit:0,duration:input.minutes,open:780,close:1140}
+ });
+ book.roomPlans=classroomHistory.parse(plans);
+ delete book.needsSetup
+}
+function checkFeatures(data     ){
+ if(data.features?.video===false&&data.db.some(r=>r.alerts?.some(a=>a.kind==='video')||Object.keys(r.videoMarks||{}).length))
+  reject(409,'화상수업 기록이 연결돼 있어요. 화상수업을 켜 두세요.');
+ if(data.features?.camp===false&&(data.camps?.length||data.db.some(r=>r.camp)))
+  reject(409,'특강 기록이 연결돼 있어요. 특강 시간표를 켜 두세요.')
+}
+function freshArchiveTarget(school       ,data     ){
+ // Even a school emptied by ordinary deletion does not become a fresh target.
+ return !data.db.length&&!data.bookings.length&&!data.camps?.length&&
+  !data.lessonUpdates?.length&&!data.enrollmentEvents?.length&&!data.closures?.length&&
+  !data.pastCourses?.length&&!data.originals?.length&&!data.roomPlans?.length&&!data.holidayOpenDays?.length&&!data.removedSubjects?.length&&(data.needsSetup?data.settings.length===0:eq(data.settings,empty().settings))
+}
+async function archiveAction(db           ,p       ,body                       ){
+ if(!owns(p)||body.stamp!==p.stamp)deny();
+ const header=await db.prepare("SELECT * FROM schools WHERE id=? AND active=1").bind(p.school).first        ();
+ if(!header)deny();
+ const snapshot=await loadParts(db,header,undefined,p);
+ if(!snapshot)conflict();
+ if(body.action==='backup'){
+  if(snapshot.data.needsSetup)reject(409,'먼저 학원 설정을 끝내 주세요.');
+  const data=trimBook(snapshot.data,retentionStart());
+  const payload={format:'onda-classroom-1',created:Date.now(),label:header.label,data};
+  const checked=backupSchema.safeParse(payload);
+  if(!checked.success)reject(422,'복원 가능한 백업 형식을 확인하지 못했어요. 원본 기록은 그대로예요.');
+  validatedArchiveData(checked.data.data);
+  return reply(payload)
+ }
+ if(header.rev!==body.rev||!freshArchiveTarget(header,snapshot.data)||await db.prepare('SELECT school FROM onda_book_written WHERE school=?').bind(p.school).first())reject(409,'등록·수정 이력이 없는 새 빈 출석부에서만 복원할 수 있어요.');
+ if(await db.prepare("SELECT id FROM members WHERE school=? AND role='teacher' LIMIT 1").bind(p.school).first())reject(409,'선생님을 등록하기 전의 새 출석부에서만 복원할 수 있어요.');
+ const parsed=backupSchema.safeParse(body.archive);
+ if(!parsed.success)reject(422,'독립판에서 저장한 백업 파일인지 확인해 주세요.');
+ if(await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='parent_calendar_shares'").bind().first()&&await db.prepare("SELECT id FROM parent_calendar_shares WHERE school=? LIMIT 1").bind(p.school).first())reject(409,'학부모 공유 기록이 있는 출석부에는 복원할 수 없어요.');
+ const data=validatedArchiveData(parsed.data.data);
+ checkFeatures(data);
+ const cutoff=retentionStart();
+ trimBook(data,cutoff);
+ validatedArchiveData(data);
+ if(body.confirm!==true)return reply({label:parsed.data.label,created:parsed.data.created,rows:data.db.length,rev:header.rev});
+ const saved=await persist(db,header,snapshot,data,{actor:p,now:Date.now(),cutoff});
+ if(!saved)conflict();
+ return reply({ok:true,rows:data.db.length})
+}
+async function recoverOwner(db           ,body                       ){
+ const key=String(body.recovery||'').replace(/[-\s]/g,'').toUpperCase();
+ if(!/^[0-9A-F]{40}$/.test(key)||typeof body.password!=='string'||Array.from(body.password.normalize('NFC').trim()).length<6||body.password.length>128)reject(422,'복구 코드와 새 비밀번호를 확인해 주세요.');
+ const time=Date.now();
+ const attempt=await db.prepare('UPDATE onda_install SET tries=CASE WHEN until_ms<=? THEN 1 ELSE tries+1 END,until_ms=CASE WHEN until_ms<=? THEN ? ELSE until_ms END WHERE until_ms<=? OR tries<8').bind(time,time,time+900000,time).run();
+ if(!attempt.meta.changes)reject(429,'15분 뒤에 다시 시도해 주세요.');
+ const owner=await db.prepare("SELECT o.owner,l.handle FROM onda_install o JOIN logins l ON l.member=o.owner JOIN members m ON m.id=o.owner WHERE o.recovery=? AND m.role='director'").bind(await digest(key)).first                              ();
+ if(!owner)reject(403,'설치할 때 보관한 원장님 복구 코드를 확인해 주세요.');
+ const result=await db.batch([
+  db.prepare('UPDATE logins SET digest=?,attempts=0,attempt_until=0 WHERE member=?').bind(await passwordHash(body.password),owner.owner),
+  db.prepare('DELETE FROM sessions WHERE member=?').bind(owner.owner),
+  db.prepare('UPDATE members SET stamp=? WHERE id=?').bind(uuid(),owner.owner),
+  db.prepare('UPDATE onda_install SET tries=0,until_ms=0 WHERE owner=?').bind(owner.owner)
+ ]);
+ if(!result[0].meta.changes)deny();
+ return reply({code:owner.handle.split('/')[0],login:owner.handle.split('/')[1]})
+}
+
+async function handleBook(req        ,db                     ,holidayServiceKey        ){
+ try{
+ if(!db)return reply({error:'저장소 연결을 확인해 주세요.'},503);
+ if(req.method!=='POST'||req.headers.get('x-rollbook')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('sec-fetch-site')==='cross-site')deny();
+ const archive=req.headers.get('x-onda-restore')==='1';
+ const maxBytes=archive?12_000_000:4_000_000;
+ if(Number(req.headers.get('content-length'))>maxBytes)reject(413,'한 번에 처리할 수 있는 크기를 넘었어요.');
+ const text=await req.text();
+ if(text.length>maxBytes)invalid();
+ const body=JSON.parse(text)                          ;
+ if(archive&&body.action!=='restore')invalid();
+ if(body.action==='recoverOwner')return await recoverOwner(db,body);
+ const token=await digest((req.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1)||'');
+ if(body.action==='logout'){
+  await db.prepare('DELETE FROM sessions WHERE digest=?').bind(token).run();
+  const r=reply({ok:true});r.headers.set('Set-Cookie',cookieName+'=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Strict');return r
+ }
+ if(body.action==='login'){
+  if(typeof body.password!=='string'||!body.password||(body.code!==undefined&&typeof body.code!=='string')||typeof body.login!=='string')deny();
+  // Each installation owns exactly one school. Derive the prefix here, even on a new device.
+  // Legacy clients may still send a code. Never use it to select another school.
+  const requestedCode=body.code===undefined?null:String(body.code).trim().toUpperCase();
+  const login=String(body.login).normalize('NFC').trim().toLowerCase();
+  if(!/^[가-힣a-z0-9_-]{3,24}$/.test(login))return reply({error:'아이디와 비밀번호를 확인해 주세요.'},401);
+  const found=await db.prepare("SELECT l.member,l.digest,l.handle FROM logins l JOIN members m ON m.id=l.member JOIN schools s ON s.id=m.school WHERE s.active=1 AND (SELECT count(*) FROM schools)=1 AND l.handle=upper(s.id)||'/'||? AND (? IS NULL OR upper(s.id)=?)").bind(login,requestedCode,requestedCode).first                                             ();
+  if(found){
+   const now=Date.now();
+   const attempt=await db.prepare('UPDATE logins SET attempts=CASE WHEN attempt_until<=? THEN 1 ELSE attempts+1 END,attempt_until=CASE WHEN attempt_until<=? THEN ? ELSE attempt_until END WHERE member=? AND (attempt_until<=? OR attempts<8)').bind(now,now,now+900000,found.member,now).run();
+   if(!attempt.meta.changes)return reply({error:'로그인 시도가 많아요. 잠시 후 다시 시도해 주세요.'},429);
+  }
+  if(!found||!await matches(found.handle,String(body.password),found.digest))return reply({error:'아이디와 비밀번호를 확인해 주세요.'},401);
+  return enter(db,found.member,body.keep===true,found.digest)
+ }
+ const p=await db.prepare("SELECT m.*,l.handle FROM sessions x JOIN members m ON x.member=m.id JOIN schools s ON s.id=m.school LEFT JOIN logins l ON l.member=m.id WHERE x.digest=? AND x.expires>? AND s.active=1").bind(token,Date.now()).first                        ();
+ if(!p)return reply({error:'로그인이 필요해요.'},401);
+ if(['messageCount','messageList','messageSend','messageConfirm'].includes(String(body.action))){
+  const status=await db.prepare("SELECT json_extract(book,'$.features.mail') AS enabled,json_extract(book,'$.needsSetup') AS pending FROM schools WHERE id=?").bind(p.school).first                                           ();
+  if(!status||status.enabled===0||status.pending)reject(409,'학원 관리에서 선생님 메시지를 먼저 켜세요.');
+  return reply(await messageRequest(db,p,body,reject))
+ }
+ if(body.action==='reviewList'||body.action==='reviewSave'){
+  return reply(await reviewRequest(db,p,body,kstDay(),retentionStart(),async rev=>{
+   const head=await db.prepare('SELECT id,rev,book,retained_from,packed_bytes,last_edit FROM schools WHERE id=? AND rev=? AND active=1').bind(p.school,rev).first        ();
+   if(!head)return;
+   const snap=await loadParts(db,head,undefined,p);
+   if(!snap)return;
+   const book=snap.data;
+   if(holidayServiceKey?.trim()&&kstDay()>='2027-01-01')cachedDays.set(book.settings,await cachedHolidayDays(db));
+   return {book,actor:scopePerson(p,book)}
+  },{isClosed,at,sameLearner},reject))
+ }
+ if(body.action==='backup'||body.action==='restore')return await archiveAction(db,p,body);
+ if(body.action==='parentShareIssue'||body.action==='parentShareList'||body.action==='parentShareRevoke'){
+  if(body.stamp!==p.stamp||!owns(p))deny();
+  if(body.action==='parentShareList'&&body.check!==true)return reply({links:await listParentShares(db,p.school)});
+  if(body.action==='parentShareRevoke'){
+   await revokeParentShare(db,p.school,ident.parse(body.id));return reply({ok:true})
+  }
+  const checking=body.action==='parentShareList',from=retentionStart();
+  const issued=checking?await inspectParentShares(db,p.school):[];
+  if(checking&&!issued.length)return reply({links:[]});
+  const book=await fullBook(db,p.school,p);
+  if(!book)conflict();
+  const owner=scopePerson(p,book);
+  const holidaysByYear=new Map                                         ();
+  const pauses=book.db.filter(x=>x.camp?.mode==='skip');
+  const buildCalendar=async(year       ,roster      )=>{
+   if(!holidaysByYear.has(year))holidaysByYear.set(year,shareHolidays(db ,year,holidayServiceKey));
+   const {holidays,pending}=await holidaysByYear.get(year) ;
+   const schedule=roster.map(r=>({...r,skipped:r.once?undefined:new Set(pauses
+    .filter(x=>x.sub===r.sub&&sameLearner(x,r)).flatMap(x=>x.camp .dates))}));
+   const snapshot=annualSnapshot(year,schedule,book.bookings,book.closures||[],holidays,book.holidayOpenDays||[],pending);
+   return trimCalendar(snapshot,from)
+  }
+  if(checking){
+   // Only compare visible dates and flags. Never return the stored snapshot,
+   // a student key or a token, and never replace an issued link here.
+   const links=[];
+   for(const share of issued){
+    const {id:linkId,year,label,expires,subject_key:key}=share;
+    const legacy=key.startsWith('legacy:');
+    const target=book.db.find(r=>!r.camp&&!r.withdrawn&&allowed(owner,r.sub)&&
+     (legacy?!r.studentKey&&'legacy:'+r.id===key:r.studentKey===key));
+    let status='missing';
+    if(target){
+     const roster=related(book,target).filter(x=>!x.withdrawn&&allowed(owner,x.sub));
+     if(!legacy||!ambiguous(roster)){
+      try{
+       const latest=await buildCalendar(year,roster);
+       const sent=trimCalendar(JSON.parse(share.snapshot),from);
+       status=latest.holidayPending&&!sent.holidayPending?'unavailable':
+        JSON.stringify(latest.days)===JSON.stringify(sent.days)&&latest.holidayPending===!!sent.holidayPending?'same':'changed'
+      }catch{status='unavailable'}
+     }
+    }
+    links.push({id:linkId,year,label,expires,status,rowId:target?.id})
+   }
+   return reply({links})
+  }
+  const rowId=id.parse(body.id),year=integer(1900,2200).parse(body.year);
+  if(year<+from.slice(0,4))reject(422,'출석부 보관 기간이 지난 연도예요.');
+  const target=book.db.find(x=>x.id===rowId&&!x.camp&&!x.withdrawn&&allowed(owner,x.sub));
+  if(!target)conflict();
+  const roster=related(book,target).filter(x=>!x.withdrawn&&allowed(owner,x.sub));
+  if(!target.studentKey&&ambiguous(roster))reject(422,'같은 이름의 등록을 먼저 확인해 주세요.');
+  const snapshot=await buildCalendar(year,roster);
+  const key=target.studentKey||('legacy:'+roster.reduce((min,x)=>Math.min(min,x.id),rowId));
+  return reply(await issueParentShare(db,p.school,key,target.name+(target.tag?' · '+target.tag:''),snapshot))
+ }
+ if(body.action==='officialHolidays'){
+  if(body.stamp!==p.stamp)deny();
+  return reply(await officialHolidayYear(db,integer(2028,2200).parse(body.year),holidayServiceKey))
+ }
+ if(['issue','reset','self'].includes(String(body.action))){
+  if(body.stamp!==p.stamp||(body.action!=='self'&&!owns(p))||(body.action==='self'&&!owns(p)&&!p.handle))deny();
+  let member=p.id,school=p.school,login='',existing=false;
+  const ops                      =[];
+  if(body.action==='issue'){
+   if(body.director)deny();
+   const label=line.parse(body.label);
+   login=loginName.parse(body.login);
+   member=uuid();
+   ops.push(db.prepare(addMember).bind(member,'local:'+member,'local:'+member,school,'teacher',await requireActiveMask(db,school,subjectMask.parse(body.mask)),label,uuid(),Date.now()))
+  }else if(body.action==='reset'){
+   const target=await db.prepare("SELECT m.*,l.handle FROM members m JOIN logins l ON l.member=m.id WHERE m.id=?").bind(ident.parse(body.target)).first                        ();
+   if(!target||target.role!=='teacher'||target.school!==p.school)deny();
+   member=target.id;school=target.school;login=target.handle.split('/')[1];existing=true
+  }else{
+   login=p.handle?p.handle.split('/')[1]:loginName.parse(body.login);existing=!!p.handle
+  }
+  const handle=schoolCode(school)+'/'+login;
+  if(!existing&&await db.prepare("SELECT member FROM logins WHERE handle=?").bind(handle).first())reject(409,'이미 사용 중인 아이디예요.');
+  if(typeof body.password!=='string'||Array.from(body.password.normalize('NFC').trim()).length<6||body.password.length>128)reject(422,'비밀번호를 6~128자로 입력해 주세요.');
+  if(body.action==='self'&&existing){
+   const prior=await db.prepare('SELECT digest FROM logins WHERE member=?').bind(member).first                 ();
+   if(!prior||!await matches(handle,String(body.current||''),prior.digest))reject(422,'현재 비밀번호를 확인해 주세요.')
+  }
+  const hash=await passwordHash(body.password)
+  if(existing){
+   ops.push(db.prepare('UPDATE logins SET digest=?,seen=0,attempts=0,attempt_until=0 WHERE member=?').bind(hash,member));
+   ops.push(db.prepare('DELETE FROM sessions WHERE member=? AND digest<>?').bind(member,token))
+  }else ops.push(db.prepare('INSERT INTO logins(member,handle,digest) VALUES(?,?,?)').bind(member,handle,hash));
+  await db.batch(ops);
+  return reply({code:schoolCode(school),login})
+ }
+ if(body.action==='teacher'||body.action==='school')deny();
+ const result=await run(db,p,body,!!holidayServiceKey?.trim());
+ return reply({...result,code:schoolCode(p.school),login:p.handle?.split('/')[1]||''})
+ }catch(e){
+ if(e instanceof SectionTooLarge)return reply({error:'저장 단위가 너무 커서 이번 변경을 반영할 수 없어요. 기록을 백업하고 관리자에게 문의하세요.'},413);
+ if(e instanceof Notice)return reply({error:e.message},e.status);
+ if(e instanceof z.ZodError||e instanceof SyntaxError)return reply({error:'이름과 아이디를 확인해 주세요.'},422);
+ return reply({error:'저장소 연결을 확인해 주세요.'},503)
+ }
+}
+
+return {passwordHash,handleBook};
+})();
+// lib/academy.ts
+const part10=(()=>{
+const ONDA_SCHEMA="CREATE TABLE `members` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`email` text NOT NULL,\n\t`uid` text,\n\t`school` text NOT NULL,\n\t`role` text NOT NULL,\n\t`mask` integer NOT NULL,\n\t`label` text NOT NULL,\n\t`stamp` text NOT NULL,\n\t`created` integer NOT NULL,\n\tFOREIGN KEY (`school`) REFERENCES `schools`(`id`) ON UPDATE no action ON DELETE no action\n);\n\nCREATE UNIQUE INDEX `members_email_unique` ON `members` (`email`);\nCREATE UNIQUE INDEX `members_uid_unique` ON `members` (`uid`);\nCREATE INDEX `members_school_idx` ON `members` (`school`);\nCREATE TABLE `schools` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`label` text NOT NULL,\n\t`active` integer DEFAULT 1 NOT NULL,\n\t`rev` integer DEFAULT 0 NOT NULL,\n\t`book` text NOT NULL,\n\t`updated` integer NOT NULL\n);\n\nCREATE TABLE `logins` (\n\t`member` text PRIMARY KEY NOT NULL,\n\t`handle` text NOT NULL,\n\t`digest` text NOT NULL,\n\t`seen` integer DEFAULT 0 NOT NULL,\n\tFOREIGN KEY (`member`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nCREATE UNIQUE INDEX `logins_handle_unique` ON `logins` (`handle`);\nCREATE TABLE `sessions` (\n\t`digest` text PRIMARY KEY NOT NULL,\n\t`member` text NOT NULL,\n\t`expires` integer NOT NULL,\n\tFOREIGN KEY (`member`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nALTER TABLE `logins` ADD `attempts` integer DEFAULT 0 NOT NULL;\nALTER TABLE `logins` ADD `attempt_until` integer DEFAULT 0 NOT NULL;\nALTER TABLE `schools` ADD `retained_from` text DEFAULT '' NOT NULL;\nCREATE INDEX `schools_retention_idx` ON `schools` (`retained_from`,`id`);\n-- Only installed in a fresh, single-academy database. No production data is imported.\nALTER TABLE schools ADD COLUMN change_token TEXT NOT NULL DEFAULT '';\nALTER TABLE schools ADD COLUMN last_edit TEXT;\nALTER TABLE schools ADD COLUMN packed_bytes INTEGER NOT NULL DEFAULT 0;\nCREATE TABLE roll_parts (\n  school TEXT NOT NULL REFERENCES schools(id) ON DELETE CASCADE,\n  lane INTEGER NOT NULL, period TEXT NOT NULL,\n  body TEXT NOT NULL CHECK (json_valid(body)),\n  PRIMARY KEY(school,lane,period)\n) WITHOUT ROWID;\nCREATE INDEX sessions_by_expiry ON sessions(expires);\nCREATE INDEX sessions_by_member ON sessions(member);\nCREATE TABLE IF NOT EXISTS parent_calendar_shares (digest TEXT PRIMARY KEY, id TEXT NOT NULL UNIQUE, school TEXT NOT NULL, subject_key TEXT NOT NULL, year INTEGER NOT NULL, label TEXT NOT NULL, snapshot TEXT NOT NULL, expires INTEGER NOT NULL, UNIQUE(school,subject_key,year));\nCREATE TABLE IF NOT EXISTS official_holiday_cache (year INTEGER PRIMARY KEY, payload TEXT NOT NULL DEFAULT '[]', updated INTEGER NOT NULL DEFAULT 0, next_check INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'waiting');\n\nCREATE TABLE onda_install(\n marker TEXT PRIMARY KEY,\n owner TEXT NOT NULL UNIQUE REFERENCES members(id),\n recovery TEXT NOT NULL,\n tries INTEGER DEFAULT 0 NOT NULL,\n until_ms INTEGER DEFAULT 0 NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS `schedule_reviews` (\n\t`school` text NOT NULL,\n\t`topic` text NOT NULL,\n\t`version` integer NOT NULL,\n\t`updated` integer NOT NULL,\n\t`state` text NOT NULL,\n\tPRIMARY KEY(`school`, `topic`),\n\tFOREIGN KEY (`school`) REFERENCES `schools`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nCREATE INDEX IF NOT EXISTS `review_updated_idx` ON `schedule_reviews` (`school`,`updated`);\nCREATE TABLE IF NOT EXISTS `teacher_messages` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`school` text NOT NULL,\n\t`sender` text NOT NULL,\n\t`recipient` text NOT NULL,\n\t`body` text NOT NULL,\n\t`sent` integer NOT NULL,\n\t`confirmed` integer,\n\tFOREIGN KEY (`school`) REFERENCES `schools`(`id`) ON UPDATE no action ON DELETE cascade,\n\tFOREIGN KEY (`sender`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade,\n\tFOREIGN KEY (`recipient`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nCREATE INDEX IF NOT EXISTS `message_inbox_idx` ON `teacher_messages` (`school`,`recipient`,`confirmed`,`sent`);\nCREATE INDEX IF NOT EXISTS `message_outbox_idx` ON `teacher_messages` (`school`,`sender`,`confirmed`,`sent`);\nCREATE TABLE IF NOT EXISTS onda_book_written (school TEXT PRIMARY KEY);\n",ONDA_REVIEW_SQL="CREATE TABLE IF NOT EXISTS `schedule_reviews` (\n\t`school` text NOT NULL,\n\t`topic` text NOT NULL,\n\t`version` integer NOT NULL,\n\t`updated` integer NOT NULL,\n\t`state` text NOT NULL,\n\tPRIMARY KEY(`school`, `topic`),\n\tFOREIGN KEY (`school`) REFERENCES `schools`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nCREATE INDEX IF NOT EXISTS `review_updated_idx` ON `schedule_reviews` (`school`,`updated`);",ONDA_MESSAGE_SQL="CREATE TABLE IF NOT EXISTS `teacher_messages` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`school` text NOT NULL,\n\t`sender` text NOT NULL,\n\t`recipient` text NOT NULL,\n\t`body` text NOT NULL,\n\t`sent` integer NOT NULL,\n\t`confirmed` integer,\n\tFOREIGN KEY (`school`) REFERENCES `schools`(`id`) ON UPDATE no action ON DELETE cascade,\n\tFOREIGN KEY (`sender`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade,\n\tFOREIGN KEY (`recipient`) REFERENCES `members`(`id`) ON UPDATE no action ON DELETE cascade\n);\n\nCREATE INDEX IF NOT EXISTS `message_inbox_idx` ON `teacher_messages` (`school`,`recipient`,`confirmed`,`sent`);\nCREATE INDEX IF NOT EXISTS `message_outbox_idx` ON `teacher_messages` (`school`,`sender`,`confirmed`,`sent`);";
+const {retentionStart,cleanDueSchools,retentionStatus}=part8;
+const {handleBook}=part9;
+const {readParentShare,trimCalendar,publicCalendarHeaders}=part7;
+                                 
+                                     
+                                      
+                                                                                                 
+                                                                   
+
+// All SQL is internal to the application. A batch and the revision check
+// share a single synchronous transaction in the school's own SQLite file.
+function sqliteAdapter(storage                     )           {
+ const sql=storage.sql;
+ function prepare(text       ){
+  function stmt(args                       ){
+   return {bind:(...values                       )=>stmt(values),
+    first(){return sql.exec(text,...args).toArray()[0]??null},
+    all(){const results=sql.exec(text,...args).toArray();return {results,meta:{size_after:sql.databaseSize}}},
+    run(){sql.exec(text,...args).toArray();
+     const changes=sql.exec('SELECT changes() AS n').one().n;
+     return {meta:{changes,size_after:sql.databaseSize}}
+    }
+   }
+  }
+  return stmt([])
+ }
+ return {prepare,batch:(ops                    )=>storage.transactionSync(()=>ops.map(x=>x.run()))}                         
+}
+function setup(storage                     ,env        ){
+ const sql=storage.sql;
+ if(sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='onda_install'").toArray().length)return;
+ // No public sign-up or first-visitor ownership. Only an operator-supplied
+ // deployment secret can initialize a fresh instance. Never re-seed on restart.
+ const t          =JSON.parse(env.ONDA_BOOT||'{}');
+ if(!/^[A-Z0-9]{3,8}$/.test(t.code)||!/^[-a-z0-9_가-힣]{3,24}$/.test(t.login)||
+  typeof t.label!=='string'||!t.label.trim()||t.label.length>40||
+  !/^v1\$[a-f0-9-]{36}\$[a-zA-Z0-9+/]{43}=$/.test(t.hash)||!/^[a-f0-9]{32}$/.test(t.marker)||!/^[a-f0-9]{64}$/.test(t.recovery))throw Error('Installer configuration missing');
+ const school=t.code.toLowerCase(),id=crypto.randomUUID(),uid='local:'+id,now=Date.now();
+ const book={db:[],bookings:[],settings:[],needsSetup:true};
+ storage.transactionSync(()=>{
+  sql.exec(ONDA_SCHEMA);
+  sql.exec('INSERT INTO schools(id,label,book,updated,retained_from) VALUES(?,?,?,?,?)',school,t.label.trim(),JSON.stringify(book),now,retentionStart());
+  sql.exec("INSERT INTO members(id,email,uid,school,role,mask,label,stamp,created) VALUES(?,?,?,?,'director',15,'원장님',?,?)",id,uid,uid,school,crypto.randomUUID(),now);
+  sql.exec("INSERT INTO logins(member,handle,digest) VALUES(?,?,?)",id,t.code+'/'+t.login,t.hash);
+  sql.exec("INSERT INTO onda_install(marker,owner,recovery) VALUES(?,?,?)",t.marker,id,t.recovery)
+ })
+}
+function nextAlarm(now=Date.now()){
+ const d=86400000;
+ // Korean midnight + 10 minutes.
+ return (Math.floor((now+9*3600000-600000)/d)+1)*d-9*3600000+600000
+}
+class SchoolLedger{
+ state                   ;env        ;db           ;
+ constructor(state                   ,env        ){
+  this.state=state;this.env=env;this.db=sqliteAdapter(state.storage);
+  state.blockConcurrencyWhile(async()=>{
+   setup(state.storage,env);
+   state.storage.sql.exec(ONDA_REVIEW_SQL);
+   state.storage.sql.exec(ONDA_MESSAGE_SQL);
+   state.storage.sql.exec("CREATE TABLE IF NOT EXISTS onda_book_written (school TEXT PRIMARY KEY);");
+   if(await state.storage.getAlarm()===null)await state.storage.setAlarm(nextAlarm())
+  })
+ }
+ async alarm(){
+  const storage=this.state.storage;
+  try{
+   await cleanDueSchools(this.db);
+   if(!(await retentionStatus(this.db)).ready)throw Error('Maintenance pending');
+   storage.sql.exec('DELETE FROM sessions WHERE expires<=?',Date.now());
+   await storage.setAlarm(nextAlarm())
+  }catch{
+   await storage.setAlarm(Date.now()+15*60000)
+  }
+ }
+ async fetch(req        ){
+  const path=new URL(req.url).pathname;
+  if(path==='/api/status'&&req.method==='GET'){
+   const marker=this.state.storage.sql.exec('SELECT marker FROM onda_install').one().marker;
+   const check=await retentionStatus(this.db);
+   return Response.json({version:'3.2',marker,ready:check.ready,from:check.from,alarm:(await this.state.storage.getAlarm())!==null},{headers:publicCalendarHeaders})
+  }
+  if(path==='/api/book'&&req.method==='POST')return handleBook(req,this.db,this.env.KASI_HOLIDAY_SERVICE_KEY);
+  if(path==='/api/parent-calendar'&&req.method==='POST'){
+   try{
+    if(!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length'))>180)throw Error();
+    const text=await req.text();if(text.length>180)throw Error();
+    const token=JSON.parse(text)?.token;
+    const item=typeof token==='string'?await readParentShare(this.db,token):null;
+    const from=retentionStart();
+    if(item&&item.year>=+from.slice(0,4))return Response.json(trimCalendar(item,from),{headers:publicCalendarHeaders})
+   }catch{return Response.json(null,{status:503,headers:publicCalendarHeaders})}
+  }
+  return Response.json(null,{status:404,headers:publicCalendarHeaders})
+ }
+}
+
+return {sqliteAdapter,nextAlarm,SchoolLedger};
+})();
+// worker.ts
+const part11=(()=>{
+const {handleBook}=part9;
+const {cleanDueSchools,retentionStart,retentionStatus}=part8;
+const {publicCalendarHeaders, readParentShare,trimCalendar}=part7;
+const {SchoolLedger}=part10;
+                                                                                                           
+const security={
+ 'Cache-Control':'private, no-store',
+ 'X-Content-Type-Options':'nosniff',
+ 'X-Frame-Options':'DENY',
+ 'X-Robots-Tag':'noindex,nofollow,noarchive',
+ 'Referrer-Policy':'no-referrer',
+ 'Content-Security-Policy':"default-src 'self'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+};
+function unavailable(status=404){
+ return Response.json(null,{status,headers:publicCalendarHeaders})
+}
+async function calendar(req        ,db           ){
+ try{
+  if(!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length'))>180)return unavailable();
+  const raw=await req.text();
+  if(raw.length>180)return unavailable();
+  const body=JSON.parse(raw);
+  const cal=typeof body?.token==='string'?await readParentShare(db,body.token):null;
+  const from=retentionStart();
+  if(!cal||cal.year<+from.slice(0,4))return unavailable();
+  return Response.json(trimCalendar(cal,from),{headers:publicCalendarHeaders})
+ }catch{return unavailable(503)}
+}
+const main={
+ async fetch(req        ,env    )                  {
+  const url=new URL(req.url),path=url.pathname;
+  if(path.startsWith('/api/')){
+   const origin=req.headers.get('origin');
+   const status=path==='/api/status'&&req.method==='GET';
+   if((!status&&req.method!=='POST')||(origin&&origin!==url.origin)||req.headers.get('sec-fetch-site')==='cross-site')return unavailable(403);
+   if(!status&&path!=='/api/book'&&path!=='/api/parent-calendar')return unavailable();
+   if(env.LEDGER){
+    // Keep the edge request small. The per-installation object does the work.
+    const ledger=env.LEDGER.get(env.LEDGER.idFromName('school-v1'),{locationHint:'apac'});
+    try{return await ledger.fetch(req)}catch{return Response.json({error:'저장소에 연결하지 못했어요. 잠시 뒤 다시 확인해 주세요.'},{status:503,headers:publicCalendarHeaders})}
+   }
+   if(!env.DB)return unavailable(503);
+   if(path==='/api/book')return handleBook(req,env.DB,env.KASI_HOLIDAY_SERVICE_KEY);
+   if(path==='/api/parent-calendar')return calendar(req,env.DB);
+   return unavailable()
+  }
+  if(!['GET','HEAD'].includes(req.method))return unavailable(405);
+  if(path!=='/'&&path!=='/parent-calendar'&&path!=='/index.html'&&path!=='/parent-calendar.html')return env.ASSETS.fetch(req);
+  const asset=await env.ASSETS.fetch(new Request(new URL(path.startsWith('/parent-calendar')?'/parent-calendar.html':'/index.html',url)));
+  if(asset.status!==200)return unavailable(503);
+  return new Response(req.method==='HEAD'?null:asset.body,{headers:{...security,'content-type':'text/html; charset=utf-8'}})
+ },
+ async scheduled(_event                    ,env    ){
+  await cleanDueSchools(env.DB);
+  const status=await retentionStatus(env.DB);
+  if(!status.ready)throw Error('Maintenance pending')
+ }
+};
+
+return {SchoolLedger,default:main};
+})();
+const SchoolLedger=part11.SchoolLedger;export {SchoolLedger};export default part11.default;

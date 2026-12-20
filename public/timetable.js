@@ -24,7 +24,7 @@ function updateSource(){
  $('#reviewtimes').hidden=!remaining;
  $('#reviewtimes').textContent='시간 확인 '+remaining+'건';
  sourceButton.textContent='시간표 불러오기';
- $('#sourcehint').textContent=savedSource()?subjects[0]+' · 화상수업은 그날 시간표 기준으로 표시돼요':demo?'예시는 실제 기록과 따로 저장돼요.':'출결과 보강을 함께 기록해요.'
+ $('#sourcehint').textContent=savedSource()&&featureOn('video')?subjects[0]+' · 화상수업은 그날 시간표 기준으로 표시돼요':demo?'예시는 실제 기록과 따로 저장돼요.':'출결과 보강을 함께 기록해요.'
 }
 $('#reviewtimes').onclick=()=>{
  const list=db.filter(r=>r.source&&r.provisional&&!r.end).sort((a,b)=>a.w-b.w||a.source.h-b.source.h);

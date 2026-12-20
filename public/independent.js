@@ -36,7 +36,8 @@ async function archiveCipher(pass,buf,opening){
 function archiveScreen(){
  show('백업 및 복원','<p>학생 명단, 시간표, 출결과 보강 기록을 한 파일에 담아요. 선생님 메시지와 확인 기록은 포함되지 않아요. 선생님 계정과 학부모 공유 링크는 새로 만들어 주세요.</p><div class="explain">백업 파일은 자동으로 지워지지 않아요. 원장님만 접근할 수 있는 곳에 보관하고 오래된 파일은 직접 지워 주세요.</div><button class="primary" id="takeArchive" type="button">백업 파일 받기</button><button class="outline" type="button" id="openArchive">빈 출석부에 복원하기</button>');
  $('#takeArchive').onclick=()=>archiveForm(false);
- $('#openArchive').onclick=()=>archiveForm(true)
+ if(account?.features)$('#openArchive').replaceWith(Object.assign(document.createElement('p'),{textContent:'기존 기록을 옮기려면 새로 설치한 출석부의 처음 설정 화면에서 ‘백업 파일로 복원’을 선택하세요. 이 학원의 기록은 덮어쓰지 않아요.'}));
+ else $('#openArchive').onclick=()=>archiveForm(true)
 }
 function archiveForm(opening){
  const summary=opening?'<p>선생님과 수업을 등록하기 전, 새 출석부에서만 복원할 수 있어요. 복원할 파일을 골라 주세요.</p><label>백업 파일<input type="file" required id="arcFile" accept=".onda"></label>':'<p>파일을 열 때 쓸 비밀번호를 6자 이상으로 정해 주세요. 잊으면 파일을 열 수 없어요. 출석부 로그인 비밀번호와 다르게 정해 주세요.</p>';

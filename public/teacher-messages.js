@@ -2,7 +2,7 @@
 const teacherMail=(()=>{
  const out=$('#directorMail'),inbox=$('#teacherMailOpen');
  let key='',serial=0,last=0,pending=0,active=null;
- const identity=()=>account&&!demo?account.stamp:'';
+ const identity=()=>account&&!demo&&featureOn('mail')?account.stamp:'';
  const validBox=box=>active===box&&box.key===identity()&&modal.open&&box.root===$('#mailBox');
  const time=t=>{
   const s=new Date(t+32400000).toISOString();

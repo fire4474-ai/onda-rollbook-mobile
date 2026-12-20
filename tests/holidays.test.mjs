@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {Miniflare} from 'miniflare';
+
 import {database} from '../tools/sqlite.mjs';
 import {ownerSpec} from '../tools/owner.mjs';
 import {apiKit,kst,newRow,patch} from './kit.mjs';
@@ -123,6 +123,7 @@ test('authenticated worker gets holidays, refuses holiday attendance and allows 
 test('online edition reads and reuses the annual calendar in Durable Object SQLite',async t=>{
  const code='TEST14',password=randomUUID(),boot=ownerSpec({label:'가상 학원',code,password,repeat:password}).boot;
  const service=calendar();
+ const {Miniflare}=await import('miniflare');
  const mf=new Miniflare({modules:true,cf:false,compatibilityDate:'2026-05-01',
   script:'Date.now=()=>'+kst('2028-02-22')+';\n'+readFileSync('dist/worker.mjs','utf8'),
   bindings:{ONDA_BOOT:JSON.stringify(boot),KASI_HOLIDAY_SERVICE_KEY:FAKE},
@@ -134,7 +135,9 @@ test('online edition reads and reuses the annual calendar in Durable Object SQLi
   if(response.headers.has('set-cookie'))cookie=response.headers.get('set-cookie').split(';')[0];
   const b=await response.json();assert.equal(response.status,200,b.error);if(b.stamp)stamp=b.stamp;return b
  };
- await call('login',{code,login:'director',password});const before=await call('read');
+ await call('login',{code,login:'director',password});
+ const initial=await call('read');
+ const before=await call('initialize',{rev:initial.rev,courses:[{name:'독서',minutes:50,rooms:['책방']}],features:{video:false,camp:false,mail:false}});
  const first=await call('officialHolidays',{year:2028});
  assert.equal(first.status,'ready');assert(first.holidays.some(h=>h.date===day));
  assert.deepEqual(await call('officialHolidays',{year:2028}),first);

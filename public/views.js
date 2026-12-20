@@ -5,9 +5,10 @@ const visibleRows=d=>rows(d).filter(selected);
 function filterUI(){
  $('#courseTabs').innerHTML=['전체',...subjects].map((name,i)=>i===0&&(isTeacher()||weeklyMode)||i>0&&!allowSubject(i-1)?'':'<button type="button" data-course="'+(i-1)+'" aria-pressed="'+(i-1===selectedSub)+'">'+name+'</button>').join('');
  $('#directorDashboard').hidden=account?.role!=='director'||demo;
- for(const id of ['#campBtn','#videoTimetableBtn'])if($(id))$(id).hidden=$('#directorDashboard').hidden;
- if($('#teacherCampBtn'))$('#teacherCampBtn').hidden=!isTeacher()||demo;
- $('#teacherVideoTimetableBtn').hidden=!isTeacher()||!allowSubject(0);
+ $('#campBtn').hidden=$('#directorDashboard').hidden||!featureOn('camp');
+ $('#videoTimetableBtn').hidden=$('#directorDashboard').hidden||!featureOn('video');
+ if($('#teacherCampBtn'))$('#teacherCampBtn').hidden=!isTeacher()||demo||!featureOn('camp');
+ $('#teacherVideoTimetableBtn').hidden=!isTeacher()||!allowSubject(0)||!featureOn('video');
  $('#closureBtn').hidden=!account;
  $('#scheduleStudentSearch').hidden=!account||demo;
  if($('#openRooms'))$('#openRooms').hidden=!account||demo;

@@ -20,7 +20,7 @@ function createLocal(file,t){
   try{
    init();
    const id=randomUUID(),uid='local:'+id,school=t.code.toLowerCase(),now=Date.now();
-   const book={db:[],bookings:[],settings:['영어 랩실','수학','리드인','기타'].map((name,i)=>({name,limit:0,duration:i===0?50:60,open:780,close:1140}))};
+   const book={db:[],bookings:[],settings:[],needsSetup:true};
    sql.exec('BEGIN IMMEDIATE');
    sql.prepare('INSERT INTO schools(id,label,book,updated,retained_from) VALUES(?,?,?,?,?)').run(school,t.label,JSON.stringify(book),now,'');
    sql.prepare("INSERT INTO members(id,email,uid,school,role,mask,label,stamp,created) VALUES(?,?,?,?,'director',15,'원장님',?,?)").run(id,uid,uid,school,randomUUID(),now);

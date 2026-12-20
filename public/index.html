@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#142e46"><title>온다 출석부</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css?v=310">
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#142e46"><title>온다 출석부</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css?v=320">
 <meta name="description" content="오늘 수업과 보강 일정을 한눈에">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="온다">
@@ -11,15 +11,17 @@
 <meta property="og:image:height" content="600">
 <meta property="og:image:alt" content="온다 출석부. 오늘 수업과 보강 일정을 한눈에. 골드 체크 표시가 있는 달력.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/courses.css?v=310">
-<link rel="stylesheet" href="/camps.css?v=310">
-<link rel="stylesheet" href="/video-timetable.css?v=310">
+<link rel="stylesheet" href="/courses.css?v=320">
+<link rel="stylesheet" href="/camps.css?v=320">
+<link rel="stylesheet" href="/video-timetable.css?v=320">
 <link rel="manifest" href="/rollbook.webmanifest"><link rel="apple-touch-icon" href="/rollbook-icon-180.png">
-<link rel="stylesheet" href="/reviews.css?v=310"><link rel="stylesheet" href="/month-calendar.css?v=310"><link rel="stylesheet" href="/lesson-audit.css?v=310"><link rel="stylesheet" href="/book-print.css?v=310"><link rel="stylesheet" href="/calendar-check.css?v=310"><link rel="stylesheet" href="/week-mail.css?v=310"><link rel="stylesheet" href="/today-board.css?v=310"><link rel="stylesheet" href="/classrooms.css?v=310"></head><body>
+<link rel="stylesheet" href="/reviews.css?v=320"><link rel="stylesheet" href="/month-calendar.css?v=320"><link rel="stylesheet" href="/lesson-audit.css?v=320"><link rel="stylesheet" href="/book-print.css?v=320"><link rel="stylesheet" href="/calendar-check.css?v=320"><link rel="stylesheet" href="/week-mail.css?v=320"><link rel="stylesheet" href="/today-board.css?v=320"><link rel="stylesheet" href="/classrooms.css?v=320"><link rel="stylesheet" href="/first-run.css?v=320">
+</head><body>
 <header><div class="bar"><button type="button" class="logo" id="rollbookHome" title="오늘 출석부로 돌아가기" disabled><svg width="41" height="36" viewBox="0 0 44 38" fill="none" aria-hidden="true"><path d="M2 24Q9 13 20 21T42 18Q34 33 20 26T2 24M5 30Q11 25 19 30T38 29Q31 38 19 33T5 30" fill="currentColor"/><path d="M25 1Q26 10 34 11Q26 12 25 20Q24 12 16 11Q24 10 25 1" fill="currentColor"/></svg><strong><b id="schoolName">온다</b> <span>출석부</span></strong></button>
 <div class="right"><button type="button" id="rollbookInstall">앱 설치</button><button type="button" id="rollbookShare">출석부 링크 공유</button><button id="mode" hidden data-act="mode"></button><button aria-label="도움말" data-act="help" class="icon" id="help" hidden>?</button></div></div></header>
 <section class="installHelp" id="rollbookInstallHelp" hidden aria-label="설치 및 공유 안내"><button type="button" id="rollbookHelpClose" aria-label="설치 및 공유 안내 닫기">×</button><p id="rollbookInstallMessage" role="status"></p><div id="rollbookShareActions" hidden><input id="rollbookInstallLink" aria-label="선생님용 출석부 주소" readonly><button type="button" id="rollbookCopyLink" class="outline">주소 복사</button></div></section>
 <section id="gate" class="entryCard"><div class="entryIcon">○</div><h1>출석부를 열고 있어요</h1><p>로그인 계정과 담당 과목을 확인 중입니다.</p></section>
+<section id="academyStart" aria-labelledby="asTitle" hidden></section>
 <main hidden>
 <section class="accountbar">
 <div class="who"><b id="whoLabel"></b><span id="scopeLabel"></span></div>
@@ -33,8 +35,8 @@
 <div id="reviewBody" hidden></div></section>
 <details id="calendarCheck" hidden><summary><span id="calendarCheckTitle"></span></summary><div id="calendarCheckList"></div></details>
 
-<script src="/video-timetable.js?v=310" defer></script>
-<div id="firstSteps" hidden>처음이라면 <b>과목 관리</b>에서 과목을 확인하고 <b>학생 추가</b>를 눌러 주세요. 선생님은 <b>학원 관리</b>에서 등록할 수 있어요.</div><div id="usageNotice" role="status" hidden></div>
+<script src="/video-timetable.js?v=320" defer></script>
+<div id="firstSteps" hidden><b>학생 추가</b>로 첫 수업을 등록하세요. 과목과 추가 기능은 <b>학원 관리</b>에서 바꿀 수 있어요.</div><div id="usageNotice" role="status" hidden></div>
 <div id="moveBanner" hidden></div>
 <div id="demoNotice" hidden>예시 연습 중 · 학생 명단에 반영되지 않아요.</div>
 <div class="tools"><div class="datewrap"><button data-act="prev" class="icon" aria-label="이전"><svg width="18" height="18" viewBox="0 0 20 20"><path d="m12 4-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><button data-act="pick" id="date"></button><input id="picker" type="date" aria-label="날짜로 이동" tabindex="-1"><button data-act="next" class="icon" aria-label="다음"><svg width="18" height="18" viewBox="0 0 20 20"><path d="m8 4 6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><button data-act="today" class="minor">오늘</button></div>
@@ -49,4 +51,4 @@
 <details id="teacherDashboard" class="teacherDashboard" hidden><summary>새 학생 첫 주 · 퇴원 후 보강</summary><div id="teacherTasks"></div></details>
 <footer><span id="storage"></span><div class="right"><span id="undoInfo">되돌릴 변경 없음</span><button type="button" data-act="undo" aria-describedby="undoInfo" id="undo">되돌리기</button><button type="button" id="printCurrent" data-act="print">인쇄</button></div></footer></main>
 <dialog id="alertPopup"></dialog><dialog id="modal"></dialog><div id="toast" role="status"></div>
-<script src="/independent.js?v=310"></script><script src="/views.js?v=310"></script><script src="/memo.js?v=310"></script><script src="/memo-actions.js?v=310"></script><script src="/schedule.js?v=310"></script><script src="/alerts.js?v=310"></script><script src="/kr-holidays.js?v=310"></script><script src="/lesson-counts.js?v=310"></script><script src="/lesson-updates.js?v=310"></script><script src="/app.js?v=310"></script><script src="/timetable.js?v=310"></script><script src="/sync.js?v=310"></script><script src="/camps.js?v=310"></script><script src="/courses.js?v=310"></script><script src="/reviews.js?v=310"></script><script src="/month-calendar.js?v=310"></script><script src="/calendar-check.js?v=310"></script><script src="/weekly-view.js?v=310"></script><script src="/today-board.js?v=310"></script><script src="/teacher-messages.js?v=310"></script><script src="/lesson-audit.js?v=310"></script><script src="/book-navigation.js?v=310"></script><script src="/book-print.js?v=310"></script><script src="/classrooms.js?v=310"></script><script src="/memo-navigation.js?v=310"></script><script src="/staff.js?v=310"></script><script src="/rollbook-install.js?v=310"></script></body></html>
+<script src="/first-run.js?v=320"></script><script src="/independent.js?v=320"></script><script src="/views.js?v=320"></script><script src="/memo.js?v=320"></script><script src="/memo-actions.js?v=320"></script><script src="/schedule.js?v=320"></script><script src="/alerts.js?v=320"></script><script src="/kr-holidays.js?v=320"></script><script src="/lesson-counts.js?v=320"></script><script src="/lesson-updates.js?v=320"></script><script src="/app.js?v=320"></script><script src="/timetable.js?v=320"></script><script src="/sync.js?v=320"></script><script src="/camps.js?v=320"></script><script src="/courses.js?v=320"></script><script src="/reviews.js?v=320"></script><script src="/month-calendar.js?v=320"></script><script src="/calendar-check.js?v=320"></script><script src="/weekly-view.js?v=320"></script><script src="/today-board.js?v=320"></script><script src="/teacher-messages.js?v=320"></script><script src="/lesson-audit.js?v=320"></script><script src="/book-navigation.js?v=320"></script><script src="/book-print.js?v=320"></script><script src="/classrooms.js?v=320"></script><script src="/memo-navigation.js?v=320"></script><script src="/staff.js?v=320"></script><script src="/rollbook-install.js?v=320"></script></body></html>

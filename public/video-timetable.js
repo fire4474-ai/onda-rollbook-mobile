@@ -52,6 +52,7 @@ function renderFixedVideoTable({weekdays,slots},vacant,studentLabel){
  }).join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function videoViewAccess(role,isDemo,englishAllowed){
+ if(typeof featureOn==='function'&&!featureOn('video'))return null;
  if(isDemo)return null;
  return role==='director'?'director':role==='teacher'&&englishAllowed?'english':null;
 }

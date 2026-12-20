@@ -8,9 +8,9 @@ function hash(pass){
 }
 // Credentials are generated separately on each install. Never ship a shared
 // initial password, a hosted service key, or a publicly claimable owner role.
-export function setup(label,code,login='director'){
+export function setup(label,code,login='director',legacyFixture=false){
  if(!/^[A-Z0-9]{3,8}$/.test(code)||!label.trim()||label.length>40||!/^[-a-z0-9_가-힣]{3,24}$/.test(login))throw Error('학원 이름, 코드, 아이디를 확인해 주세요.');
- const b={db:[],bookings:[],settings:['영어 랩실','수학','리드인','기타'].map((name,i)=>({name,limit:0,duration:i===0?50:60,open:780,close:1140}))};
+ const b=legacyFixture?{db:[],bookings:[],settings:['영어 랩실','수학','리드인','기타'].map((name,i)=>({name,limit:0,duration:i===0?50:60,open:780,close:1140}))}:{db:[],bookings:[],settings:[],needsSetup:true};
  const pass=randomBytes(18).toString('base64url'),id=randomUUID(),uid='local:'+id,school=code.toLowerCase(),stamp=randomUUID(),now=Date.now();
  const add=(table,cols,vals)=>'INSERT INTO '+table+'('+cols+') VALUES('+vals.map(quote).join(',')+');';
  const commands=[

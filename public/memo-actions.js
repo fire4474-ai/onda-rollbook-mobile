@@ -97,7 +97,7 @@ const memoIcons={
  note:'M13 4H4v16h16v-9M9 12l10-10 3 3-10 10-4 1z'
 };
 function memoActionsFor(r){
- const regular=!r.once,video=!demo&&(realDirector()||isTeacher()&&r.sub===0);
+ const regular=!r.once,video=!demo&&featureOn('video')&&(realDirector()||isTeacher()&&r.sub===0);
  return [
   ['absent','결석'],['book','보강 예약'],['time','등원 시간 변경'],
   ...(regular?[['week','수업 요일 변경']]:[]),

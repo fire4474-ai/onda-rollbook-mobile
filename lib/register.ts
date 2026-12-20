@@ -13,7 +13,7 @@ type School=Head & {id:string;label:string;rev:number;book:string;updated:number
 type Entry={row:Row; bookings:Booking[]};
 type EnrollmentKind='new'|'add'|'drop'|'exit'|'review';
 type EnrollmentEvent={day:string;name:string;tag?:string;sub:number;kind:EnrollmentKind;studentKey?:string;firstOn?:string};
-export type Book={separateStudents?:[string,string][];originals?:z.infer<typeof originalGrid>[];pastCourses?:z.infer<typeof pastCourse>[];roomPlans?:ClassroomPlan[];removedSubjects?:number[];camps?:Camp[];db:Row[];settings:Room[];bookings:Booking[];lessonUpdates?:LessonUpdate[];enrollmentEvents?:EnrollmentEvent[];closures?:Closure[];holidayOpenDays?:string[]};
+export type Book={needsSetup?:true;features?:z.infer<typeof featuresSchema>;separateStudents?:[string,string][];originals?:z.infer<typeof originalGrid>[];pastCourses?:z.infer<typeof pastCourse>[];roomPlans?:ClassroomPlan[];removedSubjects?:number[];camps?:Camp[];db:Row[];settings:Room[];bookings:Booking[];lessonUpdates?:LessonUpdate[];enrollmentEvents?:EnrollmentEvent[];closures?:Closure[];holidayOpenDays?:string[]};
 const uuid=()=>crypto.randomUUID();
 const rooms=['영어 랩실','수학','리드인','기타'] as const;
 function empty():Book{return {db:[],settings:rooms.map(name=>({name,limit:0,duration:name===rooms[0]?50:60,open:780,close:1140})),bookings:[]}}
@@ -179,7 +179,13 @@ const editVideoChange=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('time'),time:minute}).strict(),
  z.object({kind:z.literal('cancel')}).strict()
 ]);
+const featuresSchema=z.object({video:z.boolean(),camp:z.boolean(),mail:z.boolean()}).strict();
+const startCourse=z.object({
+ name:z.string().max(80),minutes:integer(1,720),rooms:z.array(z.string().max(80)).min(1).max(100)
+}).strict();
 const requestBody=z.discriminatedUnion("action",[
+ z.object({action:z.literal("initialize"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),courses:z.array(startCourse).min(1).max(31),features:featuresSchema}).strict(),
+ z.object({action:z.literal("features"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),features:featuresSchema}).strict(),
  z.object({action:z.literal("read"),rev:integer(0,Number.MAX_SAFE_INTEGER).optional(),stamp:ident.optional(),partial:z.boolean().optional()}).strict(),
  z.object({action:z.literal("classrooms"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),change:classroomChanges}).strict(),
  z.object({action:z.literal("catalog"),...common,rev:integer(0,Number.MAX_SAFE_INTEGER),change:catalogChange}).strict(),
@@ -242,7 +248,7 @@ async function manageCatalog(db:D1Database,b:Book,p:Person,c:z.infer<typeof cata
   if(c.kind==='add'){
    if(names.length>=31)reject(422,'과목은 삭제한 과목을 포함해 31개까지 관리할 수 있어요. 삭제한 과목을 복원해 이름을 변경해 주세요.');
    b.settings.push({name,limit:0,duration:60,open:780,close:1140})
-  }else b.settings[index].name=index===0&&name==='영어'?rooms[0]:name
+  }else b.settings[index].name=!b.features&&index===0&&name==='영어'?rooms[0]:name
  }
  if(removed.size)b.removedSubjects=[...removed];else delete b.removedSubjects
 }
@@ -273,7 +279,7 @@ function view(p:Person,s:School,same:boolean,b:Book=empty(),size?:number){
  const welcome=teacherWelcome(b,p,kstDay());
  const welcomeTasks=owns(p)?undefined:welcome,directorWelcome=owns(p)?welcome:undefined;
  const lessonUpdates=b.lessonUpdates?.filter(e=>allowed(p,e.sub));
- return {...meta,separateStudents:owns(p)?b.separateStudents:undefined,originals:owns(p)?b.originals:undefined,pastCourses:owns(p)?b.pastCourses:undefined,roomPlans:b.roomPlans?.filter(x=>allowed(p,x.sub)&&(!x.draft||owns(p))),removedSubjects:owns(p)?b.removedSubjects:undefined,camps:b.camps?.filter(c=>allowed(p,c.sub)).map(c=>owns(p)?c:{...c,changes:c.changes.filter(item=>!item.directorOnly)}),enrollmentEvents,welcomeTasks,directorWelcome,lessonUpdates,used:owns(p)?usage(size||s.packed_bytes):undefined,book:{closures:(b.closures||[]).filter(c=>c.sub===undefined||allowed(p,c.sub)),holidayOpenDays:b.holidayOpenDays||[],db:b.db.filter(r=>allowed(p,r.sub)),bookings:b.bookings.filter(k=>allowed(p,k.sub)),settings:b.settings.map((r,i)=>owns(p)||allowed(p,i)?r:defaults[i]||{...defaults[3],name:""})}}
+ return {...meta,needsSetup:!!b.needsSetup,features:b.features,separateStudents:owns(p)?b.separateStudents:undefined,originals:owns(p)?b.originals:undefined,pastCourses:owns(p)?b.pastCourses:undefined,roomPlans:b.roomPlans?.filter(x=>allowed(p,x.sub)&&(!x.draft||owns(p))),removedSubjects:owns(p)?b.removedSubjects:undefined,camps:b.camps?.filter(c=>allowed(p,c.sub)).map(c=>owns(p)?c:{...c,changes:c.changes.filter(item=>!item.directorOnly)}),enrollmentEvents,welcomeTasks,directorWelcome,lessonUpdates,used:owns(p)?usage(size||s.packed_bytes):undefined,book:{closures:(b.closures||[]).filter(c=>c.sub===undefined||allowed(p,c.sub)),holidayOpenDays:b.holidayOpenDays||[],db:b.db.filter(r=>allowed(p,r.sub)),bookings:b.bookings.filter(k=>allowed(p,k.sub)),settings:b.settings.map((r,i)=>owns(p)||allowed(p,i)?r:{...defaults[3],name:""})}}
 }
 const onDay=(r:Row,d:string)=>r.camp?r.camp.dates.includes(d):r.start<=d&&(!r.end||r.end>d)&&new Date(d).getUTCDay()===r.w;
 function at(r:Row,d:string){const t=Object.keys(r.times).filter(x=>x<=d).sort().at(-1);return r.special[d]??(t?r.times[t]:-1)}
@@ -1790,7 +1796,7 @@ async function run(db:D1Database,actor:Person,body:unknown,useCalendar=false){
  const input=requestBody.parse(body);
  let p=actor;
  if(input.action!=='read'&&input.stamp!==p.stamp)deny();
- if(input.action==='classrooms'||input.action==='catalog'||input.action==='read'||input.action==='save'||input.action==='camp'||input.action==='student'||input.action==='memoSchedule'||input.action==='assignVideo'||input.action==='editVideo'){
+ if(input.action==='initialize'||input.action==='features'||input.action==='classrooms'||input.action==='catalog'||input.action==='read'||input.action==='save'||input.action==='camp'||input.action==='student'||input.action==='memoSchedule'||input.action==='assignVideo'||input.action==='editVideo'){
   for(let retry=0;retry<3;retry++){
    const cached=input.action==='read'&&input.stamp===p.stamp?input.rev??-1:-1;
    const from=retentionStart();
@@ -1807,11 +1813,27 @@ async function run(db:D1Database,actor:Person,body:unknown,useCalendar=false){
      const e=JSON.parse(school.last_edit) as Edit;
      if(allowed(actor,e.sub))scoped=e
     }
-   }else scoped=singleEdit(input,school,actor);
+   }else if(input.action!=='initialize'&&input.action!=='features')scoped=singleEdit(input,school,actor);
    const snapshot=await loadParts(db,school,scoped?.lane,actor);
    if(!snapshot)continue;
    const data=snapshot.data;
    if(input.action==='read')return scoped?editReply(actor,school,data,scoped,snapshot.size):view(actor,school,false,data,snapshot.size);
+   if(input.action==='initialize'||input.action==='features'){
+    if(!owns(actor))deny();
+    if(input.action==='initialize'){
+     if(!data.needsSetup||!freshArchiveTarget(school,data)||await db.prepare('SELECT school FROM onda_book_written WHERE school=?').bind(p.school).first())
+       reject(409,'이미 설정된 출석부입니다. 새로고침해 주세요.');
+     initializeCourses(data,input.courses,from)
+    }else if(data.needsSetup)reject(409,'처음 설정을 먼저 마쳐 주세요.');
+    data.features=input.features;
+    checkFeatures(data);
+    const updated=Date.now(), saved=await persist(db,school,snapshot,data,{now:updated,actor});
+    if(!saved)conflict();
+    return view(actor,{...school,rev:school.rev+1,updated,packed_bytes:saved.weight},false,data,saved.size)
+   }
+   if(data.needsSetup)reject(409,'먼저 과목과 교실을 설정하세요.');
+   if(input.action==='camp'&&data.features?.camp===false)reject(409,'학원 관리에서 특강 시간표를 먼저 켜세요.');
+   if((input.action==='assignVideo'||input.action==='editVideo')&&data.features?.video===false)reject(409,'학원 관리에서 화상수업을 먼저 켜세요.');
    p=scopePerson(actor,data);
    guardRetention(input,from);
    if(useCalendar&&kstDay()>='2027-01-01')cachedDays.set(data.settings,await cachedHolidayDays(db));
@@ -1830,6 +1852,7 @@ async function run(db:D1Database,actor:Person,body:unknown,useCalendar=false){
    if(input.action==='editVideo')editVideo(data,p,input.id,input.ruleId,input.day,input.repeat,input.change);
    if(input.action==='student')manageStudent(data,p,input.id,input.change);
    if(input.action==='save')apply(data,p,input.delta);
+   checkFeatures(data);
    if(input.action!=='catalog'&&(data.camps?.length||releasing))
     validateCamps(data,p,input.action==='save'?affectedAttendanceDays(input.delta):undefined,releasing?campRestorations(prior,data):undefined);
    if(input.action==='camp'&&!input.confirm){
@@ -1903,6 +1926,7 @@ const backupSchema=z.object({
  format:z.literal('onda-classroom-1'),
  created:integer(0,Number.MAX_SAFE_INTEGER),label:line,
  data:z.object({
+  features:featuresSchema.optional(),
   separateStudents:z.array(z.tuple([ident,ident]).refine(([x,y])=>x<y)).refine(p=>new Set(p.map(v=>v.join('/'))).size===p.length).optional(),
   originals:originalsSchema.optional(),pastCourses:pastSchema.optional(),roomPlans:classroomHistory.optional(),db:z.array(row).max(10000),bookings:z.array(booking),settings:z.array(room).min(1).max(31),
   closures:closures.optional(),holidayOpenDays:holidayOpenDays.optional(),removedSubjects:z.array(subject).optional(),
@@ -1939,11 +1963,38 @@ function validatedArchiveData(data:Book){
  }
  return data
 }
+// The bootstrap flag belongs only to a brand-new deployment. Never infer it from an empty roster.
+function initializeCourses(book:Book,inputs:z.infer<typeof startCourse>[],from:string){
+ const normalize=(s:string)=>s.normalize('NFKC').trim().replace(/\s+/g,' ');
+ const key=(s:string)=>s.replace(/\s/g,'').toLowerCase();
+ const used=new Set(['전체','전체과목','영어랩실']);
+ const plans:ClassroomPlan[]=[];
+ book.settings=inputs.map((input,sub)=>{
+  const name=normalize(input.name);
+  if(!/^[가-힣A-Za-z0-9][가-힣A-Za-z0-9 ·+()._/-]{0,19}$/.test(name)||used.has(key(name)))
+   reject(422,'과목 이름을 확인하세요. 중복되거나 예약된 이름은 사용할 수 없어요.');
+  used.add(key(name));
+  const names=input.rooms.map(normalize);
+  if(names.some(n=>!n||n.length>30||/[<>\u0000-\u001f]/.test(n))||new Set(names.map(key)).size!==names.length)
+   reject(422,name+'의 교실 이름을 확인하세요. 같은 과목에 같은 이름의 교실을 두 번 쓸 수 없어요.');
+  const columns=names.map((name,i)=>({name,key:uuid(),limit:0,tone:i%8}));
+  plans.push({sub,from,once:false,draft:false,version:uuid(),moves:[],days:Array.from({length:7},(_,w)=>({w,rooms:columns.map(c=>({...c})),seats:[]}))});
+  return {name,limit:0,duration:input.minutes,open:780,close:1140}
+ });
+ book.roomPlans=classroomHistory.parse(plans);
+ delete book.needsSetup
+}
+function checkFeatures(data:Book){
+ if(data.features?.video===false&&data.db.some(r=>r.alerts?.some(a=>a.kind==='video')||Object.keys(r.videoMarks||{}).length))
+  reject(409,'화상수업 기록이 연결돼 있어요. 화상수업을 켜 두세요.');
+ if(data.features?.camp===false&&(data.camps?.length||data.db.some(r=>r.camp)))
+  reject(409,'특강 기록이 연결돼 있어요. 특강 시간표를 켜 두세요.')
+}
 function freshArchiveTarget(school:School,data:Book){
  // Even a school emptied by ordinary deletion does not become a fresh target.
  return !data.db.length&&!data.bookings.length&&!data.camps?.length&&
   !data.lessonUpdates?.length&&!data.enrollmentEvents?.length&&!data.closures?.length&&
-  !data.pastCourses?.length&&!data.originals?.length&&!data.roomPlans?.length&&!data.holidayOpenDays?.length&&!data.removedSubjects?.length&&eq(data.settings,empty().settings)
+  !data.pastCourses?.length&&!data.originals?.length&&!data.roomPlans?.length&&!data.holidayOpenDays?.length&&!data.removedSubjects?.length&&(data.needsSetup?data.settings.length===0:eq(data.settings,empty().settings))
 }
 async function archiveAction(db:D1Database,p:Person,body:Record<string,unknown>){
  if(!owns(p)||body.stamp!==p.stamp)deny();
@@ -1952,6 +2003,7 @@ async function archiveAction(db:D1Database,p:Person,body:Record<string,unknown>)
  const snapshot=await loadParts(db,header,undefined,p);
  if(!snapshot)conflict();
  if(body.action==='backup'){
+  if(snapshot.data.needsSetup)reject(409,'먼저 학원 설정을 끝내 주세요.');
   const data=trimBook(snapshot.data,retentionStart());
   const payload={format:'onda-classroom-1',created:Date.now(),label:header.label,data};
   const checked=backupSchema.safeParse(payload);
@@ -1965,6 +2017,7 @@ async function archiveAction(db:D1Database,p:Person,body:Record<string,unknown>)
  if(!parsed.success)reject(422,'독립판에서 저장한 백업 파일인지 확인해 주세요.');
  if(await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='parent_calendar_shares'").bind().first()&&await db.prepare("SELECT id FROM parent_calendar_shares WHERE school=? LIMIT 1").bind(p.school).first())reject(409,'학부모 공유 기록이 있는 출석부에는 복원할 수 없어요.');
  const data=validatedArchiveData(parsed.data.data);
+ checkFeatures(data);
  const cutoff=retentionStart();
  trimBook(data,cutoff);
  validatedArchiveData(data);
@@ -2026,7 +2079,11 @@ export async function handleBook(req:Request,db:D1Database|undefined,holidayServ
  }
  const p=await db.prepare("SELECT m.*,l.handle FROM sessions x JOIN members m ON x.member=m.id JOIN schools s ON s.id=m.school LEFT JOIN logins l ON l.member=m.id WHERE x.digest=? AND x.expires>? AND s.active=1").bind(token,Date.now()).first<Person&{handle:string}>();
  if(!p)return reply({error:'로그인이 필요해요.'},401);
- if(['messageCount','messageList','messageSend','messageConfirm'].includes(String(body.action)))return reply(await messageRequest(db,p,body,reject));
+ if(['messageCount','messageList','messageSend','messageConfirm'].includes(String(body.action))){
+  const status=await db.prepare("SELECT json_extract(book,'$.features.mail') AS enabled,json_extract(book,'$.needsSetup') AS pending FROM schools WHERE id=?").bind(p.school).first<{enabled:number|null;pending:number|null}>();
+  if(!status||status.enabled===0||status.pending)reject(409,'학원 관리에서 선생님 메시지를 먼저 켜세요.');
+  return reply(await messageRequest(db,p,body,reject))
+ }
  if(body.action==='reviewList'||body.action==='reviewSave'){
   return reply(await reviewRequest(db,p,body,kstDay(),retentionStart(),async rev=>{
    const head=await db.prepare('SELECT id,rev,book,retained_from,packed_bytes,last_edit FROM schools WHERE id=? AND rev=? AND active=1').bind(p.school,rev).first<School>();

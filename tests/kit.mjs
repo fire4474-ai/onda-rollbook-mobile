@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import {today} from '../tools/sample.mjs';
 export {generate,today,cut,shift,newRow} from '../tools/sample.mjs';
 export const kst=d=>Date.parse(d+'T13:30:00+09:00');
-export function apiKit(){
+export function apiKit({fresh=false}={}){
  Date.now=()=>kst(today);
  const ctx=database();ctx.init();
  const {sql,db}=ctx,env={DB:db};
- const owner=setup('연습학원','MOCK');sql.exec(owner.sql);
+ const owner=setup('연습학원','MOCK','director',!fresh);sql.exec(owner.sql);
  const head=()=>sql.prepare("SELECT * FROM schools WHERE id='mock'").get();
  const fetchBook=async()=> (await loadParts(db,head())).data;
  const mutate=async fn=>{

@@ -1,0 +1,4 @@
+*{box-sizing:border-box}body{margin:0;background:#f3f7fa;color:#213c50;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}
+header{background:#15344d;color:#f6fcff;font-size:14px;text-align:center;padding:15px}header b{color:#ffe8b3}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border-radius:10px;font-weight:650}
+a{color:#14675d;font-weight:700}main{margin:5vh auto;width:min(100% - 28px,600px)}li{margin:8px 0}

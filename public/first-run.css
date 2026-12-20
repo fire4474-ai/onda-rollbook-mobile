@@ -1,0 +1,39 @@
+#academyStart[hidden],#academyStart [hidden]{display:none!important}
+#academyStart{width:min(100% - 28px,600px);margin:clamp(18px,5vh,64px) auto 80px;word-break:keep-all;line-height:1.55}
+.asCard{background:#fff;border:1px solid #dce6eb;box-shadow:0 12px 38px #142e4410;border-radius:22px;padding:clamp(18px,4vw,36px);overflow-wrap:anywhere}
+.asKicker{font-size:14px;font-weight:750;color:#176960}
+.asSteps{display:flex;gap:8px;list-style:none;padding:0;margin:18px 0 26px;color:#5a7181}
+.asSteps li{flex:1;text-align:center;border-top:4px solid #dfebef;padding-top:7px;font-size:14px;font-weight:650}
+.asSteps .asDone{border-color:#72afa2}
+.asSteps [aria-current]{border-color:#11675b;color:#11675b}
+.asCard h1{font-size:clamp(21px,5.8vw,28px);margin:0;color:#142f46;line-height:1.35;letter-spacing:-.04em}
+.asCard h1:focus{outline:none}
+.asCard .asHint,.asCard .asNote{font-size:15px;line-height:1.6;color:#506879;margin:9px 0 21px}
+.asCard .asNote{background:#f0f6f8;border-radius:10px;padding:12px 14px;font-size:14px;margin:16px 0}
+.asCard input:not([type=checkbox]){border:1px solid #c5d3dc;color:#173047;background:white;border-radius:10px;font-size:16px;min-height:46px;width:100%;padding:9px 11px;margin:6px 0 0;min-width:0}
+.asCard button{min-height:44px;font-size:15px;line-height:1.3;white-space:normal}
+.asCourse{display:grid;grid-template-columns:minmax(0,1fr) 104px auto;align-items:end;gap:8px;margin-bottom:14px}
+.asCourse label{color:#233e55;font-size:14px;font-weight:650;min-width:0}
+.asCard .asDel{background:#fff;border:0;color:#954437;padding:7px 4px;font-size:14px}
+.asCard .asAdd,.asCard .asCopy{color:#106154;background:#edf8f5;border:1px solid #c7e4db;font-weight:650;padding:10px 14px}
+.asCard .asCopy{margin:6px 0 0 6px;color:#34566b;background:#fff;border-color:#d6e0e7;font-size:14px;padding:9px}
+.asRooms{margin:0 0 16px;padding:10px 14px 14px;border:1px solid #d5e0e8;border-radius:13px;min-width:0}
+.asRooms legend{color:#173953;font-size:17px;font-weight:750;padding:0 6px}
+.asRow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.asCard .asRow input{margin:0}
+.asRow button{flex-shrink:0}
+.asCard label.asFlag,.asSettings label.asFlag{cursor:pointer;display:flex;gap:13px;border:1px solid #d8e3e8;border-radius:13px;margin:10px 0;padding:15px 14px;align-items:center;background:#fff;font-size:16px;line-height:1.45}
+label.asFlag:has(input:checked){background:#edf9f5;border-color:#509888}
+.asCard label.asFlag input,.asSettings label.asFlag input{min-height:0;width:21px;height:21px;accent-color:#106458;margin:0;flex-shrink:0}
+.asFlag small,.asRecovery small{display:block;font-size:13px;line-height:1.55;color:#546b7c;margin-top:3px}
+.asError:not(:empty){color:#9b392f;font-weight:600;margin:15px 0;font-size:14px}
+.asFooter,.asSummary{margin-top:20px}
+.asSummary summary{cursor:pointer;color:#30536c;font-weight:700}
+.asSummary li{margin-bottom:9px}
+.asFooter{display:flex;gap:10px}
+.asFooter button{padding:10px 18px;border:1px solid #d5dfe7;background:#fff}
+.asFooter button.asGo{flex:1;background:#15344d;color:#fff;border:0;min-height:50px}
+.asFooter button.asGo:hover:not(:disabled){background:#205477}
+.asRecovery{font-size:14px;text-align:center;color:#526a7c;margin-top:22px;padding-top:15px;border-top:1px solid #e1eaee}
+.asCard .asRecovery button{background:none;border:0;color:#106458;text-decoration:underline;text-underline-offset:4px;padding:6px}
+@media(max-width:390px){.asCourse{grid-template-columns:minmax(0,1fr) 84px auto;gap:5px}.asCourse label{font-size:13px}.asRooms .asCopy{margin-left:0;display:flex}.asFooter button{padding:10px}.asSteps li{font-size:13px}}

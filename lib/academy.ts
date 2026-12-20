@@ -36,7 +36,7 @@ function setup(storage:DurableObjectStorage,env:Secrets){
   typeof t.label!=='string'||!t.label.trim()||t.label.length>40||
   !/^v1\$[a-f0-9-]{36}\$[a-zA-Z0-9+/]{43}=$/.test(t.hash)||!/^[a-f0-9]{32}$/.test(t.marker)||!/^[a-f0-9]{64}$/.test(t.recovery))throw Error('Installer configuration missing');
  const school=t.code.toLowerCase(),id=crypto.randomUUID(),uid='local:'+id,now=Date.now();
- const book={db:[],bookings:[],settings:['영어 랩실','수학','리드인','기타'].map((name,i)=>({name,limit:0,duration:i===0?50:60,open:780,close:1140}))};
+ const book={db:[],bookings:[],settings:[],needsSetup:true};
  storage.transactionSync(()=>{
   sql.exec(ONDA_SCHEMA);
   sql.exec('INSERT INTO schools(id,label,book,updated,retained_from) VALUES(?,?,?,?,?)',school,t.label.trim(),JSON.stringify(book),now,retentionStart());
@@ -78,7 +78,7 @@ export class SchoolLedger{
   if(path==='/api/status'&&req.method==='GET'){
    const marker=this.state.storage.sql.exec('SELECT marker FROM onda_install').one().marker;
    const check=await retentionStatus(this.db);
-   return Response.json({version:'3.1',marker,ready:check.ready,from:check.from,alarm:(await this.state.storage.getAlarm())!==null},{headers:publicCalendarHeaders})
+   return Response.json({version:'3.2',marker,ready:check.ready,from:check.from,alarm:(await this.state.storage.getAlarm())!==null},{headers:publicCalendarHeaders})
   }
   if(path==='/api/book'&&req.method==='POST')return handleBook(req,this.db,this.env.KASI_HOLIDAY_SERVICE_KEY);
   if(path==='/api/parent-calendar'&&req.method==='POST'){

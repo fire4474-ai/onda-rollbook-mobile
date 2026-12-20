@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
-import {Miniflare} from 'miniflare';
+
 import {randomUUID} from 'node:crypto';
 import '../docs/install-code.js';
 import {generate,today,kst,patch} from './kit.mjs';
@@ -19,7 +19,7 @@ test('mobile installer validates inputs and only activates the exact GitHub Page
  assert.equal(config.vars,undefined);
  assert.deepEqual(config.durable_objects.bindings,[{class_name:'SchoolLedger',name:'LEDGER'}]);
 });
-function instance(boot){
+function instance(boot,Miniflare){
  return new Miniflare({modules:true,cf:false,script:'Date.now=()=>'+kst(today)+';\n'+readFileSync('dist/worker.mjs','utf8'),compatibilityDate:'2026-05-01',bindings:{ONDA_BOOT:JSON.stringify(boot)},durableObjects:{LEDGER:{className:'SchoolLedger',useSQLite:true}}});
 }
 function client(mf){
@@ -35,14 +35,16 @@ test('real local Workers SQLite: phone-created credentials, new-school isolation
  const a=await makeBootstrap('가상 학원 A',p,p),b=await makeBootstrap('가상 학원 B',q,q);
  assert.notEqual(a.boot.hash,b.boot.hash);assert.notEqual(a.boot.marker,b.boot.marker);
  assert(!JSON.stringify(a.boot).includes(p));assert(!JSON.stringify(a.boot).includes(a.recovery.replaceAll('-','')));
- const ma=instance(a.boot),mb=instance(b.boot);
+ const {Miniflare}=await import('miniflare');
+ const ma=instance(a.boot,Miniflare),mb=instance(b.boot,Miniflare);
  try{
   const c=client(ma),d=client(mb),bad=client(mb);
   await bad('read',{},401);
   await c('login',{code:a.boot.code,login:'director',password:p});
   await d('login',{code:b.boot.code,login:'director',password:q});
   assert.equal((await c('read')).book.db.length,0);assert.equal((await d('read')).book.db.length,0);
-  const first=await c('read');const sample=structuredClone(first.book);generate(sample,2);
+  const first=await c('read');assert.equal(first.needsSetup,true);const sample=structuredClone(first.book);
+  sample.settings=['가상 과목 A','가상 과목 B'].map(name=>({name,limit:0,duration:60,open:780,close:1140}));generate(sample,2);
   await c('restore',{archive:{label:'가상 학원 A',format:'onda-classroom-1',created:Date.now(),data:sample},rev:first.rev,confirm:true});
   const full=await c('read');assert(full.book.db.length>0);
   const before=full.book.db.find(r=>r.sub===0&&!full.book.bookings.some(b=>b.id===r.id));

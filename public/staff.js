@@ -56,10 +56,11 @@ function teamScreen(data,tab='staff',status=''){
   '<small>지금 다니는 정규수업과 앞으로의 일정은 그대로예요. 보강과 연결된 결석 정보는 보강일 기준으로 보관해요.</small></details>';
  const list=data.staff;
  const rows=list.map((t,i)=>'<div class="personRow"><div><b>'+esc(t.label)+'</b><small>'+esc(t.handle?.split('/').pop()||t.email)+'</small><span>'+courseText(t.mask)+' · '+(t.joined?'로그인 확인':'첫 로그인 전')+'</span></div><button type="button" class="outline" data-member="'+i+'">'+'변경'+'</button></div>').join('');
- show(esc(account.school)+' · 학원 관리','<div class="schoolLine"><button type="button" id="manageSchoolCourses" class="outline">과목 관리</button> <button type="button" class="outline" id="courseCapBtn">과목별 정원 설정</button> <button type="button" class="outline" id="pastCoursesBtn">퇴원 기록 보관함</button></div>'+(!account.login?'<button type="button" id="setupOwner" class="outline">원장님 아이디 만들기</button>':'')+(status?'<p class="successNote" role="status">'+esc(status)+'</p>':'') +intro+policy+'<button type="button" class="outline" id="backupClass">백업 및 복원</button><button type="button" class="primary" id="newMember">'+'＋ 선생님 등록'+'</button><div class="personList">'+(rows||'<p>아직 등록한 '+'선생님이'+' 없어요.</p>')+'</div>');
+ show(esc(account.school)+' · 학원 관리','<div class="schoolLine"><button type="button" id="manageSchoolCourses" class="outline">과목 관리</button> <button type="button" id="schoolFeatures" class="outline">추가 기능</button> <button type="button" class="outline" id="courseCapBtn">과목별 정원 설정</button> <button type="button" class="outline" id="pastCoursesBtn">퇴원 기록 보관함</button></div>'+(!account.login?'<button type="button" id="setupOwner" class="outline">원장님 아이디 만들기</button>':'')+(status?'<p class="successNote" role="status">'+esc(status)+'</p>':'') +intro+policy+'<button type="button" class="outline" id="backupClass">백업 및 복원</button><button type="button" class="primary" id="newMember">'+'＋ 선생님 등록'+'</button><div class="personList">'+(rows||'<p>아직 등록한 '+'선생님이'+' 없어요.</p>')+'</div>');
  bindCopy();
  $('#backupClass').onclick=archiveScreen;
  $('#manageSchoolCourses').onclick=()=>courseManager();
+ $('#schoolFeatures').onclick=()=>academyStart.manage();
  if($('#pastCoursesBtn'))$('#pastCoursesBtn').onclick=pastCoursesView;
  if($('#courseCapBtn'))$('#courseCapBtn').onclick=()=>roomSetting(allowSubject(selectedSub)?selectedSub:subjects.findIndex((_,i)=>allowSubject(i)));
  if($('#setupOwner'))$('#setupOwner').onclick=()=>setupSelf();

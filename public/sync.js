@@ -25,6 +25,7 @@ function linkedRollbookDay(search){
  return d&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='1900-01-01'&&d<='2200-12-31'&&Number.isFinite(+date(d))&&ymd(date(d))===d?d:''
 }
 function goGate(err){
+ if(typeof academyStart!=='undefined')academyStart.reset();
  weeklyMode=false;
  if(typeof memoNav!=='undefined')memoNav.reset();
  if(typeof classrooms!=='undefined')classrooms.reset();
@@ -64,7 +65,7 @@ function syncState(label,kind){
  $('#syncText').textContent=label;
 }
 function syncBar(){
- if(!account)return;
+ if(!account||account.needsSetup)return;
  const teacher=isTeacher();
  $('#help').hidden=false;$('#mode').hidden=teacher;$('#staffBtn').hidden=teacher||demo;
  $('#schoolName').textContent=account.school;document.title=account.school+' 출석부';
@@ -129,12 +130,12 @@ async function connect(){
  }catch(e){goGate(e)}finally{polling=false}
 }
 function switchMode(){
- if(isTeacher()||!account||saving)return;
+ if(isTeacher()||!account||account.needsSetup||saving)return;
  cycle++;studentSearch='';selectedSub=-1;demo=!demo;viewTime=null;day=now();globalThis.weeklyMode=false;monthly=false;$('#toast').style.display='none';
  $('#alertPopup').close();load();render();if(!demo)refreshShared(true)
 }
 async function refreshShared(force=false){
- if(!account||saving||polling||document.hidden)return;
+ if(!account||account.needsSetup||saving||polling||document.hidden)return;
  const token=cycle;
  polling=true;
  try{
