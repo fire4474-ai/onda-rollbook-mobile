@@ -49,58 +49,49 @@
  let publishing;
  if(meta?.content==='pending')share.hidden=true;
  // A fresh, detached canvas draws only the registered name, never page pixels.
- function drawCard(name){
+ async function drawCard(name){
+  const bg=new Image();
+  await new Promise((resolve,reject)=>{
+   bg.onload=resolve;bg.onerror=reject;
+   bg.src='/school-calendar-ivory.jpg'
+  });
   const canvas=document.createElement('canvas');
   canvas.width=1200;canvas.height=600;
   const c=canvas.getContext('2d',{alpha:false});
-  const bg=c.createLinearGradient(0,0,1200,600);
-  bg.addColorStop(0,'#132d47');bg.addColorStop(1,'#105754');
-  c.fillStyle=bg;c.fillRect(0,0,1200,600);
-  const path=(d,color)=>{c.fillStyle=color;c.fill(new Path2D(d))};
-  path('M0 535 C300 465 620 690 1200 412V600H0Z','#ffffff0d');
-  path('M0 590 C420 445 720 705 1200 495V600H0Z','#ffffff0f');
-  const box=(x,y,w,h,r,fill)=>{
-   c.fillStyle=fill;
-   if(!c.roundRect){c.fillRect(x,y,w,h);return}
-   c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+  c.drawImage(bg,0,0,1200,600);
+  const font=(size,weight=900)=>{c.font=weight+' '+size+'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif'};
+  const width=s=>c.measureText(s).width;
+  const paint=(text,center,limit)=>{
+   const m=c.measureText(text);
+   c.fillText(text,62,center+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,limit)
   };
-  c.save();c.translate(959,297);c.rotate(0.09);
-  box(-142,-128,284,274,38,'#06293666');
-  box(-142,-142,284,274,38,'#fcf9f0');
-  box(-142,-142,284,82,[38,38,0,0],'#efca83');
-  for(const x of [-77,55])box(x,-170,22,60,11,'#fff6dd');
-  c.lineWidth=27;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#107761';
-  c.stroke(new Path2D('M-60 30 L-15 72 L64 -10'));
-  c.restore();
-  path('M1111 353Q1116 405 1164 409Q1116 413 1111 463Q1106 413 1058 409Q1106 405 1111 353','#f0cb87');
-  const font=(size,weight=700)=>{c.font=weight+' '+size+'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif'};
-  const letters=typeof Intl.Segmenter==='function'
-   ?Array.from(new Intl.Segmenter('ko').segment(name),x=>x.segment):Array.from(name);
-  let lines,size;
-  for(size=96;size>=30;size-=2){
-   font(size);lines=[''];
-   for(const ch of letters){
-    const i=lines.length-1;
-    if(lines[i]&&c.measureText(lines[i]+ch).width>690)lines.push(ch);
-    else lines[i]+=ch
+  c.fillStyle='#142d46';
+  const title=name+' 출석부',max=718;
+  font(108);
+  const size=Math.min(108,Math.floor(108*max/width(title)));
+  if(size>=66){
+   font(size);
+   paint(title,254,max)
+  }else{
+   // Keep the suffix together and prefer a natural space near the midpoint.
+   const letters=typeof Intl.Segmenter==='function'
+    ?Array.from(new Intl.Segmenter('ko').segment(name),x=>x.segment):Array.from(name);
+   font(82);
+   let best=Infinity,top=name,bottom='출석부';
+   for(let i=1;i<=letters.length;i++){
+    const a=letters.slice(0,i).join('').trim(),b=(letters.slice(i).join('')+' 출석부').trim();
+    if(!a)continue;
+    const w=width(a),h=width(b);
+    const penalty=i===letters.length||/\s/u.test(letters[i-1]+letters[i])?0:84;
+    const score=Math.max(w,h)+penalty;
+    if(score<best){best=score;top=a;bottom=b}
    }
-   if(lines.length<=2&&lines.length*size<=156)break
+   const fit=Math.min(82,Math.floor(82*max/Math.max(width(top),width(bottom))));
+   font(fit);
+   paint(top,241-fit*0.63,max);paint(bottom,241+fit*0.63,max)
   }
-  if(lines.length===2){
-   // Prefer a balanced break between words for longer names.
-   let best=Infinity;
-   for(let i=1;i<letters.length;i++){
-    const a=letters.slice(0,i).join('').trim(),b=letters.slice(i).join('').trim();
-    const w=c.measureText(a).width,h=c.measureText(b).width;
-    if(!w||!h||Math.max(w,h)>690)continue;
-    const score=Math.abs(w-h)+(/\s/u.test(letters[i-1]+letters[i])?0:600);
-    if(score<best){best=score;lines=[a,b]}
-   }
-  }
-  c.fillStyle='#fffdf8';c.textBaseline='middle';
-  lines.forEach((line,i)=>c.fillText(line.trim(),78,219-(lines.length-1-i)*size*1.16,690));
-  font(102);c.fillStyle='#f1ce8e';c.fillText('출석부',76,345);
-  font(34,500);c.fillStyle='#d2e8e6';c.fillText('오늘 수업과 보강 일정을 한눈에',81,463);
+  c.fillStyle='#203950';font(size>=66?52:44,500);
+  paint('오늘 수업과 보강 일정을 한눈에',size>=66?357:395,704);
   for(const quality of [.92,.8,.65]){
    const jpeg=canvas.toDataURL('image/jpeg',quality);
    if(jpeg.startsWith('data:image/jpeg;base64,')&&jpeg.length<180000)return jpeg.split(',')[1]
@@ -112,7 +103,9 @@
   if(!meta||!label||!account||demo||account.role!=='director'||account.school!==label)return false;
   if(!publishing)publishing=(async()=>{
    try{
-    const result=await rpc('saveSchoolCard',{label,jpeg:drawCard(label)});
+    const jpeg=await drawCard(label);
+    if(!account||demo||account.role!=='director'||account.school!==label)return false;
+    const result=await rpc('saveSchoolCard',{label,jpeg});
     if(result.ready){meta.content='ready';share.hidden=false}
     return !!result.ready
    }catch{return false}

@@ -14,7 +14,9 @@ test('school link uses only the registered name, escapes HTML and has no static 
  assert.ok(!html.includes('<test>'));
  assert.ok(!html.includes('온다학원'));
  assert.equal(html.match(/property="og:image"/g).length,1);
- assert.ok(html.includes('property="og:image" content="https://example.test/api/school-card.jpg?v=1"'));
+ assert.ok(html.includes('property="og:image" content="https://example.test/api/school-card.jpg?v=2"'));
+ assert.ok(html.includes('property="og:description" content="오늘 수업과 보강 일정을 한눈에"'));
+ assert.ok(html.includes('property="og:title" content="A &amp; &quot;B&quot; &lt;test&gt; $&amp; 학원 출석부"'));
  assert.equal(validCard('not an image'),false);
  assert.equal(validCard('x'.repeat(190000)),false);
 });
