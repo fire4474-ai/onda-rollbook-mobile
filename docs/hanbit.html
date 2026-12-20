@@ -103,6 +103,86 @@ main{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
  td{padding:5px}.foot{font-size:13px}.head small{display:none}
 }
 @media(prefers-reduced-motion:no-preference){.land{animation:land .42s ease-out}@keyframes land{from{background:#ffebaf;transform:scale(.96)}}}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1.22fr;gap:2px}
+.tab{padding:4px 0;min-width:0;font-size:clamp(13px,3.65vw,16px);flex-direction:column;gap:3px;min-height:57px;letter-spacing:-.05em}
+.tab svg{width:20px;height:20px}
+@media(min-width:560px){.tab{flex-direction:row;gap:6px;min-height:46px}}
+#memo,#make{padding:16px}
+#memo h2,#make h2{font-size:19px}
+.switcher,.who,.meta,.tool,.modes,.actions,.entry,.flex,.choice{display:flex;align-items:center;gap:8px}
+.who,.meta,.entry,.flex{justify-content:space-between}
+.meta{margin:13px 0 0}
+.meta strong{font-size:19px}
+.meta small,.tag{display:inline-block;padding:3px 8px;border-radius:7px;background:#eaf2f8;color:#38566d;font-size:13px;font-weight:700}
+.modes{padding:4px;border-radius:12px;background:#eff3f5;gap:3px;margin-top:12px}
+.modes button{background:transparent;border-color:transparent;flex:1;color:#4c6273;min-height:41px}
+.modes button[aria-pressed=true]{color:#0e6355;background:#fff;box-shadow:0 1px 5px #183a4d20}
+.linkbtn{border:0;text-decoration:underline;text-underline-offset:4px;color:#265164;padding:0 2px;background:transparent}
+.help,.minor,.detail,.entry small{font-size:14px;color:#4e6778;line-height:1.55}
+.help{margin-top:10px}
+.detail{margin-bottom:12px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tool{font-size:15px;justify-content:flex-start;background:#fbfcfe;min-height:58px;padding:8px 10px;gap:8px;text-align:left}
+.tool svg{color:#547688;width:20px;height:20px}
+.tool.absent{color:#984234;border-color:#edcec7;background:#fff5f2}
+.tool.book{color:#0e6758;border-color:#b8ddd2;background:#eaf8f4}
+.tool.absent svg,.tool.book svg{color:inherit}
+#records{margin-top:10px;display:grid;gap:5px}
+#records:empty{display:none}
+.record{border-radius:9px;padding:8px 10px;background:#f1f6f8;color:#294959;font-size:14px;overflow-wrap:anywhere}
+.record button{min-height:35px}
+#direct{margin-top:12px}
+dialog{width:min(420px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:19px;border:0;box-shadow:0 16px 60px #0e254844;color:#132f44;padding:18px}
+dialog::backdrop{background:#0c253c75}
+dialog h2{font-size:19px}
+dialog .quit{width:42px;min-height:42px;font-size:23px;padding:0;background:#f4f8fa;border:none}
+dialog p{font-size:15px;margin:11px 0;color:#344e61}
+dialog label,#direct label{display:block;font-size:14px;font-weight:700;margin:12px 0 5px}
+dialog select,textarea{border:1px solid #c8d8df;border-radius:10px;display:block;width:100%;color:#16384b;min-height:46px;padding:10px;font:inherit;background:white;resize:vertical}
+dialog .actions,#direct .actions,.case .actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:7px}
+.actions button{flex:1 1 auto;padding:7px 9px;min-height:44px}
+button.primary{background:#0c6c60;color:white;border-color:#0c6c60}
+button.danger{color:#a34231;background:#fff6f3;border-color:#ebc8c2}
+button.wide{width:100%;display:flex;gap:10px;justify-content:space-between;align-items:center;margin:6px 0}
+button.wide small{font-weight:500;font-size:13px}
+.case{border-top:1px solid #e1e9ee;margin-top:14px;padding-top:14px}
+.entry{font-size:16px;margin-bottom:6px}
+.tag.wait{color:#954318;background:#fff1e4}
+.tag.booked{color:#0f645b;background:#e8f7f3}
+.tag.done{color:#27558a;background:#e8f3ff}
+.case p,.case .minor{font-size:14px}
+.row small.extra{font-size:13px;color:#0a6c61;max-width:40ch;overflow-wrap:anywhere}
+.row>div:first-child{min-width:0;flex:1}
+.row .buttons{flex-shrink:0}
+.row .buttons button{padding:0 11px}
+#list .row .mini{border:0;min-height:36px;background:none;padding:0;display:block;font-size:16px}
+#list .mini:after{content:' ›';color:#678393;font-size:16px}
+#hint{color:#a23f2e;font-size:14px;margin-top:7px}
+#notice{overflow-wrap:anywhere}
+#stats{font-size:13px;color:#0b6556;font-weight:700}
+@media(max-width:380px){
+ #memo,#make{padding:12px}
+ .tool{font-size:14px;gap:6px;padding:7px;min-height:54px}
+ .tool svg{width:17px;height:17px}
+ .actions button{font-size:13px;padding:6px 8px}
+ #list .row{padding:9px}
+ #list .row .buttons button{padding:0 8px}
+ .minor,.detail,.help{font-size:13px}
+}
+@media(max-width:340px){
+ .tool{font-size:13px;gap:4px;padding:5px}
+ .tool svg{width:15px;height:15px}
+ .tab{font-size:12px}
+}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.days button{padding:0}
+.days button[aria-pressed=true]{background:#0b6a60;color:white}
+#warning{color:#a23f2e}
+#make summary{font-weight:700;font-size:14px;cursor:pointer}
+#tryMemo{margin-top:18px;background:#f0f8f7;color:#07665b}
+.case .actions:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}
+.case .actions:has(button:nth-child(4)) button{padding:6px 4px}
+.modes button{font-size:15px}
 </style>
 </head><body>
 <header><div class="bar"><h1>한빛영어학원 출석부</h1><span>가상 학원 체험</span></div></header>
@@ -111,6 +191,8 @@ main{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 <div class="tabs" role="group" aria-label="체험 선택">
  <button class="tab" id="layoutTab" aria-pressed="true" aria-controls="layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M12 9v12M3 15h18"/></svg>교실 배치</button>
  <button class="tab" id="attendTab" aria-pressed="false" aria-controls="attend"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="17" rx="3"/><rect x="9" y="2" width="6" height="5" rx="1.5" fill="currentColor"/><path d="m8 14 3 3 5-6"/></svg>출결 체크</button>
+ <button class="tab" id="memoTab" aria-pressed="false" aria-controls="memo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H4v16h16v-9M9 12l10-10 3 3-10 10-4 1z"/></svg>메모장</button>
+ <button class="tab" id="makeTab" aria-pressed="false" aria-controls="make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>보강 전광판</button>
 </div>
 <p id="notice" role="status" hidden></p>
 <section id="layout" aria-labelledby="editor">
@@ -128,6 +210,33 @@ main{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
  <div class="top"><h2 id="roll">오늘 수업 · 영어</h2><span id="count" aria-live="polite"></span></div>
  <div id="list"></div>
 </section>
+<section id="memo" aria-labelledby="memoTitle" hidden>
+ <h2 id="memoTitle">출석부 메모장</h2>
+ <div class="modes" role="group" aria-label="메모 방식">
+  <button id="pick" aria-pressed="true">버튼으로 선택</button><button id="write" aria-pressed="false">직접 입력</button>
+ </div>
+ <div class="meta"><div class="who"><strong id="who"></strong><small>영어</small></div><button class="linkbtn" id="switch">학생 바꾸기</button></div>
+ <p class="detail" id="detail"></p>
+ <div id="tools" class="tools"></div>
+ <div id="direct" hidden>
+  <label for="request">예문을 누르거나 직접 입력해 보세요.</label>
+  <div class="actions"><button data-example="오늘 결석">오늘 결석</button><button data-example="오늘 결석 내일 4시 보강">오늘 결석 내일 4시 보강</button></div>
+  <textarea id="request" rows="2" autocomplete="off" maxlength="60" placeholder="오늘 결석 내일 4시 보강"></textarea>
+  <p class="minor">체험에서는 오늘 결석과 오늘·내일 오후 1~8시 보강을 연습할 수 있어요. 실제 학생 정보는 적지 마세요.</p>
+  <div class="actions"><button class="primary" id="preview">미리보기</button></div>
+  <div id="hint" role="status"></div>
+ </div>
+ <div id="records"></div>
+</section>
+<section id="make" aria-labelledby="makeTitle" hidden>
+ <div class="flex"><h2 id="makeTitle">보강 전광판</h2><span id="stats"></span></div>
+ <div id="cases"></div>
+ <button class="wide" id="tryMemo">메모장에서 결석 기록하기 <span aria-hidden="true">→</span></button>
+</section>
+<dialog id="sheet" aria-labelledby="heading">
+ <div class="flex"><h2 id="heading"></h2><button id="closeSheet" class="quit" aria-label="닫기">×</button></div>
+ <div id="form"></div><div class="actions" id="actions"></div>
+</dialog>
 <p id="note">연습한 내용은 새로고침하면 사라져요.</p>
 <nav aria-label="예시 화면 도구"><button id="copy">링크 복사</button><button id="reset">처음으로</button></nav>
 <output id="status" role="status"></output><input readonly hidden id="url" aria-label="가상 학원 링크">
@@ -182,34 +291,248 @@ function select(id,keyboard){
  if(chosen.has(id))chosen.delete(id);else chosen.add(id);
  say();draw();if(keyboard)board.querySelector('[data-id="'+id+'"]').focus()
 }
-function show(attendance){
- $('layout').hidden=attendance;$('attend').hidden=!attendance;
- $('layoutTab').setAttribute('aria-pressed',String(!attendance));$('attendTab').setAttribute('aria-pressed',String(attendance));
- if(attendance)roster()
-}
 function tally(){
  const n=mark=>marks.filter(v=>v===mark).length;
  $('count').textContent='출석 '+n('출석')+'명 · 결석 '+n('결석')+'명'
 }
+const memoIcons={
+ absent:'M6 4h12a2 2 0 0 1 2 2v14H4V6a2 2 0 0 1 2-2M8 2v4m8-4v4M4 9h16m-10 3 4 4m0-4-4 4',
+ book:'M7 4h10a3 3 0 0 1 3 3v13H4V7a3 3 0 0 1 3-3M8 2v4m8-4v4M4 9h16m-8 3v5m-2.5-2.5h5',
+ time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2',
+ week:'M4 5h16v15H4zM8 3v4m8-4v4M4 10h16M8 13v.5m4-.5v.5m4-.5v.5M8 17v.2m4-.2v.2',
+ add:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M19 8v6m-3-3h6',
+ bell:'M6 11a6 6 0 1 1 12 0v3l2 3H4l2-3zM10 20q2 3 4 0M12 3v2',
+ note:'M13 4H4v16h16v-9M9 12l10-10 3 3-10 10-4 1z'
+};
+const keys=['layout','attend','memo','make'];
+const names={absent:'결석',book:'보강 예약',time:'등원 시간 변경',week:'수업 요일 변경',add:'학생 추가',bell:'알림 설정',note:'기타 메모',settings:'학생 설정'};
+memoIcons.settings='M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4';
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+memoIcons[k]+'"/></svg>';
+$('tools').innerHTML=Object.entries(names).map(([key,name])=>'<button class="tool '+key+'" data-tool="'+key+'">'+icon(key)+name+'</button>').join('');
+const sheet=$('sheet'),dayNames='일월화수목금토';
+const base=new Date(Date.now()+9*3600000);
+function dateAt(n){const d=new Date(+base+n*86400000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+'('+dayNames[d.getUTCDay()]+')'}
+const colors=['#142e46','#94601d','#0b705f','#734394'];
+const fake=['바','사','아','자','차'];
+let current,selected,jobs,settings;
+const initial=new URLSearchParams(location.search).get('demo');
+const firstTab=keys.includes(initial)?initial:'layout';
+const clock=t=>'오후 '+Math.floor(t/60)+(t%60?':'+String(t%60).padStart(2,'0'):'시');
+const regularTime=i=>hour(confirmed[i])*60;
+const actual=i=>settings[i].time??regularTime(i);
+const lessonLine=i=>clock(actual(i))+' · '+room(confirmed[i])+'교실';
+const statusName={wait:'보강 대기',booked:'예약',done:'보강 완료',none:'보강 없음'};
+const jobLine=j=>j.state==='booked'||j.state==='done'?dateAt(j.day)+' '+clock(j.minute)+' '+statusName[j.state]:statusName[j.state];
+const nameOf=i=>lessons[i].name;
+const settingsFor=()=>({color:0,days:'',note:'',alert:null,time:null});
+function extras(i){
+ const a=settings[i],lines=[];
+ if(a.time!==null)lines.push('오늘만 '+clock(a.time)+' 등원');
+ if(a.days)lines.push('다음 주부터 '+a.days);
+ if(a.alert!==null)lines.push('알림 예시 · '+clock(actual(i)-a.alert)+' 등원 준비');
+ if(a.note)lines.push('메모 · '+a.note);
+ return lines
+}
+function view(key){
+ current=key;say();message.textContent='';url.hidden=true;
+ for(const k of keys){$(k).hidden=k!==key;$(k+'Tab').setAttribute('aria-pressed',String(k===key))}
+ if(key==='memo')memo();
+ if(key==='make')makeBoard();
+ if(key==='attend'){roster();if(changes().length)say('아직 확정 전이에요. 교실 배치에서 ‘배치 확정’을 눌러 주세요.',true)}
+}
+for(const k of keys)$(k+'Tab').onclick=()=>view(k);
+function show(attendance){view(attendance?'attend':'layout')}
+function refresh(key,feedback){
+ if(sheet.open)sheet.close();
+ view(key);if(feedback)say(feedback)
+}
+function popup(title,html,buttons=[]){
+ $('heading').textContent=title;$('form').innerHTML=html;$('actions').replaceChildren();
+ for(const [title,run,style] of buttons){
+  const b=document.createElement('button');b.textContent=title;b.className=style||'';b.onclick=run;$('actions').append(b)
+ }
+ if(!sheet.open)sheet.showModal();
+ sheet.scrollTop=0;$('closeSheet').focus({preventScroll:true})
+}
+$('closeSheet').onclick=()=>sheet.close();
+const option=(value,title,valueNow)=>'<option value="'+value+'"'+(String(value)===String(valueNow)?' selected':'')+'>'+title+'</option>';
+const field=(id,label,opts)=>'<label for="'+id+'">'+label+'</label><select id="'+id+'">'+opts+'</select>';
+const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const minuteField=t=>field('minute','시간',seq(43,i=>option(60+i*10,clock(60+i*10),t)));
+function caption(i){return '<p><b>'+nameOf(i)+'</b> · '+dateAt(0)+' · '+lessonLine(i)+'</p>'}
+function selectMode(write){
+ $('pick').setAttribute('aria-pressed',String(!write));$('write').setAttribute('aria-pressed',String(write));
+ $('tools').hidden=write;$('direct').hidden=!write;$('hint').textContent=''
+}
+function choose(i){
+ selected=i;$('request').value='';selectMode(false);refresh('memo')
+}
+$('pick').onclick=()=>selectMode(false);
+$('write').onclick=()=>selectMode(true);
+$('switch').onclick=()=>{
+ popup('학생 바꾸기','<p>오늘 정규 수업이 있는 학생이에요.</p>'+regular.map(i=>'<button class="wide" data-choose="'+i+'">'+nameOf(i)+'<small>'+lessonLine(i)+'</small></button>').join(''));
+ $('form').querySelectorAll('[data-choose]').forEach(b=>b.onclick=()=>choose(+b.dataset.choose))
+};
+function memo(){
+ const i=selected;
+ $('who').textContent=nameOf(i);$('who').style.color=colors[settings[i].color];
+ $('detail').textContent=dateAt(0)+' · '+lessonLine(i)+(marks[i]?' · '+marks[i]:'');
+ $('records').replaceChildren();
+ if(jobs[i]){
+  const b=document.createElement('button');b.className='wide';
+  b.textContent=jobLine(jobs[i])+' · 전광판 보기 ›';b.onclick=()=>view('make');$('records').append(b)
+ }
+ for(const v of extras(i)){const el=document.createElement('p');el.className='record';el.textContent=v;$('records').append(el)}
+}
+function mark(i,state){
+ marks[i]=state;
+ if(state==='결석')jobs[i]??={state:'wait',from:0};else delete jobs[i]
+}
+function absence(i){
+ if(jobs[i])return popup('결석 기록',caption(i)+'<p>이미 결석으로 기록했어요. '+jobLine(jobs[i])+'</p>',[['보강 전광판 보기',()=>refresh('make'),'primary']]);
+ popup('결석',caption(i)+'<p>'+(marks[i]==='출석'?'출석을 결석으로 바꿔요. ':'')+'보강 날짜는 나중에 정해도 돼요.</p>',[
+  ['결석만 저장',()=>{mark(i,'결석');refresh('make',nameOf(i)+' 학생을 보강 대기에 넣었어요.')}],
+  ['보강 예약하기',()=>booking(i),'primary']
+ ])
+}
+function booking(i,day,minute){
+ const prev=jobs[i],fresh=!prev;
+ if(prev&&['done','none'].includes(prev.state))return popup('보강 기록', '<p>'+nameOf(i)+' · '+statusName[prev.state]+' 상태예요. 전광판에서 대기로 되돌린 후 예약하세요.</p>',[['보강 전광판 보기',()=>refresh('make'),'primary']]);
+ day=day??prev?.day??1;minute=minute??prev?.minute??240;
+ const info=fresh?(marks[i]==='출석'?'오늘 출석을 결석으로 바꾸고 보강을 예약해요.':'오늘 결석과 보강 예약을 함께 기록해요.'):'결석 기록은 그대로 유지해요.';
+ popup('보강 예약','<p><b>'+nameOf(i)+'</b> · '+dateAt(prev?.from??0)+' 결석분</p><p class="minor">'+info+'</p>'+
+  field('date','보강 날짜',seq(15,k=>option(k,(k===0?'오늘 ':k===1?'내일 ':'')+dateAt(k),day)))+minuteField(minute)+
+  '<p id="warning" role="alert" class="minor"></p>',[
+   [fresh?'결석과 보강 저장':prev.state==='booked'?'예약 변경 저장':'보강 예약 저장',()=>{
+    const d=+$('date').value,m=+$('minute').value;
+    if(!d&&!lessons[i].makeup&&Math.abs(m-actual(i))<60){$('warning').textContent='오늘 정규 수업과 겹쳐요. 다른 시간을 골라 주세요.';return}
+    if(fresh)mark(i,'결석');
+    jobs[i]={from:prev?.from??0,state:'booked',day:d,minute:m};
+    $('request').value='';refresh('make',nameOf(i)+' · '+dateAt(d)+' '+clock(m)+' 보강을 예약했어요.')
+   },'primary']
+  ])
+}
+function processJob(i,action){
+ const job=jobs[i];
+ if(action==='book')return booking(i);
+ const actions={
+  none:['보강 없음','결석은 남기고 대기 목록에서 빼요.'+(job.state==='booked'?' 예약도 함께 취소돼요.':''),'보강 없음 처리'],
+  wait:['예약 취소','결석은 남기고 보강 대기로 되돌려요.','예약 취소하기'],
+  undo:['처리 취소','보강 대기로 되돌려요. 필요한 경우 다시 예약해 주세요.','보강 대기로 되돌리기'],
+  done:['보강 완료','오늘 보강 수업을 마쳤나요?','보강 완료 처리']
+ };
+ const [title,detail,button]=actions[action];
+ popup(title,'<p><b>'+nameOf(i)+'</b> · '+dateAt(job.from)+' 결석분</p><p>'+detail+'</p>',[[button,()=>{
+  const state=action==='undo'?'wait':action;
+  jobs[i]=state==='done'?{...job,state}:{from:job.from,state};
+  refresh('make',nameOf(i)+' · '+statusName[state]+' 처리했어요.')
+ },action==='none'?'danger':'primary']])
+}
+function makeBoard(){
+ const group=state=>ids.filter(i=>jobs[i]?.state===state);
+ $('stats').textContent='대기 '+group('wait').length+'명 · 예약 '+group('booked').length+'명';
+ const card=i=>{
+  const j=jobs[i],booked=j.state==='booked',waiting=j.state==='wait';
+  const btn=(a,text,c='')=>'<button data-action="'+a+'" class="'+c+'">'+text+'</button>';
+  return '<article class="case" data-job="'+i+'"><div class="entry"><strong>'+nameOf(i)+'</strong><span class="tag '+j.state+'">'+statusName[j.state]+'</span></div>'+
+   '<p class="minor">'+dateAt(j.from)+' 결석'+(j.day!=null?' → '+dateAt(j.day)+' '+clock(j.minute)+' 보강':'')+'</p>'+
+   (booked&&j.day>0?'<p class="help">보강일에 완료 처리할 수 있어요.</p>':'')+
+   '<div class="actions">'+(waiting?btn('book','보강 예약','primary')+btn('none','보강 없음'):
+    booked?(j.day===0?btn('done','보강 완료 처리','primary'):'')+btn('book','예약 변경')+btn('wait','예약 취소')+btn('none','보강 없음'):
+    btn('undo',statusName[j.state]+' 취소'))+'</div></article>'
+ };
+ const active=group('wait').concat(group('booked').sort((a,b)=>jobs[a].day-jobs[b].day||jobs[a].minute-jobs[b].minute));
+ const closed=group('done').concat(group('none'));
+ $('cases').innerHTML=(active.map(card).join('')||'<p class="help">대기 중이거나 예약된 보강이 없어요.</p>')+
+  (closed.length?'<details class="case"><summary>처리한 보강 '+closed.length+'건</summary>'+closed.map(card).join('')+'</details>':'')
+}
+$('cases').onclick=e=>{
+ const b=e.target.closest('[data-action]');if(b)processJob(+b.closest('[data-job]').dataset.job,b.dataset.action)
+};
+$('tryMemo').onclick=()=>choose(regular.find(i=>!marks[i])??selected);
+function addLesson(){
+ const next=fake[lessons.length-5];
+ if(!next)return popup('학생 추가','<p>체험용 학생을 모두 추가했어요. ‘처음으로’를 누르면 다시 연습할 수 있어요.</p>');
+ popup('학생 추가','<p>가상 학생 <b>샘플 '+next+'</b>의 영어 수업을 추가해요.</p>'+
+  field('hour','오늘 수업 시간',seq(3,n=>option(n+3,'오후 '+(n+3)+'시',3)))+field('room','교실',seq(2,n=>option(n+1,(n+1)+'교실',1))),[
+   ['학생 추가',()=>{
+    const slot=+$('hour').value*10+Number($('room').value),i=lessons.length;
+    lessons.push({name:'샘플 '+next,slot});ids.push(i);regular.push(i);confirmed.push(slot);draft.push(slot);
+    historyStack.forEach(prev=>prev.push(slot));settings.push(settingsFor());marks.push('');selected=i;
+    chosen.clear();draw([i]);refresh('layout',nameOf(i)+' · '+when(slot)+' 수업에 추가했어요.')
+   },'primary']
+  ])
+}
+function edit(key,i){
+ if(key==='absent')return absence(i);
+ if(key==='book')return booking(i);
+ if(key==='add')return addLesson();
+ const a=settings[i];let html,save;
+ if(key==='time'){
+  html='<p class="minor">오늘만 바뀌고 정규 배치는 유지돼요.</p>'+minuteField(actual(i));
+  save=()=>{
+   const t=+$('minute').value;
+   if(jobs[i]?.day===0&&Math.abs(t-jobs[i].minute)<60)return '오늘 보강 시간과 겹쳐요. 다른 시간을 골라 주세요.';
+   a.time=t===regularTime(i)?null:t
+  }
+ }else if(key==='week'){
+  html='<p>다음 주부터 수업할 요일을 골라 보세요.</p><div class="days">'+[...'월화수목금토일'].map(d=>'<button aria-pressed="'+(a.days||dayNames[base.getUTCDay()]).includes(d)+'">'+d+'</button>').join('')+'</div>';
+  save=()=>{
+   const days=[...$('form').querySelectorAll('.days [aria-pressed=true]')].map(b=>b.textContent);
+   if(!days.length)return '요일을 한 개 이상 선택해 주세요.';
+   a.days=days.join('·')+'요일'
+  }
+ }else if(key==='bell'){
+  html=field('alertTime','등원 준비 알림',option('off','알림 끄기',a.alert===null?'off':a.alert)+[5,10,20,30].map(m=>option(m,m+'분 전',a.alert??10)).join(''))+'<p class="minor">이 화면에서 알림 시각만 미리 봐요. 휴대폰 알림은 울리지 않아요.</p>';
+  save=()=>{a.alert=$('alertTime').value==='off'?null:+$('alertTime').value}
+ }else if(key==='note'){
+  html='<label for="textNote">오늘 메모</label><textarea id="textNote" rows="3" maxlength="120" autocomplete="off" placeholder="예) 다음 시간에 단어 시험"></textarea><p class="minor">실제 학생 정보는 입력하지 마세요. 비우고 저장하면 메모가 지워져요.</p>';
+  save=()=>{a.note=$('textNote').value.trim()}
+ }else{
+  html=field('nameColor','이름 색상',['남색','황토색','초록색','보라색'].map((v,n)=>option(n,v,a.color)).join(''))+'<p class="minor">메모장과 출결 명단의 이름 색상을 바꿔요.</p>';
+  save=()=>{a.color=+$('nameColor').value}
+ }
+ popup(names[key],caption(i)+html+'<p role="alert" id="warning"></p>',[['저장',()=>{
+  const err=save();if(err){$('warning').textContent=err;return}
+  refresh('memo',nameOf(i)+' · '+names[key]+' 저장 완료')
+ },'primary']]);
+ if(key==='note')$('textNote').value=a.note;
+ if(key==='week')$('form').querySelectorAll('.days button').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')))
+}
+$('tools').onclick=e=>{const key=e.target.closest('[data-tool]')?.dataset.tool;if(key)edit(key,selected)};
+$('direct').onclick=e=>{const txt=e.target.dataset.example;if(txt){$('request').value=txt;$('hint').textContent=''}};
+$('preview').onclick=()=>{
+ const value=$('request').value.replace(/\s+/g,'');
+ if(/^(오늘)?결석$/.test(value))return absence(selected);
+ const m=value.match(/^(?:오늘)?결석(오늘|내일)(?:오후)?([1-8])시보강$/);
+ if(m)return booking(selected,m[1]==='내일'?1:0,+m[2]*60);
+ $('hint').textContent='위 예문을 눌러 시간을 바꿔 보세요. 일반 메모는 ‘버튼으로 선택’에서 ‘기타 메모’를 이용하세요.'
+};
 function roster(){
- $('list').innerHTML=ids.slice().sort((a,b)=>confirmed[a]-confirmed[b]||a-b).map(i=>{
-  const s=lessons[i];
-  return '<div class="row" data-key="'+i+'" role="group" aria-label="'+s.name+'"><div><b>'+s.name+'</b><small>'+when(confirmed[i])+(s.makeup?' · 보강':'')+'</small></div><div class="buttons">'+
-   ['출석','결석'].map(v=>'<button aria-pressed="'+(marks[i]===v)+'">'+v+'</button>').join('')+'</div></div>'
- }).join('');tally()
+ const items=regular.map(i=>({i,t:actual(i),r:room(confirmed[i])}));
+ for(const i of ids)if(jobs[i]?.day===0)items.push({i,t:jobs[i].minute,r:room(confirmed[i]),extra:true});
+ $('list').innerHTML=items.sort((a,b)=>a.t-b.t||a.r-b.r||a.i-b.i).map(({i,t,r,extra})=>{
+  const name=nameOf(i),tag=extra?'보강':jobs[i]?.state==='none'?'보강 없음':'';
+  const title=extra?'<b>'+name+'</b>':'<button class="mini" style="color:'+colors[settings[i].color]+'" data-memo="'+i+'">'+name+'</button>';
+  const buttons=extra?'<button data-board>'+(jobs[i].state==='done'?'보강 완료':'보강 예약')+'</button>':
+   ['출석','결석'].map(v=>'<button data-mark="'+v+'" aria-pressed="'+(marks[i]===v)+'">'+v+'</button>').join('');
+  return '<div class="row" data-key="'+i+'" role="group" aria-label="'+name+(extra?' 보강':'')+'"><div>'+title+
+   '<small>'+clock(t)+' · '+r+'교실'+(tag?' · '+tag:'')+'</small>'+
+   (extra?'':'<small class="extra" data-detail="'+i+'"></small>')+'</div><div class="buttons">'+buttons+'</div></div>'
+ }).join('');
+ for(const el of $('list').querySelectorAll('[data-detail]'))el.textContent=extras(+el.dataset.detail).join(' · ');
+ tally()
 }
 $('list').onclick=e=>{
- const button=e.target.closest('button');if(!button)return;
- const i=+button.closest('.row').dataset.key;
- marks[i]=marks[i]===button.textContent?'':button.textContent;
- for(const b of button.parentElement.children)b.setAttribute('aria-pressed',String(marks[i]===b.textContent));
- tally()
+ const b=e.target.closest('button');if(!b)return;
+ const i=+b.closest('.row').dataset.key;
+ if(b.hasAttribute('data-memo'))return choose(i);
+ if(b.hasAttribute('data-board'))return view('make');
+ const next=marks[i]===b.dataset.mark?'':b.dataset.mark;
+ const update=()=>{mark(i,next);if(sheet.open)sheet.close();roster();if(next==='결석')say(nameOf(i)+' · 보강 전광판에 추가했어요.');else say()};
+ if(jobs[i]&&jobs[i].state!=='wait'&&next!=='결석')return popup('결석 해제','<p>'+nameOf(i)+' 학생의 연결된 보강 기록도 함께 지워져요.</p>',[['돌아가기',()=>sheet.close()],['결석 해제',update,'danger']]);
+ update()
 };
-$('attendTab').onclick=()=>{
- show(true);
- if(changes().length)say('아직 확정 전이에요. 교실 배치에서 ‘배치 확정’을 눌러 주세요.',true);else say()
-};
-$('layoutTab').onclick=()=>{show(false);say()};
 $('undo').onclick=()=>{
  if(!historyStack.length)return;
  draft=historyStack.pop();chosen.clear();say();draw([],'직전 이동을 되돌렸어요.')
@@ -217,13 +540,19 @@ $('undo').onclick=()=>{
 $('cancel').onclick=()=>{chosen.clear();draw()};
 $('apply').onclick=()=>{
  const changed=changes();if(!changed.length)return;
+ const conflict=changed.find(i=>settings[i].time===null&&jobs[i]?.day===0&&Math.abs(hour(draft[i])*60-jobs[i].minute)<60);
+ if(conflict!==undefined)return popup('시간이 겹쳐요','<p>'+nameOf(conflict)+' 학생의 오늘 보강과 겹쳐요. 다른 시간으로 옮겨 주세요.</p>');
  confirmed=draft.slice();historyStack=[];chosen.clear();draw();show(true);
  say(changed.length===1?lessons[changed[0]].name+' · '+when(confirmed[changed[0]])+'로 옮겼어요.':changed.length+'명의 새 배치를 출석부에 반영했어요.');
  $('attendTab').focus({preventScroll:true})
 };
 function reset(){
- stopDrag();confirmed=lessons.map(s=>s.slot);draft=confirmed.slice();
- marks=lessons.map((_,i)=>i===0?'출석':'');historyStack=[];chosen.clear();say();draw();roster();show(false);
+ stopDrag();if(sheet.open)sheet.close();
+ lessons.length=5;ids.length=5;regular.length=4;
+ selected=1;settings=lessons.map(settingsFor);jobs={2:{from:-2,state:'booked',day:0,minute:300}};
+ selectMode(false);$('request').value='';
+ confirmed=lessons.map(s=>s.slot);draft=confirmed.slice();
+ marks=lessons.map((_,i)=>i===0?'출석':'');historyStack=[];chosen.clear();say();draw();roster();view(firstTab);
  url.hidden=true;message.textContent=''
 }
 $('reset').onclick=reset;
@@ -285,11 +614,11 @@ board.addEventListener('pointerup',e=>{
 for(const event of ['pointercancel','lostpointercapture'])board.addEventListener(event,e=>{if(e.pointerId===gesture?.p)stopDrag()});
 window.addEventListener('blur',stopDrag);
 document.addEventListener('keydown',e=>{
- if(e.key!=='Escape')return;stopDrag();chosen.clear();draw();say()
+ if(e.key!=='Escape'||sheet.open)return;stopDrag();chosen.clear();draw();say()
 });
 reset();
 document.getElementById('copy').onclick=async()=>{
- url.value=document.querySelector('link[rel="canonical"]').href;
+ url.value=document.querySelector('link[rel="canonical"]').href+(current==='layout'?'':'?demo='+current);
  try{await navigator.clipboard.writeText(url.value);message.textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.';url.hidden=true}
  catch{message.textContent='아래 주소를 길게 눌러 복사하세요.';url.hidden=false;url.select()}
 };
