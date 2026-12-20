@@ -13,6 +13,8 @@
       "/index.html",
       "/parent-calendar",
       "/parent-calendar.html",
+      "/rollbook.webmanifest",
+      "/onda-rollbook-share-v1.jpg",
       "/api/*"
     ]
   },

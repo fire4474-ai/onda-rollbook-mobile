@@ -1,15 +1,10 @@
 <!doctype html><html lang="ko"><head>
-<meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#142e46"><title>온다 출석부</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css?v=320">
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#142e46"><title>온다 출석부</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css?v=schoollink1">
 <meta name="description" content="오늘 수업과 보강 일정을 한눈에">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="온다">
+<!-- school-link -->
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="온다 출석부">
 <meta property="og:description" content="오늘 수업과 보강 일정을 한눈에">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="600">
-<meta property="og:image:alt" content="온다 출석부. 오늘 수업과 보강 일정을 한눈에. 골드 체크 표시가 있는 달력.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/courses.css?v=320">
 <link rel="stylesheet" href="/camps.css?v=320">
@@ -20,7 +15,14 @@
 </head><body>
 <header><div class="bar"><button type="button" class="logo" id="rollbookHome" title="오늘 출석부로 돌아가기" disabled><svg width="41" height="36" viewBox="0 0 44 38" fill="none" aria-hidden="true"><path d="M2 24Q9 13 20 21T42 18Q34 33 20 26T2 24M5 30Q11 25 19 30T38 29Q31 38 19 33T5 30" fill="currentColor"/><path d="M25 1Q26 10 34 11Q26 12 25 20Q24 12 16 11Q24 10 25 1" fill="currentColor"/></svg><strong><b id="schoolName">온다</b> <span>출석부</span></strong></button>
 <div class="right"><button type="button" id="rollbookInstall">앱 설치</button><button type="button" id="rollbookShare">출석부 링크 공유</button><button id="mode" hidden data-act="mode"></button><button aria-label="도움말" data-act="help" class="icon" id="help" hidden>?</button></div></div></header>
-<section class="installHelp" id="rollbookInstallHelp" hidden aria-label="설치 및 공유 안내"><button type="button" id="rollbookHelpClose" aria-label="설치 및 공유 안내 닫기">×</button><p id="rollbookInstallMessage" role="status"></p><div id="rollbookShareActions" hidden><input id="rollbookInstallLink" aria-label="선생님용 출석부 주소" readonly><button type="button" id="rollbookCopyLink" class="outline">주소 복사</button></div></section>
+<section class="installHelp" id="rollbookInstallHelp" hidden aria-label="설치 및 공유 안내"><button type="button" id="rollbookHelpClose" aria-label="설치 및 공유 안내 닫기">×</button><p id="rollbookInstallMessage" role="status"></p><div id="rollbookShareActions" hidden>
+<a id="schoolOpen" target="_blank" rel="noopener noreferrer" href="/">
+<img id="schoolCard" width="1200" height="600" alt="" hidden>
+<strong id="schoolLinkTitle"></strong><span>새 창에서 열기 ↗</span>
+</a>
+<div class="schoolCopy"><input id="rollbookInstallLink" aria-label="선생님용 출석부 주소" readonly><button type="button" id="rollbookCopyLink" class="outline">주소 복사</button><button type="button" id="schoolSend" class="primary" hidden>공유</button></div>
+<small>원장님과 선생님은 같은 주소에서 각자 로그인해요.</small>
+</div></section>
 <section id="gate" class="entryCard"><div class="entryIcon">○</div><h1>출석부를 열고 있어요</h1><p>로그인 계정과 담당 과목을 확인 중입니다.</p></section>
 <section id="academyStart" aria-labelledby="asTitle" hidden></section>
 <main hidden>
@@ -53,4 +55,4 @@
 <details id="teacherDashboard" class="teacherDashboard" hidden><summary>새 학생 첫 주 · 퇴원 후 보강</summary><div id="teacherTasks"></div></details>
 <footer><span id="storage"></span><div class="right"><span id="undoInfo">되돌릴 변경 없음</span><button type="button" data-act="undo" aria-describedby="undoInfo" id="undo">되돌리기</button><button type="button" id="printCurrent" data-act="print">인쇄</button></div></footer></main>
 <dialog id="alertPopup"></dialog><dialog id="modal"></dialog><div id="toast" role="status"></div>
-<script src="/first-run.js?v=321"></script><script src="/independent.js?v=330"></script><script src="/views.js?v=321"></script><script src="/memo.js?v=321"></script><script src="/memo-actions.js?v=321"></script><script src="/schedule.js?v=321"></script><script src="/alerts.js?v=321"></script><script src="/kr-holidays.js?v=320"></script><script src="/lesson-counts.js?v=320"></script><script src="/lesson-updates.js?v=321"></script><script src="/app.js?v=321"></script><script src="/timetable.js?v=321"></script><script src="/sync.js?v=330"></script><script src="/camps.js?v=320"></script><script src="/courses.js?v=321"></script><script src="/reviews.js?v=320"></script><script src="/month-calendar.js?v=321"></script><script src="/calendar-check.js?v=320"></script><script src="/weekly-view.js?v=320"></script><script src="/today-board.js?v=320"></script><script src="/teacher-messages.js?v=320"></script><script src="/lesson-audit.js?v=320"></script><script src="/book-navigation.js?v=320"></script><script src="/book-print.js?v=321"></script><script src="/classrooms.js?v=321"></script><script src="/memo-navigation.js?v=320"></script><script src="/staff.js?v=320"></script><script src="/rollbook-install.js?v=320"></script></body></html>
+<script src="/first-run.js?v=schoollink1"></script><script src="/independent.js?v=schoollink1"></script><script src="/views.js?v=321"></script><script src="/memo.js?v=321"></script><script src="/memo-actions.js?v=321"></script><script src="/schedule.js?v=321"></script><script src="/alerts.js?v=321"></script><script src="/kr-holidays.js?v=320"></script><script src="/lesson-counts.js?v=320"></script><script src="/lesson-updates.js?v=321"></script><script src="/app.js?v=321"></script><script src="/timetable.js?v=321"></script><script src="/sync.js?v=schoollink1"></script><script src="/camps.js?v=320"></script><script src="/courses.js?v=321"></script><script src="/reviews.js?v=320"></script><script src="/month-calendar.js?v=321"></script><script src="/calendar-check.js?v=320"></script><script src="/weekly-view.js?v=320"></script><script src="/today-board.js?v=320"></script><script src="/teacher-messages.js?v=320"></script><script src="/lesson-audit.js?v=320"></script><script src="/book-navigation.js?v=320"></script><script src="/book-print.js?v=321"></script><script src="/classrooms.js?v=321"></script><script src="/memo-navigation.js?v=320"></script><script src="/staff.js?v=320"></script><script src="/rollbook-install.js?v=schoollink1"></script></body></html>

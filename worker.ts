@@ -1,3 +1,4 @@
+import {brandedPage,cardPath,legacyCard,manifestPath,type SchoolLink} from './lib/school-link.ts';
 import { handleBook,dailyDrive } from './lib/register.ts';
 import { cleanDueSchools,retentionStart,retentionStatus } from './lib/retention.ts';
 import { publicCalendarHeaders, readParentShare,trimCalendar } from './lib/parent-share.ts';
@@ -29,6 +30,16 @@ async function calendar(req:Request,db:D1Database){
 export default {
  async fetch(req:Request,env:Env):Promise<Response>{
   const url=new URL(req.url),path=url.pathname;
+  const read=req.method==='GET'||req.method==='HEAD';
+  if(path===cardPath||path===legacyCard){
+   if(!read||!env.LEDGER)return unavailable();
+   try{
+    const ledger=env.LEDGER.get(env.LEDGER.idFromName('school-v1'),{locationHint:'apac'});
+    const card=await ledger.fetch(new URL(cardPath,url).href);
+    if(!card.ok)return unavailable();
+    return req.method==='HEAD'?new Response(null,{headers:card.headers}):card
+   }catch{return unavailable(503)}
+  }
   if(path.startsWith('/api/')){
    const origin=req.headers.get('origin');
    const status=path==='/api/status'&&req.method==='GET';
@@ -44,7 +55,28 @@ export default {
    if(path==='/api/parent-calendar')return calendar(req,env.DB);
    return unavailable()
   }
-  if(!['GET','HEAD'].includes(req.method))return unavailable(405);
+  if(!read)return unavailable(405);
+  if(env.LEDGER&&(path==='/'||path==='/index.html'||path===manifestPath)){
+   const manifest=path===manifestPath;
+   const headers={...security,'content-type':manifest?'application/manifest+json; charset=utf-8':'text/html; charset=utf-8'};
+   const asset=await env.ASSETS.fetch(new Request(new URL(manifest?manifestPath:'/index.html',url)));
+   if(!asset.ok)return unavailable(503);
+   if(req.method==='HEAD')return new Response(null,{headers});
+   const source=await asset.text();
+   try{
+    const ledger=env.LEDGER.get(env.LEDGER.idFromName('school-v1'),{locationHint:'apac'});
+    const result=await ledger.fetch(new URL('/internal/link',url).href);
+    if(result.ok){
+     const info=await result.json<SchoolLink>();
+     if(manifest){
+      const name=info.label+' 출석부';
+      return new Response(JSON.stringify({...JSON.parse(source),name,short_name:name}),{headers})
+     }
+     return new Response(brandedPage(source,url.origin,info),{headers})
+    }
+   }catch{/* Keep sign-in and its connection error available. */}
+   return new Response(source,{headers})
+  }
   if(path!=='/'&&path!=='/parent-calendar'&&path!=='/index.html'&&path!=='/parent-calendar.html')return env.ASSETS.fetch(req);
   const asset=await env.ASSETS.fetch(new Request(new URL(path.startsWith('/parent-calendar')?'/parent-calendar.html':'/index.html',url)));
   if(asset.status!==200)return unavailable(503);

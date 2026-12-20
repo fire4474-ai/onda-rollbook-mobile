@@ -59,7 +59,7 @@ function archiveForm(opening){
     if(!modal.open||!b.isConnected)return;
     show('복원 전 확인','<p><b>'+esc(preview.label)+'</b> · 수업 기록 '+preview.rows+'건</p><p>'+esc(new Date(preview.created).toLocaleString('ko-KR'))+'에 받은 파일이에요. 2년 보관 기준을 적용해요. 현재 학원명과 원장님 계정은 유지해요.</p>',async()=>{
      const ok=modal.querySelector('[type=submit]');ok.disabled=true;
-     try{await rpc('restore',{archive,rev:preview.rev,confirm:true});location.reload()}catch(e){if(ok.isConnected){error(e.message);ok.disabled=false}}
+     try{await rpc('restore',{archive,rev:preview.rev,confirm:true});try{if(!pcEdition())sessionStorage.setItem('openSchoolLink','1')}catch{}location.reload()}catch(e){if(ok.isConnected){error(e.message);ok.disabled=false}}
     },'이 출석부에 복원')
    }else{
     const bytes=new TextEncoder().encode(JSON.stringify(await rpc('backup')));

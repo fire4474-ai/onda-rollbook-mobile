@@ -119,7 +119,7 @@ const academyStart=(()=>{
   try{
    const result=await rpc('initialize',{rev:account.rev,courses:draft.courses,features:{video:false,...flags(root,startOptions)}});
    if(token!==cycle)return;
-   receive(result);saving=false;selectedSub=-1;reset();$('main').hidden=false;render();toast('설정을 저장했어요. 첫 학생을 추가해 보세요.')
+   receive(result);saving=false;selectedSub=-1;reset();$('main').hidden=false;render();toast('설정을 저장했어요. 첫 학생을 추가해 보세요.');window.showSchoolLink?.()
   }catch(ex){
    if(accountError(ex))return;
    if(ex.status===409){location.reload();return}

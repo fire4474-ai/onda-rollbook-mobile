@@ -1,3 +1,4 @@
+import {validCard,cardVersion} from './school-link.ts';
 import {driveRequest,driveTick} from './drive.ts';
 import {DriveFailure} from './drive-api.ts';
 import {messageRequest} from './messages.ts';
@@ -2090,6 +2091,17 @@ export async function handleBook(req:Request,db:D1Database|undefined,holidayServ
  }
  const p=await db.prepare("SELECT m.*,l.handle FROM sessions x JOIN members m ON x.member=m.id JOIN schools s ON s.id=m.school LEFT JOIN logins l ON l.member=m.id WHERE x.digest=? AND x.expires>? AND s.active=1").bind(token,Date.now()).first<Person&{handle:string}>();
  if(!p)return reply({error:'로그인이 필요해요.'},401);
+ if(body.action==='saveSchoolCard'){
+  if(!owns(p)||body.stamp!==p.stamp)deny();
+  if(text.length>181000||typeof body.label!=='string'||!validCard(body.jpeg))invalid();
+  // Keep one public asset per installation, outside all attendance revisions,
+  // archives and restores. Do not overwrite an already prepared image.
+  const label=await db.prepare('SELECT label FROM schools WHERE id=? AND active=1').bind(p.school).first<{label:string}>();
+  if(!label||label.label!==body.label)deny();
+  await db.prepare('INSERT INTO school_link_card(school,label,version,jpeg) VALUES(?,?,?,?) ON CONFLICT(school) DO UPDATE SET label=excluded.label, version=excluded.version, jpeg=excluded.jpeg WHERE school_link_card.label<>excluded.label OR school_link_card.version<excluded.version')
+   .bind(p.school,label.label,cardVersion,body.jpeg as string).run();
+  return reply({ready:true})
+ }
  if(typeof body.action==='string'&&body.action.startsWith('drive')){
   if(!owns(p)||body.stamp!==p.stamp)deny();
   if(!driveSecret||text.length>10000)invalid();
