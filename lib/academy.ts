@@ -1,3 +1,4 @@
+import {cardSchema,cardVersion,cardPath} from './school-link.ts';
 import {retentionStart,cleanDueSchools,retentionStatus} from './retention.ts';
 import {schema as driveSchema} from './drive.ts';
 import {handleBook,dailyDrive} from './register.ts';
@@ -58,6 +59,7 @@ export class SchoolLedger{
   state.blockConcurrencyWhile(async()=>{
    setup(state.storage,env);
    state.storage.sql.exec(driveSchema);
+   state.storage.sql.exec(cardSchema);
    state.storage.sql.exec(ONDA_REVIEW_SQL);
    state.storage.sql.exec(ONDA_MESSAGE_SQL);
    state.storage.sql.exec("CREATE TABLE IF NOT EXISTS onda_book_written (school TEXT PRIMARY KEY);");
@@ -81,6 +83,21 @@ export class SchoolLedger{
  }
  async fetch(req:Request){
   const path=new URL(req.url).pathname;
+  // Worker-only lookup. Never serialize an entire schools row.
+  if(req.method==='GET'&&(path==='/internal/link'||path===cardPath)){
+   const image=path===cardPath;
+   const col=image?'c.jpeg':'c.school IS NOT NULL AS ready';
+   const rows=this.state.storage.sql.exec('SELECT s.label,'+col+
+    ' FROM schools s LEFT JOIN school_link_card c ON c.school=s.id AND c.label=s.label AND c.version=? WHERE s.active=1 LIMIT 2',cardVersion).toArray();
+   if(rows.length!==1)return new Response(null,{status:404});
+   const row=rows[0];
+   if(!image)return Response.json({label:row.label,ready:!!row.ready});
+   if(typeof row.jpeg!=='string')return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
+   const data=atob(row.jpeg),bytes=new Uint8Array(data.length);
+   for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i);
+   return new Response(bytes,{headers:{'Content-Type':'image/jpeg','Content-Length':String(bytes.length),
+    'Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex'}})
+  }
   if(path==='/api/status'&&req.method==='GET'){
    const marker=this.state.storage.sql.exec('SELECT marker FROM onda_install').one().marker;
    const check=await retentionStatus(this.db);
