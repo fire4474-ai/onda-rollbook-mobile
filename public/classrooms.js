@@ -102,6 +102,12 @@ function registrationChoices(el){
  return rooms
 }
 
+ // The weekly view mirrors the room columns for this date, including empty rooms.
+ function weeklyRooms(sub,date){
+  if(!account||demo||!allowSubject(sub))return [];
+  const w=wd(date),layout=effective(sub,date,false)?.days.find(d=>d.w===w);
+  return (layout?layout.rooms:defaultRooms(sub,w)).map(r=>r.name)
+ }
  function label(r,d,once=true){
   if(!account||demo||r.once||r.camp||r.withdrawn||!allowSubject(r.sub))return '';
   return currentRoom(r,d,once)?.name||''
@@ -742,5 +748,5 @@ function registrationChoices(el){
   if(!modal.open||saving||!$('#lessonReport')||$('#memoBack')?.textContent!=='교실 시간표로 돌아가기')return;
   e.preventDefault();$('#memoBack').click()
  });
- return {label,open,reset,registrationFields,registrationChoices,refreshNeed}
+ return {label,weeklyRooms,open,reset,registrationFields,registrationChoices,refreshNeed}
 })();

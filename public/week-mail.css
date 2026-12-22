@@ -4,14 +4,33 @@
 .wkHeading{margin:0 0 18px;font-weight:650;letter-spacing:-.03em}
 .wkHeading h2{font-size:clamp(19px,2.6vw,28px);margin:0;overflow-wrap:anywhere}
 .wkHeading em,.wkNote strong,.wkNames .wkFlow,.wkNames b{color:#057862;font-style:normal;font-weight:700}
-.wkScroll{overflow:auto}
-.wkTable{--hour:7%;border-collapse:collapse;width:100%;table-layout:fixed;font-size:clamp(14px,1.95vw,18px);line-height:1.5;letter-spacing:-.025em}
-.wkTable :is(td,th){padding:12px 7px;text-align:center;border-bottom:1px solid #dbe5ea;vertical-align:top}
-.wkTable :is(td,th)+td{border-left:1px solid #e3ebef}
-.wkTable th{background:#f4f8f9;white-space:nowrap}
-.wkTable thead th{vertical-align:middle;font-size:1.06em;border-bottom:0}
-.wkTable thead th:first-child{width:var(--hour);color:#516a77;background:#edf3f5;font-size:.86em}
-.wkTable small{display:block;font-weight:500;font-size:.78em}
+.wkScroll{overflow:auto;container-type:inline-size;border:1px solid #c6d6df;border-radius:10px}
+.wkTable{--hour:clamp(54px,6vw,76px);--room:84px;--day-edge:1.5px solid #b7ccd6;border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:clamp(16px,1.65vw,18px);line-height:1.45;letter-spacing:-.025em}
+.wkTable :is(td,th){padding:9px 5px;text-align:center;border-bottom:1px solid #cbdbe3;vertical-align:top}
+.wkTable th{background:#f4f8fa;white-space:nowrap}
+.wkTable thead th{vertical-align:middle;font-size:1.03em}
+.wkTable .wkTime{width:var(--hour);color:#516a77;background:#eaf1f5;font-size:.92em}
+.wkTable small{display:block;font-weight:500;font-size:.77em;color:inherit}
+.wkTable .wkDay,.wkTable .wkStart{border-left:var(--day-edge)}
+.wkTable :is(.wkRoomLabel,.wkCell):not(.wkStart){border-left:1px solid var(--edge,#c1d3db)}
+.wkTable .wkTone1{--edge:#87c9ba;--wash:#f2fbf8;--tint:#e1f6f0;--room-ink:#0d6a56}
+.wkTable .wkTone2{--edge:#b8b0da;--wash:#f8f7fd;--tint:#eeeaf9;--room-ink:#57468c}
+.wkTable .wkUnassigned{--edge:#dfbc80;--wash:#fffaf0;--tint:#fff1d8;--room-ink:#91550b}
+.wkTable thead .wkRoomLabel,#bookSheet.wkPaper .wkTable .wkRoomLabel{background:var(--tint,#f5f9fc);color:var(--room-ink,#50687c);font-size:.9em;font-weight:750;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+.wkTable .wkHour :is(td,th){border-bottom:1.5px solid #aac2cd}
+.wkTable .wkHour:last-child :is(td,th){border-bottom:0}
+.wkTable .wkHour td{padding:10px clamp(6px,.9vw,14px);text-align:left;background:var(--wash,white);height:3.4em}
+.wkTable .wkHour th{padding-top:11px;line-height:1.4}
+.wkTable .wkHour th small{color:#536b7b}
+.wkNames{display:flex;flex-direction:column;gap:.24em}
+.wkNames span{text-align:left;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5}
+.wkNames b{font-size:.85em;white-space:nowrap}
+@media screen{
+ .wkScroll{max-height:80vh;max-height:80dvh}
+ .wkTable{min-width:calc(var(--hour) + var(--columns) * var(--room))}
+ .wkTable thead{position:sticky;top:0;z-index:2;box-shadow:0 1px #c6d6df}
+ .wkTable .wkHour th,.wkTable .wkTime{position:sticky;left:0;z-index:1;box-shadow:1px 0 #c6d6df}
+}
 .wkTable .wkD1,#bookSheet.wkPaper .wkTable .wkD1{background:#efeafa;color:#614a96}
 .wkTable .wkD2,#bookSheet.wkPaper .wkTable .wkD2{background:#e3f4ed;color:#1c6c55}
 .wkTable .wkD3,#bookSheet.wkPaper .wkTable .wkD3{background:#fce9e8;color:#a04436}
@@ -19,11 +38,6 @@
 .wkTable .wkD5,#bookSheet.wkPaper .wkTable .wkD5{background:#e4efff;color:#295f96}
 .wkTable .wkD6,#bookSheet.wkPaper .wkTable .wkD6{background:#e8f6fa;color:#296578}
 .wkTable .wkD0,#bookSheet.wkPaper .wkTable .wkD0{background:#ffebf2;color:#983251}
-.wkNames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:4px 2px;min-height:2.4em}
-.wkNames span{text-align:left;word-break:keep-all;overflow-wrap:anywhere;line-height:1.55}
-.wkNames b{font-size:.86em}
-.wkNames .wkMissing{display:inline;color:#9a530e;font-size:.83em;font-weight:700;white-space:nowrap}
-.wkNames .wkExact{grid-column:1/-1}
 .wkNote{font-size:14px;color:#52697a;margin-top:16px;line-height:1.55;word-break:keep-all}
 .wkTable .wkEmpty{color:#52697a;padding:36px 0}
 .datewrap:has(+.right [data-act=week].on) #date{font-size:clamp(15px,3vw,21px);line-height:1.3;word-break:keep-all}
@@ -51,19 +65,21 @@
 .mailWait{color:#98560c}
 #mailMore{width:100%}
 @media screen and (max-width:960px){
- .wkTable :is(td,th){padding:10px 3px}
- .wkNames{gap:4px 1px}
- .wkTable.wkWeekend .wkNames{grid-template-columns:1fr}
+ .wkTable .wkHour td{padding:9px 7px}
 }
 @media screen and (max-width:720px){
  .wkPlan{padding:12px 5px}
  .wkHeading,.wkNote{margin-left:6px;margin-right:6px;font-size:13px}
- .wkTable{--hour:10%;font-size:clamp(12px,3.55vw,16px)}
- .wkTable :is(td,th){padding:9px 1px}
- .wkTable thead span{display:none}
- .wkNames{grid-template-columns:1fr}
- .wkTable.wkWeekend{min-width:430px}
- .wkNames b{display:block}
+ .wkTable{--hour:36px;--room:52px;font-size:clamp(14px,3.55vw,16px)}
+ .wkTable.wkWide{--hour:48px;--room:78px;--room:clamp(68px,calc((100cqi - var(--hour)) / 4),86px);font-size:16px}
+ .wkTable :is(td,th){padding:7px 1px}
+ .wkTable .wkHour td{padding:8px 3px}
+ .wkTable.wkWide .wkHour td{padding:9px clamp(6px,2.35vw,12px)}
+ .wkTable .wkRoomLabel{letter-spacing:-.045em}
+ .wkTable:not(.wkWide) thead span{display:none}
+ .wkTable .wkNames b{display:block}
+ .wkTable .wkNames .wkFlow{font-size:.9em;letter-spacing:-.04em;margin-inline:-3px}
+ .wkTable.wkWide .wkDay[colspan]:not([colspan="1"]) small{display:inline;margin-left:5px}
  .tools>.right{flex-wrap:wrap}
  .tools .switch{max-width:100%;flex:auto}
  .tools .switch button{white-space:nowrap;padding:0 4px;flex:1 0 auto;font-size:clamp(12px,3.45vw,15px)}
@@ -71,6 +87,7 @@
 }
 @media screen and (max-width:490px){
  .wkHeading span{display:none}
+ .wkPlan:has(.wkWide) .wkHeading::after{content:"옆으로 밀어 보세요 ↔";font-weight:500;color:#52697a;white-space:nowrap}
  #modal:has(#mailBox){padding:16px}
  .datewrap:has(+.right [data-act=week].on) .minor{white-space:nowrap}
 }
@@ -83,27 +100,24 @@
  #bookSheet.wkPaper .printHeading>div:first-child{display:flex;align-items:baseline;gap:4mm;min-width:0}
  #bookSheet.wkPaper .printSchool{font-size:12pt;overflow-wrap:anywhere}
  #bookSheet.wkPaper h1{margin:0;font-size:19pt;line-height:1.2}
- #bookSheet.wkPaper .wkTable{--hour:18mm;--slot:24mm;font-size:12pt;line-height:1.28}
- /* A table row's height is a minimum. Crowded slots grow and move to the next sheet as needed. */
- #bookSheet.wkPaper tbody:not(:has(tr:nth-child(6))){--slot:28mm}
- #bookSheet.wkPaper tbody:has(tr:nth-child(7)){--slot:20.5mm}
- #bookSheet.wkPaper tbody:has(tr:nth-child(8)){--slot:18mm}
- #bookSheet.wkPaper tbody:has(tr:nth-child(9)){--slot:16mm}
+ #bookSheet.wkPaper .wkTable{--hour:17mm;--slot:18mm;--day-edge:1pt solid #a4bac7;font-size:12pt;line-height:1.28}
+ #bookSheet.wkPaper .wkTable+.wkTable{break-before:page}
+ #bookSheet.wkPaper .wkTable.wkNarrow{font-size:10.5pt}
+ #bookSheet.wkPaper .wkHour{break-inside:avoid;page-break-inside:avoid}
  #bookSheet.wkPaper tbody tr{height:var(--slot);background:white}
- #bookSheet.wkPaper .wkTable :is(th,td){padding:1.8mm 1.25mm;vertical-align:middle;text-align:center;border-bottom:.6pt solid #c8d7de}
- #bookSheet.wkPaper .wkTable th{font-weight:700;font-size:13pt}
+ #bookSheet.wkPaper .wkTable :is(th,td){padding:1.25mm 1mm;vertical-align:middle;text-align:center;border-bottom:.6pt solid #c8d7de}
+ #bookSheet.wkPaper .wkTable .wkHour td{padding:1.6mm 1.3mm;vertical-align:top;text-align:left;height:auto}
+ #bookSheet.wkPaper .wkTable .wkHour :is(td,th){border-bottom:1pt solid #a4bac7}
+ #bookSheet.wkPaper .wkTable th{font-weight:700;font-size:1.05em}
  #bookSheet.wkPaper .wkTable thead th{border-top:0;line-height:1.24;print-color-adjust:exact;-webkit-print-color-adjust:exact}
- #bookSheet.wkPaper .wkTable thead th:first-child{font-size:11pt;background:#edf3f5;color:#516a77}
- #bookSheet.wkPaper .wkTable small{font-size:10pt;line-height:1.35;font-weight:500}
- #bookSheet.wkPaper .wkTable tbody th{background:#f4f8f9}
- #bookSheet.wkPaper .wkNames{gap:1.05mm .6mm;min-height:0;align-items:center}
- #bookSheet.wkPaper .wkNames span{line-height:1.36;break-inside:avoid}
- #bookSheet.wkPaper .wkNames b{font-size:11pt;margin-right:1mm}
- #bookSheet.wkPaper .wkWeekend{font-size:11.5pt}
- #bookSheet.wkPaper .wkWeekend .wkNames{column-gap:.35mm}
- #bookSheet.wkPaper .wkNames .wkWide{grid-column:1/-1}
- #bookSheet.wkPaper .wkTable.wkPacked tbody td{padding-block:1.05mm}
- #bookSheet.wkPaper .wkPacked .wkNames{row-gap:.5mm}
- #bookSheet.wkPaper .wkPacked .wkNames span{line-height:1.21}
+ #bookSheet.wkPaper .wkTable .wkTime{font-size:11pt;background:#edf3f5;color:#516a77}
+ #bookSheet.wkPaper .wkTable small{font-size:9.5pt;line-height:1.3;font-weight:500}
+ #bookSheet.wkPaper .wkTable tbody th{background:#f4f8f9;vertical-align:top;padding-top:1.75mm}
+ #bookSheet.wkPaper .wkNames{gap:.85mm}
+ #bookSheet.wkPaper .wkNames span{line-height:1.32;break-inside:avoid}
+ #bookSheet.wkPaper .wkNames b{font-size:.88em}
+ #bookSheet.wkPaper .wkTable.wkPacked tbody td{padding-block:.95mm}
+ #bookSheet.wkPaper .wkPacked .wkNames{row-gap:.45mm}
+ #bookSheet.wkPaper .wkPacked .wkNames span{line-height:1.22}
  #bookSheet.wkPaper .wkNote{font-size:10pt;line-height:1.35;margin-top:3.25mm;break-inside:avoid;break-before:avoid}
 }

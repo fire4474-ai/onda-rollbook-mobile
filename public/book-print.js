@@ -63,50 +63,95 @@
   const grid=$('#area .mcGrid');
   return html($('#area .mcProgress'))+html($('#area .mcPaper>.mcTip'))+html(grid)+html($('#area .mcUnit'))
  }
- // Split only the paper copy. Long names and starts with minutes use the full
- // cell width. Cap each part of a crowded hour so the time follows its names.
- function layoutWeek(sheet){
-  const table=sheet.querySelector('.wkTable');
-  const rows=[...table.tBodies[0].rows];
-  const weekend=table.classList.contains('wkWeekend');
-  const half=weekend?4:5,linesPerPart=18;
-  let period='';
-  for(const row of rows){
-   const hour=row.cells[0];
-   period=hour.querySelector('small')?.textContent||period;
-   const groups=[...row.querySelectorAll('.wkNames')].map(cell=>{
-    let units=0;
-    const parts=[[]];
-    for(const name of [...cell.children]){
-     const length=Array.from(name.textContent).length;
-     const wide=name.classList.contains('wkExact')||length>half;
-     if(wide){
-      name.classList.add('wkWide');
-      units+=units%2
-     }
-     const cost=wide?2*Math.ceil(length/(half*2-1)):1;
-     if(units+cost>2*linesPerPart&&units){parts.push([]);units=0}
-     parts.at(-1).push(name);
-     units+=cost;
-     if(units>6||(rows.length>=7&&units>4))table.classList.add('wkPacked')
+ // Split only the print copy. Keep weekdays together where possible and
+ // repeat both header rows if more rooms than fit legibly on landscape A4.
+ function weekPanels(table){
+  const days=[...table.tHead.rows[0].cells].slice(1);
+  const limit=15,total=days.reduce((sum,d)=>sum+d.colSpan,0);
+  if(total<=limit)return [table];
+  const plan=[];
+  let offset=0,label=0;
+  for(const day of days){
+   let left=day.colSpan;
+   while(left){
+    const count=Math.min(left,limit);
+    let panel=plan.at(-1);
+    if(!panel||panel.size+count>limit){
+     panel={offset,size:0,days:[]};plan.push(panel)
     }
-    return parts
-   });
-   const count=Math.max(0,...groups.map(parts=>parts.length));
-   if(count<2)continue;
-   const template=row.cloneNode(true);
-   for(const cell of template.querySelectorAll('.wkNames'))cell.replaceChildren();
-   const label=template.cells[0];
-   if(period&&!label.querySelector('small')){
-    const ampm=document.createElement('small');ampm.textContent=period;label.prepend(ampm)
+    panel.days.push({day,label,count});
+    if(day.rowSpan===1)label+=count;
+    offset+=count;left-=count;panel.size+=count
    }
-   const more=document.createElement('small');more.textContent='계속';label.append(more);
-   const next=row.nextSibling;
-   for(let part=0;part<count;part++){
-    const line=part===0?row:template.cloneNode(true);
-    line.querySelectorAll('.wkNames').forEach((cell,i)=>cell.replaceChildren(...(groups[i][part]||[])));
-    if(part)row.parentNode.insertBefore(line,next)
+  }
+  const rooms=table.tHead.rows[1]?.cells;
+  const panels=plan.map(({offset,size,days})=>{
+   const part=table.cloneNode(false),head=part.createTHead(),top=head.insertRow(),labels=head.insertRow();
+   part.style.setProperty('--columns',size);
+   top.append(table.tHead.rows[0].cells[0].cloneNode(true));
+   for(const {day,label,count} of days){
+    const title=day.cloneNode(true);title.colSpan=count;top.append(title);
+    if(day.rowSpan===1)for(let i=0;i<count;i++)labels.append(rooms[label+i].cloneNode(true))
    }
+   if(!labels.cells.length){
+    labels.remove();for(const cell of top.cells)cell.rowSpan=1
+   }
+   for(const body of table.tBodies){
+    const copy=body.cloneNode(false),row=copy.insertRow(),cells=body.rows[0].cells;
+    if(body.classList.contains('wkHour')){
+     row.append(cells[0].cloneNode(true));
+     for(let i=1;i<=size;i++)row.append(cells[offset+i].cloneNode(true))
+    }else{
+     const empty=cells[0].cloneNode(true);empty.colSpan=size+1;row.append(empty)
+    }
+    part.append(copy)
+   }
+   return part
+  });
+  table.replaceWith(...panels);
+  return panels
+ }
+ function layoutWeek(sheet){
+  for(const table of weekPanels(sheet.querySelector('.wkTable'))){
+   const width=Number(table.style.getPropertyValue('--columns'));
+   const capacity=Math.max(3,Math.floor((257/width-3)/4.25));
+   if(width>11)table.classList.add('wkNarrow');
+   let total=0;
+   for(const hour of table.querySelectorAll('tbody.wkHour')){
+    const cells=[...hour.rows[0].cells],time=cells.shift();
+    const columns=cells.map(cell=>{
+     const chunks=[{nodes:[],lines:0}];
+     for(const name of cell.firstElementChild.children){
+      const cost=Math.ceil(Array.from(name.textContent).length/capacity);
+      let chunk=chunks.at(-1);
+      if(chunk.lines&&chunk.lines+cost>18){
+       chunk={nodes:[],lines:0};chunks.push(chunk)
+      }
+      chunk.nodes.push(name);chunk.lines+=cost
+     }
+     return chunks
+    });
+    const count=Math.max(...columns.map(c=>c.length));
+    for(let i=0;i<count;i++){
+     total+=Math.max(1,...columns.map(c=>c[i]?.lines||0));
+     if(count===1)continue;
+     const block=hour.cloneNode(false),row=block.insertRow(),label=time.cloneNode(true);
+     if(i){
+      const more=document.createElement('small');more.textContent='계속';label.append(more)
+     }
+     row.append(label);
+     cells.forEach((cell,j)=>{
+      const copy=cell.cloneNode(false),list=cell.firstElementChild.cloneNode(false);
+      list.append(...(columns[j][i]?.nodes||[]));copy.append(list);row.append(copy)
+     });
+     hour.before(block)
+    }
+    if(count>1)hour.remove()
+   }
+   const rows=table.tBodies.length;
+   if(total>=20||rows>10)table.classList.add('wkPacked');
+   const height=Math.min(28,Math.max(6,(140-5*Math.max(0,total-rows))/rows));
+   table.style.setProperty('--slot',height.toFixed(2)+'mm')
   }
  }
  function clear(){
