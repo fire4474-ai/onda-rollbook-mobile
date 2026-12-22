@@ -85,6 +85,8 @@ test('video-only, temporary and one-time sessions have no regular credit; subjec
  assert.equal(month.summary([a,camp,once],end).present,0)
 });
 vm.runInContext(readFileSync('public/weekly-view.js','utf8'),context)
+context.window={addEventListener:noop};
+vm.runInContext(readFileSync('public/classrooms.js','utf8'),context);
 const project=(date,sub)=>run('weeklyView.project("'+date+'",'+sub+')')
 test('regular weekly placement stays on the assigned weekday across month and year boundaries',()=>{
  const rows=Array.from({length:7},(_,i)=>row(i+1,i))
@@ -123,27 +125,73 @@ test('a new term uses its own hours and keeps regular weekdays, subjects, tags a
  assert.equal(project('2026-12-18',1).high,-1)
 })
 
-test('weekly display puts continuing lessons first and groups new lessons by classroom without modifying records',()=>{
+const weeklyHeaders=html=>[...html.matchAll(/<th [^>]*class="wkRoomLabel[^"]*">([^<]*)<\/th>/g)].map(m=>m[1]);
+function weeklyColumns(html,h){
+ const group=html.split('data-hour="'+h+'">')[1].split('</tbody>')[0];
+ assert.equal(group.match(/<tr>/g).length,1);
+ assert.doesNotMatch(group,/wkRoomLabel/);
+ return [...group.matchAll(/<div class="wkNames">([\s\S]*?)<\/div>/g)].map(m=>
+  [...m[1].matchAll(/<span[^>]*>(.*?)<\/span>/g)].map(n=>n[1].replace(/<[^>]+>/g,'')))
+}
+test('weekly columns keep empty rooms, continuing lessons, minute starts and unassigned students in the right group',()=>{
  const names=['가나다','나라마','다라마','가수업','나수업','다수업','마수업','바수업','사수업'];
  const rooms=['2교실','1교실','10교실','2교실','1교실','1교실','2교실','','1교실'];
  const rows=names.map((name,i)=>({...row(i+1,4),name,studentKey:'student-'+i,
   times:{[first]:i===0?940:i===1?900:i===8?1000:960},duration:i<2?120:60}));
  seed(rows);
- context.classrooms={label:r=>rooms[r.id-1]};
- try {
-  run('selectedSub=0');
-  const before=run('packed()');
-  const html=run('weeklyView.draw()');
-  const cell=[...html.matchAll(/<div class="wkNames">([\s\S]*?)<\/div>/g)].map(m=>m[1]).find(s=>s.includes('가수업'));
-  assert.ok(cell);
-  const lines=[...cell.matchAll(/<span[^>]*>(.*?)<\/span>/g)].map(m=>m[1].replace(/<[^>]+>/g,''));
-  assert.deepEqual(lines,[
-   '↳ 나라마 · 1교실','↳ 가나다 · 2교실',
-   '나수업 · 1교실','다수업 · 1교실','4:40 사수업 · 1교실',
-   '가수업 · 2교실','마수업 · 2교실','다라마 · 10교실','바수업 · 미배정'
-  ]);
-  assert.equal(run('packed()'),before);
- } finally {delete context.classrooms}
+ const columns=['1교실','2교실','10교실'].map(name=>({name,key:name}));
+ const seats=rows.flatMap((r,i)=>rooms[i]?[[r.id,rooms[i],r.studentKey+'_4_'+r.id]]:[]);
+ context.firstLayout={sub:0,from:first,days:[{w:4,rooms:columns,seats}]};
+ run('account.roomPlans=[firstLayout]');
+ run('selectedSub=0');
+ const before=run('packed()'),html=run('weeklyView.draw()');
+ const headers=weeklyHeaders(html);
+ assert.equal(headers.filter(name=>name==='미배정').length,1);
+ const start=headers.indexOf('10교실')-2;
+ assert.ok(start>=0);
+ const values=weeklyColumns(html,16);
+ const lines=headers.slice(start,start+4).map((name,i)=>[name,...values[start+i]]);
+ assert.deepEqual(weeklyColumns(html,15).slice(start,start+4),[['나라마'],['3:40 가나다'],[],[]]);
+ assert.deepEqual(lines,[
+  ['1교실','↳ 나라마','나수업','다수업','4:40 사수업'],
+  ['2교실','↳ 가나다','가수업','마수업'],['10교실','다라마'],['미배정','바수업']
+ ]);
+ assert.equal(run('packed()'),before);
+});
+
+test('weekly room columns follow dated regular plans and leave one-time and draft changes out',()=>{
+ const rows=[{...row(1,1),name:'가학생'},{...row(2,2),name:'나학생'},{...row(3,3),name:'다학생'}];
+ seed(rows);
+ const rooms=[{name:'첫 교실',key:'a'},{name:'푸른 & 교실',key:'b'}];
+ const plan={sub:0,from:'2026-12-01',days:[
+  {w:1,rooms,seats:[[1,'b','linked_1_1']]},
+  {w:2,rooms:[{key:'c',name:'별빛반'}],seats:[]},
+  {w:3,rooms:[...rooms,{key:'c',name:'세번째'}],seats:[[3,'c','linked_3_3']]}
+ ]};
+ const changed=from=>({...plan,from,days:[{w:1,rooms:[{name:'새 교실',key:'d'}],seats:[]}]});
+ context.plansForWeek=[plan,{...changed('2026-12-14'),once:true},{...changed('2026-12-12'),draft:true},changed('2026-12-21')];
+ run('account.roomPlans=plansForWeek;selectedSub=0');
+ const before=run('JSON.stringify([packed(),account])');
+ const html=run('weeklyView.draw()');
+ assert.match(html,/colspan="2" class="wkDay wkD1"/);
+ assert.match(html,/rowspan="2" class="wkDay wkD2"/);
+ assert.match(html,/colspan="3" class="wkDay wkD3"/);
+ assert.deepEqual(weeklyHeaders(html).slice(0,5),['첫 교실','푸른 &amp; 교실','첫 교실','푸른 &amp; 교실','세번째']);
+ assert.doesNotMatch(html,/별빛반/);
+ assert.deepEqual(weeklyColumns(html,16).slice(0,6),[[],['가학생'],['나학생'],[],[],['다학생']]);
+ assert.doesNotMatch(html,/새 교실|미배정/);
+ assert.equal(run('JSON.stringify([packed(),account])'),before);
+ const next=run("day='2026-12-21';weeklyView.draw()");assert.match(next,/가학생/);assert.doesNotMatch(next,/새 교실/);
+ run("account.role='teacher';account.mask=2");
+ assert.equal(run("classrooms.weeklyRooms(0,day).length"),0);
+ assert.doesNotMatch(run('weeklyView.draw()'),/가학생|새 교실|별빛반/);
+});
+
+test('a single classroom per day needs only weekday headers, including a weekend lesson',()=>{
+ seed([{...row(1,1,1),name:'주중학생'},{...row(2,0,1),name:'주말학생'}]);
+ const html=run('selectedSub=1;weeklyView.draw()');
+ assert.doesNotMatch(html,/wkRoomLabel|1교실|rowspan|미배정/);
+ assert.deepEqual(weeklyColumns(html,16),[['주중학생'],[],[],[],[],['주말학생']]);
 });
 
 test('waived absence stays visible without counting as attendance, a completed makeup, or a pending obligation',()=>{
