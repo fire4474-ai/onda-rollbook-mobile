@@ -774,3 +774,19 @@ header .bar>.right{flex-shrink:0}
  .schoolCopy input,.schoolCopy button:has(+[hidden]){grid-column:1/-1;width:100%}
 }
 @media print{#rollbookInstallHelp{display:none!important}}
+
+/* Same-day absence choices in the memo and daily register. */
+.absencePick{border:0;padding:0;margin:16px 0 0;min-width:0}
+.absencePick legend{font-weight:700;font-size:16px;padding:0;margin-bottom:3px}
+.absencePick .choice{min-height:46px;padding:9px 12px;margin:6px 0;line-height:1.45}
+.absencePick input{width:20px;height:20px;min-height:20px;flex:none;accent-color:#106e61;padding:0}
+.absencePick .absenceAll{background:transparent;color:#125c54;border-bottom:1px solid var(--line);border-radius:0}
+.absenceRow{font-size:16px;border:1px solid transparent;overflow-wrap:anywhere}
+.absenceRow:has(:checked){color:#115d50;border-color:#a7d7c6;background:#edf9f5}
+.absenceRow small{display:block;font-weight:500;color:#526a7c}
+.absenceRow:has(:disabled){cursor:default;color:#586d7c;background:#f6f7f8}
+.absenceRow em{font-style:normal;font-size:13px;margin-left:auto;text-align:right}
+.absenceBooked{font-size:14px;color:#496477;line-height:1.65;margin-top:12px}
+.absenceFollow,.absenceFollow>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.absenceFollow{padding:11px 0;border-bottom:1px solid var(--line);justify-content:space-between;overflow-wrap:anywhere;font-size:15px}
+#modal:has(.absencePick) .primary{margin-top:10px}

@@ -416,6 +416,7 @@ document.addEventListener('click',e=>{
  const a=b.dataset.act,id=+b.dataset.id,r=allRows().find(o=>o.id===id),d=b.dataset.day||day;
  if(!account&&!demo||saving)return;
  if(isTeacher()&&['capacity','mode'].includes(a))return;
+ if((a==='x'||a==='video-x')&&r&&dailyAbsence(r,d,a==='video-x'))return;
  if(a==='personal-video')return openPersonalAttendance(id,d,'',true);
  if(a==='personal-regular'||a==='personal-makeup')return openPersonalAttendance(id,d,a==='personal-makeup'?b.dataset.from:'');
  if(r?.camp&&['student','time','lesson-counts','settings','edit'].includes(a))return campDetail(r.camp.key,d,r.camp.slot);

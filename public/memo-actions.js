@@ -213,45 +213,154 @@ function memoAfterAbsence(id,from){
  $('#memoReserveNow').onclick=()=>memoReserve(live,from,()=>memoHome(live,from));
  modal.scrollTop=0
 }
-function memoAbsence(r,d){
- const choices=[[now(),'오늘'],[shift(now(),1),'내일']];
- const next=memoNextLessons(r,d).find(([dt])=>!choices.some(([x])=>x===dt));
- if(next)choices.push(next);
- let reviewed;
- memoStep(r,d,'결석',memoDateChoices(choices)+memoDateInput('memoAbsentDate','결석 날짜',d)+
-  '<div id="memoAbsentInfo" aria-live="polite"></div>',save,'결석 저장');
- const submit=modal.querySelector('[type=submit]'),info=$('#memoAbsentInfo');
- function check(dt){
-  const item=memoOccurrence(r,dt);
-  const blocked=!item?'이날 수업이 없어요. 수업 날짜를 선택해 주세요.':
-   closedForLesson(r.sub,dt)?'휴원일이에요. 날짜를 확인해 주세요.':
-   item.state==='x'?'이미 결석으로 기록했어요.':item.state==='o'?'이미 보강을 마친 수업이에요.':item.state==='n'?'보강 없음으로 처리한 결석이에요.':'';
-  return {item,blocked,dt}
+// The active subject tab limits the starting row, not the other lessons a
+// staff member is allowed to mark. A name alone never links two courses.
+function absencePlan(r,dt,source='memo'){
+ const list=allRows();
+ const allowed=!!dt&&!!r&&!r.withdrawn&&allowSubject(r.sub)&&list.includes(r);
+ const linked=allowed?list.filter(x=>allowSubject(x.sub)&&(r.studentKey
+  ?x.studentKey===r.studentKey
+  :videoEnrollmentKey(x)===videoEnrollmentKey(r)&&x.tag===r.tag)):[];
+ const roster=linked.filter(x=>!x.withdrawn);
+ const occurrences=attendanceOn(dt,roster.filter(x=>valid(x,dt)),roster.filter(x=>!x.camp),true);
+ const lessons=occurrences.map(o=>{
+  const state=o.state,book=!o.videoOnly&&booking(o.r,dt);
+  const lock=closedForLesson(o.r.sub,dt)?'휴원':state==='p'?'출석':state==='o'?'보강 완료':
+   state==='n'?'보강 없음':state==='x'?(book?'결석 · 보강 예약':'이미 결석'):book?'보강 예약':state?'처리 완료':'';
+  return {...o,lock}
+ });
+ const target=lessons.find(o=>o.r===r&&o.videoOnly===(source==='video'))||
+  (source==='memo'?lessons.find(o=>videoEnrollmentKey(o.r)===videoEnrollmentKey(r)):undefined);
+ const owners=new Map(linked.map(x=>[x.id,x]));
+ const makeups=bookings.filter(k=>k.date===dt&&owners.get(k.id)?.sub===k.sub)
+  .sort((a,b)=>a.start-b.start)
+  .map(k=>({sub:k.sub,time:k.start,from:k.from,done:owners.get(k.id).marks[k.from]==='o'}));
+ const multiple=lessons.length>1||lessons.length===1&&!target;
+ const signature=JSON.stringify([dt,account?.stamp,demo,target?.key,lessons.map(o=>
+  [o.key,o.r.id,o.r.studentKey,o.r.sub,subjects[o.r.sub],studentName(o.r),o.time,duration(o.r),o.lock,o.state]),makeups]);
+ return {lessons,target,multiple,makeups,signature,dt}
+}
+function absenceSubject(o){
+ return esc(subjects[o.r.sub])+(o.r.camp?' · 특강 '+esc(campOf(o.r)?.title||''):'')
+}
+function absenceBookings(plan){
+ if(!plan.makeups.length)return '';
+ return '<div class="absenceBooked"><b>이날 보강은 그대로 유지돼요.</b>'+plan.makeups.map(k=>
+  '<div>'+esc(subjects[k.sub])+' · '+fmt(k.time)+' · '+(k.done?'보강 완료':'보강 예약')+'</div>').join('')+'</div>'
+}
+function absencePicker(plan,host,submit){
+ const {lessons,target,dt}=plan,available=lessons.filter(o=>!o.lock);
+ host.innerHTML='<fieldset class="absencePick"><legend>어떤 수업을 결석하나요?</legend>'+
+  (!target?'<p class="memoHint">선택한 과목은 이날 수업이 없어요.</p>':'')+
+  (available.length>1?'<label class="choice absenceAll"><input type="checkbox" id="absenceAll">'+
+   (dt===now()?'오늘':'이날')+' 수업 전체 선택</label>':'')+
+  lessons.map((o,i)=>'<label class="choice absenceRow"><input type="checkbox" data-absence="'+i+'"'+
+   (o.lock?' disabled':o===target?' checked':'')+'><span>'+absenceSubject(o)+'<small>'+memoLessonText(o)+'</small></span>'+
+   (o.lock?'<em>'+o.lock+'</em>':'')+'</label>').join('')+'</fieldset>'+absenceBookings(plan);
+ const all=host.querySelector('#absenceAll'),boxes=[...host.querySelectorAll('[data-absence]')];
+ const chosen=()=>boxes.filter(b=>b.checked&&!b.disabled).map(b=>+b.dataset.absence);
+ function change(){
+  const n=chosen().length;
+  if(all){all.checked=n===available.length;all.indeterminate=n>0&&!all.checked}
+  submit.disabled=n===0;
+  submit.textContent=n?'결석 '+n+'건 저장하기':available.length?'결석할 수업을 선택해 주세요':'저장할 수업이 없어요';
+  error('')
  }
+ if(all)all.onchange=()=>{for(const b of boxes)if(!b.disabled)b.checked=all.checked;change()};
+ for(const b of boxes)b.onchange=change;
+ change();
+ return chosen
+}
+// Keep one-click daily marking for a single unmarked lesson. A second click
+// on an existing absence still goes through the cancellation controls.
+function dailyAbsence(r,d,videoOnly){
+ const source=videoOnly?'video':'regular',plan=absencePlan(r,d,source);
+ if(!plan.target){
+  toast('수업이 변경됐어요. 시간표를 다시 확인해 주세요.');return true
+ }
+ if(plan.target.state==='x'){
+  if(!videoOnly&&booking(r,d))return false; // Existing cancellation also confirms the booking.
+  show('결석 표시를 취소할까요?','<p>'+esc(studentName(r))+' · '+absenceSubject(plan.target)+'<br>'+md(d)+' '+memoLessonText(plan.target)+'</p>',()=>{
+   const live=absencePlan(r,d,source);
+   if(live.signature!==plan.signature||live.target?.state!=='x')return error('수업이 변경됐어요. 다시 확인해 주세요.');
+   return commit(()=>recordPresence(live.target,d,''),studentName(r)+' · 결석 표시를 취소했어요.')
+  },'이 수업만 결석 취소');
+  return true
+ }
+ if(!plan.multiple&&!plan.target.lock)return false;
+ memoAbsence(r,d,source);
+ return true
+}
+function memoBatchResult(chosen,dt){
+ const waiting=chosen.flatMap(o=>{
+  const r=allRows().find(x=>x.id===o.r.id&&x.sub===o.r.sub&&x.studentKey===o.r.studentKey);
+  if(o.videoOnly||!r||!allowSubject(r.sub)||r.marks[dt]!=='x'||booking(r,dt)||r.camp&&!canCampMakeup(r,now()))return [];
+  return [{...o,r}]
+ });
+ if(!waiting.length)return;
+ show('결석 '+chosen.length+'건을 저장했어요.','<div class="memoWho"><b>'+esc(studentName(waiting[0].r))+'</b> '+md(dt)+'</div>'+
+  '<p class="memoHint">보강은 수업별로 정해 주세요. 나중에 보강 관리에서도 정할 수 있어요.</p>'+
+  waiting.map(o=>'<div class="absenceFollow"><b>'+absenceSubject(o)+' · '+memoLessonText(o)+'</b><div>'+
+   (o.r.provisional?'':('<button class="outline" type="button" data-act="reserve" data-id="'+o.r.id+'" data-day="'+dt+'">보강 예약</button>'))+
+   makeupWaiveButton(o.r,dt)+'</div></div>').join('')+
+  '<button type="button" id="memoLater" class="primary">나중에</button>');
+ $('#memoLater').onclick=()=>modal.close()
+}
+function memoAbsence(r,d,source='memo'){
+ const fromMemo=source==='memo';
+ let reviewed,chosen,submitting=false;
+ const container='<div id="memoAbsentInfo" aria-live="polite"></div>';
+ if(fromMemo){
+  const choices=[[now(),'오늘'],[shift(now(),1),'내일']];
+  const next=memoNextLessons(r,d).find(([dt])=>!choices.some(([x])=>x===dt));
+  if(next)choices.push(next);
+  memoStep(r,d,'결석',memoDateChoices(choices)+memoDateInput('memoAbsentDate','결석 날짜',d)+container,save,'결석 저장')
+ }else{
+  show('결석','<div class="memoWho"><b>'+esc(studentName(r))+'</b> '+md(d)+'</div>'+container,save,'결석 저장')
+ }
+ const submit=modal.querySelector('[type=submit]'),info=$('#memoAbsentInfo');
  function update(dt){
-  reviewed=check(dt);
-  const {item,blocked}=reviewed;
+  reviewed=absencePlan(r,dt,source);
+  if(reviewed.multiple){
+   chosen=absencePicker(reviewed,info,submit);
+   return
+  }
+  const item=reviewed.target;
+  const blocked=!item?'이날 수업이 없어요. 수업 날짜를 선택해 주세요.':
+   item.lock==='휴원'?'휴원일이에요. 날짜를 확인해 주세요.':
+   item.state==='x'?'이미 결석으로 기록했어요.':item.state==='o'?'이미 보강을 마친 수업이에요.':item.state==='n'?'보강 없음으로 처리한 결석이에요.':
+   item.lock&&item.state!=='p'?'보강 예약을 먼저 확인해 주세요.':'';
   submit.disabled=!!blocked;
-  submit.textContent=item?.videoOnly?'개별 일정 결석 저장':item?.state==='p'?'출석을 결석으로 변경':'결석 저장';
-  info.innerHTML=(item?'<div class="memoConfirm"><b>'+md(dt)+' · '+memoLessonText(item)+'</b>'+(item.videoOnly?'개별 일정 결석만 기록해요. 등원 보강은 추가하지 않아요.':subjects[r.sub]+' · '+duration(item.r)+'분')+'</div>':'')+
+  submit.textContent=item?.state==='p'?'출석을 결석으로 변경':item?.videoOnly?'개별 일정 결석 저장':'결석 저장';
+  info.innerHTML=(item?'<div class="memoConfirm"><b>'+md(dt)+' · '+memoLessonText(item)+'</b>'+(item.videoOnly?'개별 일정 결석만 기록해요. 등원 보강은 추가하지 않아요.':esc(subjects[r.sub])+' · '+duration(item.r)+'분')+'</div>':'')+
    (blocked?'<p class="memoHint">'+blocked+'</p>':item.state==='p'?'<label class="choice"><input id="memoReplace" type="checkbox">기존 출석을 결석으로 바꿔요.</label>':'')+
-   (item?.state==='x'&&!item.videoOnly?'<button class="outline" type="button" id="memoExistingBooking">보강 예약 보기</button>':'');
+   (item?.state==='x'&&!item.videoOnly?'<button class="outline" type="button" id="memoExistingBooking">보강 예약 보기</button>':'')+absenceBookings(reviewed);
   if(item?.state==='x'&&!item.videoOnly)$('#memoExistingBooking').onclick=()=>memoReserve(item.r,dt,()=>memoHome(r,dt))
  }
  async function save(){
-  const {dt,item,blocked}=check($('#memoAbsentDate').value);
-  if(blocked||dt!==reviewed.dt||item.r!==reviewed.item?.r||item.state!==reviewed.item?.state||item.videoOnly!==reviewed.item?.videoOnly){
-   update(dt);return error(blocked||'선택한 수업을 다시 확인해 주세요.')
+  if(submitting||saving)return;
+  const dt=fromMemo?$('#memoAbsentDate').value:d,live=absencePlan(r,dt,source);
+  if(live.signature!==reviewed.signature||live.lessons.some((o,i)=>o.r!==reviewed.lessons[i].r)){
+   update(dt);return error('수업이 변경됐어요. 다시 확인해 주세요.')
   }
-  if(item.state==='p'&&!$('#memoReplace')?.checked)return error('기존 출석을 바꿔도 되는지 확인해 주세요.');
-  const {r:x,videoOnly,time}=item;
-  const ok=await commit(()=>{
-   recordPresence(item,dt,'x');
-   day=dt;globalThis.weeklyMode=false;monthly=false;viewTime=time
-  },studentName(x)+' · '+md(dt)+(videoOnly?' 개별 일정 결석을 기록했어요.':' 결석을 기록했어요.'));
-  if(ok!==false&&!videoOnly&&!x.provisional)memoAfterAbsence(x.id,dt)
+  const picks=live.multiple?chosen().map(i=>live.lessons[i]):[live.target];
+  const replace=!live.multiple&&live.target?.lock==='출석';
+  if(replace&&!$('#memoReplace')?.checked)return error('기존 출석을 바꿔도 되는지 확인해 주세요.');
+  if(!picks.length||new Set(picks).size!==picks.length||picks.some(o=>!o||o.lock&&!replace))return error('결석할 수업을 다시 선택해 주세요.');
+  const focus=picks.includes(live.target)?live.target:picks[0];
+  const message=studentName(focus.r)+' · '+md(dt)+(live.multiple?' 결석 '+picks.length+'건을 저장했어요.':focus.videoOnly?' 개별 일정 결석을 기록했어요.':' 결석을 기록했어요.');
+  submitting=true;
+  try{
+   const ok=await commit(()=>{
+    for(const o of picks)recordPresence(o,dt,'x');
+    day=dt;globalThis.weeklyMode=false;monthly=false;viewTime=focus.time
+   },message);
+   if(ok===false||!fromMemo)return;
+   if(live.multiple)memoBatchResult(picks,dt);
+   else if(!focus.videoOnly&&!focus.r.provisional)memoAfterAbsence(focus.r.id,dt)
+  }finally{submitting=false}
  }
- memoBindDates('memoAbsentDate',update)
+ if(fromMemo)memoBindDates('memoAbsentDate',update);else update(d)
 }
 function memoNotes(r,d){
  const course=enrollmentRows(r).filter(memoEligible);
