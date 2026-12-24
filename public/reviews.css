@@ -53,3 +53,7 @@ button.rvItem{display:flex;justify-content:space-between;width:100%;gap:14px;tex
  #modal:has(#reviewForm){padding:14px}
 }
 @media print{#reviewPanel,#reviewPast,#modal:has(#reviewForm){display:none!important}}
+#modal .rvTimes{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+#modal .rvTimes button{flex:1 1 125px;width:auto;min-height:43px;margin:0;padding:8px 10px;font-size:14px;line-height:1.4;word-break:keep-all;color:#145d55;border:1px solid #9fc9bd;border-radius:10px;background:#f4fffa}
+#modal .rvTimes button:hover,#modal .rvTimes button:focus-visible{background:#ddf5eb;border-color:#28786a}
+#modal .hoursRow.rvTarget{outline:2px solid #449682;outline-offset:2px;border-radius:8px}

@@ -49,14 +49,24 @@ const reviewPanel=(()=>{
  function edit(x){
   const teacher=isTeacher(),mine=x.responses.find(r=>r.mine),stamp=owner,rev=revision;
   const choices=teacher?[...(x.kind==='names'?['different']:[]),'time','adjust','talk']:x.done?['reopen']:['discuss',...(x.distinct?['distinct']:[]),'resolve'];
-  const dates=x.details.map(d=>'<li><b>'+d.date+' ('+week[wd(d.date)]+')</b><span>'+detailLine(d)+'</span></li>').join('');
+  const targets=[];
+  function shortcuts(d){
+   if(!realDirector()||x.done||!['names','makeup'].includes(x.kind))return '';
+   const buttons=d.parts.map(p=>{
+    if(p.what!=='정규'||!Number.isInteger(p.rowId)||!allowSubject(p.sub))return '';
+    const index=targets.push({p,d})-1;
+    return '<button type="button" class="outline" data-review-time="'+index+'">'+esc(subjects[p.sub])+' '+week[wd(d.date)]+'요일 수정</button>'
+   }).join('');
+   return buttons?'<div class="rvTimes">'+buttons+'</div>':''
+  }
+  const dates=x.details.map(d=>'<li><b>'+d.date+' ('+week[wd(d.date)]+')</b><span>'+detailLine(d)+'</span>'+shortcuts(d)+'</li>').join('');
   const opinions=x.responses.map(r=>'<div class="rvReply"><b>'+esc(r.mine?'내 의견':r.label)+'</b> · '+labels[r.choice]+'<small>'+new Date(r.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</small>'+(r.note?'<p>'+esc(r.note)+'</p>':'')+'</div>').join('');
   const options=choices.map(c=>'<label><input name="reviewChoice" type="radio" required value="'+c+'" '+(x.done||mine?.choice===c?'checked':'')+'><span>'+labels[c]+'</span></label>').join('');
   const message=x.done?'다시 열면 담당 선생님의 전광판에도 표시됩니다.':teacher?'의견과 메모는 원장님과 작성자만 볼 수 있어요.':'확인 완료 시 모두의 전광판에서 내려갑니다. 일정이 바뀌어 새로 겹치면 다시 표시됩니다.';
   show('함께 확인해요','<div id="reviewForm"><div class="rvPerson"><strong>'+title(x)+'</strong> · '+category[x.kind]+'</div><p>'+hint[x.kind]+'</p><ul>'+dates+'</ul>'+(x.more?'<small>앞의 12개 일정만 표시했습니다.</small>':'')+opinions+
    '<fieldset><legend>'+(teacher?'선생님 의견':'원장님 확인')+'</legend>'+options+'</fieldset>'+
    (!x.done?'<label for="reviewNote">메모 <small>'+(teacher?'원장님께 전달':'원장님만 열람')+' · 선택 · 160자</small></label><textarea id="reviewNote" rows="2" maxlength="160" placeholder="확인할 내용을 짧게 적어 주세요.">'+esc(mine?.note||'')+'</textarea>':'')+
-   '<p class="rvExplain">'+message+(x.distinct&&!x.done?' 동명이인으로 확정하면 같은 등록 조합은 다시 알리지 않아요.':'')+' 학생 기록과 시간표는 바뀌지 않습니다.</p></div>',async()=>{
+   '<p class="rvExplain">'+message+(x.distinct&&!x.done?' 동명이인으로 확정하면 같은 등록 조합은 다시 알리지 않아요.':'')+' 확인 상태만 저장하면 시간표는 바뀌지 않습니다.</p></div>',async()=>{
    if(writing||stamp!==key())return;
    const chosen=modal.querySelector('[name=reviewChoice]:checked');
    if(!chosen)return error('확인할 항목을 선택해 주세요.');
@@ -80,6 +90,38 @@ const reviewPanel=(()=>{
     if(e.status===409){token='';schedule(true)}
    }finally{writing=false;button.disabled=false}
   },x.done?'다시 열기':teacher?'의견 전달':'확인 상태 저장')
+  modal.querySelectorAll('[data-review-time]').forEach(button=>button.onclick=()=>{
+   if(writing||saving||stamp!==key()||!realDirector())return;
+   const {p,d}=targets[Number(button.dataset.reviewTime)];
+   const r=db.find(row=>row.id===p.rowId);
+   if(account.rev!==rev||!r||r.sub!==p.sub||!allowSubject(p.sub)||r.once||r.camp||
+      !valid(r,d.date)||at(r,d.date)!==p.time||duration(r)!==p.length){
+    return error('시간표가 바뀌었어요. 창을 닫고 다시 확인해 주세요.')
+   }
+   const choice=modal.querySelector('[name=reviewChoice]:checked')?.value;
+   const note=$('#reviewNote').value,scroll=$('#reviewForm ul').scrollTop;
+   timeEdit(r,d.date);
+   if(!$('#timeCompare'))return;
+   modal.scrollTop=0;
+   const links=document.createElement('div');
+   links.className='rvTimes';
+   links.innerHTML='<button type="button" class="outline">겹친 일정으로 돌아가기</button><button type="button" class="outline">요일·수업 시간 전체 수정</button>';
+   links.firstElementChild.onclick=()=>{
+    if(stamp!==key())return;
+    edit(x);
+    $('#reviewNote').value=note;
+    $('#reviewForm ul').scrollTop=scroll;
+    modal.querySelectorAll('[name=reviewChoice]').forEach(el=>el.checked=el.value===choice)
+   };
+   links.lastElementChild.onclick=()=>{
+    if(stamp!==key()||!realDirector()||account.rev!==rev)return;
+    scheduleForm(r,d.date);
+    const row=$('#sched'+wd(d.date));
+    if(row){row.classList.add('rvTarget');row.scrollIntoView({block:'center'})}
+   };
+   modal.querySelector('form').append(links)
+  })
+
  }
  async function load(seq,id){
   if(seq!==serial||id!==key())return;
