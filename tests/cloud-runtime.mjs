@@ -6,7 +6,8 @@ import {kst,patch} from './kit.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 const password=randomUUID(),code='TEST02',spec=ownerSpec({label:'테스트 학원',code,password,repeat:password});
-const mf=new Miniflare({modules:true,cf:false,script:'Date.now=()=>'+kst(today)+';\n'+readFileSync('dist/worker.mjs','utf8'),compatibilityDate:'2026-05-01',bindings:{ONDA_BOOT:JSON.stringify(spec.boot)},durableObjects:{LEDGER:{className:'SchoolLedger',useSQLite:true}}});
+const runtime=()=>new Miniflare({modules:true,cf:false,script:'Date.now=()=>'+kst(today)+';\n'+readFileSync('dist/worker.mjs','utf8'),compatibilityDate:'2026-05-01',bindings:{ONDA_BOOT:JSON.stringify(spec.boot)},durableObjects:{LEDGER:{className:'SchoolLedger',useSQLite:true}}});
+let mf=runtime();
 try{
  const status=await mf.dispatchFetch('https://local.test/api/status');
  const health=await status.json();
@@ -29,8 +30,10 @@ try{
  const director=client(),staff=client();
  await director('read',{},401);
  await director('login',{code,login:'director',password});
- const first=await director('read');
- assert.equal(first.book.db.length,0);
+ const fresh=await director('read');
+ assert.equal(fresh.book.db.length,0);assert.equal(fresh.needsSetup,true);
+ const courses=['영어','수학'].map(name=>({name,minutes:50,rooms:['1교실']}));
+ const first=await director('initialize',{courses,features:{mail:true,camp:true,video:true},rev:fresh.rev});
  await director('issue',{login:'teacher',password,mask:1,label:'테스트 선생님'});
  await staff('login',{code,login:'teacher',password});
  assert.equal((await staff('read')).mask,1);
@@ -44,10 +47,17 @@ try{
  assert.equal((await director('read')).rev,first.rev);
  console.log('PASS private delivery and acknowledgement, unchanged book revision');
  const sample=structuredClone(first.book);generate(sample,150);
+ // Force a weekly overlap between the first student's two Monday classes.
+ const math=sample.db[5];math.times[math.start]=870;
  const archive={label:'연습',format:'onda-classroom-1',created:Date.now(),data:sample};
  await staff('backup',{},403);
- await director('restore',{archive,rev:0},409);
+ await director('restore',{archive,rev:first.rev},409);
  await director('remove',{target:(await director('team')).staff[0].id,prior:(await director('team')).staff[0].stamp});
+ // A school with a saved course setup is no longer eligible for a restore.
+ await director('restore',{archive,rev:first.rev},409);
+ await mf.dispose();mf=runtime();
+ await director('login',{code,login:'director',password});
+ await director('read');
  await director('restore',{archive,rev:0});
  await director('restore',{archive,rev:0,confirm:true});
  const full=await director('read');assert.equal(full.book.db.length,1350);assert.equal(full.book.bookings.length,1200);
@@ -57,13 +67,15 @@ try{
  assert((await staff('read')).book.db.every(x=>x.sub===0));
  const current=await staff('reviewList');
  assert(current.list.length>0);
- assert(current.list.every(item=>item.details.every(d=>d.parts.every(p=>p.sub===0))));
- const {topic,signature,version}=current.list[0];
+ assert(current.list.every(item=>item.details.every(d=>d.parts.every(p=>p.sub===0&&!Object.hasOwn(p,'rowId')))));
+ const {topic,signature,version}=current.list.find(x=>x.kind==='names');
  const vote={topic,signature,version,rev:full.rev,operation:'talk',note:'담당 교사 확인'};
  await staff('reviewSave',vote);
  await staff('reviewSave',vote,409);
  const check=await director('reviewList');
- assert.equal(check.list.find(x=>x.topic===topic).responses[0].note,vote.note);
+ const overlap=check.list.find(x=>x.topic===topic);
+ assert.deepEqual(overlap.details[0].parts.map(p=>p.rowId),[sample.db[0].id,math.id]);
+ assert.equal(overlap.responses[0].note,vote.note);
  await director('reviewSave',{...vote,version:version+1,operation:'resolve',note:''});
  assert(!(await staff('reviewList')).list.some(x=>x.topic===topic));
  assert.equal((await director('read',{rev:full.rev,partial:true})).same,true);
