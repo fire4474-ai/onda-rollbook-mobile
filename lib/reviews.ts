@@ -1,7 +1,7 @@
 import type {Book} from './register.ts';
 type Row=Book['db'][number];
 type Kind='names'|'makeup'|'capacity'|'overdue'|'closed'|'unknown';
-type Part={sub:number;name?:string;time?:number;length?:number;what:string};
+type Part={rowId?:number;sub:number;name?:string;time?:number;length?:number;what:string};
 type Detail={date:string;parts:Part[];minutes?:number;count?:number;limit?:number;from?:string};
 type Case={kind:Kind;people:Set<string>;patterns:Set<string>;subjects:Set<number>;examples:Detail[];dates:Set<string>;distinct:boolean};
 export type Reviewer={id:string;school:string;role:string;mask:number;label:string;stamp:string;uid:string};
@@ -18,7 +18,7 @@ const hash=async(value:unknown)=>{
  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)));
  return Array.from(new Uint8Array(buf),x=>x.toString(16).padStart(2,'0')).join('')
 };
-const part=(r:Row,what:string,time?:number,length?:number):Part=>({sub:r.sub,name:shown(r),what,time,length});
+const part=(r:Row,what:string,time?:number,length?:number):Part=>({...(what==='정규'?{rowId:r.id}:{}),sub:r.sub,name:shown(r),what,time,length});
 const lesson=(s:Segment)=>part(s.row,s.from?'보강':s.row.camp?'특강':s.row.once?'1회':'정규',s.time,s.end-s.time);
 function append<T>(map:Map<string,T[]>,key:string,value:T){
  const prev=map.get(key);if(prev)prev.push(value);else map.set(key,[value])
@@ -223,7 +223,10 @@ export async function reviewRequest(db:D1Database,user:Reviewer,body:Record<stri
   }
   if(done&&!director)continue;
   const details=group.examples.map(item=>{
-   const parts=item.parts.filter(p=>visible(actor,p.sub));
+   const parts=item.parts.filter(p=>visible(actor,p.sub)).map(p=>{
+     if(director)return p;
+     const copy={...p};delete copy.rowId;return copy
+   });
    if(!parts.length)return null;
    if(parts.length!==item.parts.length)return {date:item.date,parts};
    return {...item,parts}
