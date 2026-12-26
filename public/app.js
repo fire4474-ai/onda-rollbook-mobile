@@ -84,7 +84,7 @@ function dailyMakeups(d){
  return scheduled.flatMap(k=>{
   const r=roster.get(k.id);
   if(!r||r.sub!==k.sub)return [];
-  return [{r,booking:k,time:k.start,complete:r.marks[k.from]==='o'}]
+  return [{r,booking:k,time:k.start,complete:k.split?.done??(r.marks[k.from]==='o')}]
  })
 }
 function makeupWait(from,k){
@@ -94,7 +94,7 @@ function makeupWait(from,k){
 function makeupDoneButton(r,from,k){
  const reason=closedForLesson(r.sub,k?.date||from)?'휴원 설정과 보강 날짜를 확인해 주세요.':makeupWait(from,k);
  const lock=reason?' disabled title="'+reason+'"':'';
- return '<button type="button" class="done" data-act="done" data-id="'+r.id+'" data-day="'+from+'"'+lock+'>보강 완료 처리</button>'
+ return '<button type="button" class="done" data-act="done" data-id="'+r.id+'" data-day="'+from+'"'+(k?.split?' data-session="'+k.date+'"':'')+lock+'>'+(k?.split?k.length+'분 완료':'보강 완료 처리')+'</button>'
 }
 function makeupWaiveButton(r,d){
  return '<button type="button" class="outline" data-act="waive" data-id="'+r.id+'" data-day="'+d+'">보강 없음</button>'
@@ -104,10 +104,13 @@ function dailyMakeupLine({r,booking:k,time,complete},change){
  const subject=subjects[k.sub]+(r.camp?' · 특강 '+(campOf(r)?.title||''):'');
  const status='<div class="makeupStatus"><time datetime="'+k.date+'">'+md(k.date)+'</time>'+
   (complete?'':'<span class="makeupBadge">예약</span>')+'</div>';
- const action=complete?'<span class="makeupBadge">⊗ 보강 완료</span>':makeupDoneButton(r,k.from,k)+makeupWaiveButton(r,k.from);
+ const split=k.split?splitStatus(r,k.from):null;
+ const adjust=!complete&&!r.provisional&&k.length>1?
+  '<button type="button" class="spAdjust" data-act="reserve" data-id="'+r.id+'" data-day="'+k.from+'" data-session="'+k.date+'">'+(split?'예약 변경':'시간 나누기')+'</button>':'';
+ const action=complete?'<span class="makeupBadge">⊗ '+(split?k.length+'분 완료':'보강 완료')+'</span>':makeupDoneButton(r,k.from,k)+(split?'':makeupWaiveButton(r,k.from));
  return '<div class="line makeupRow" id="'+id+'"><span class="time makeupTime"'+(change?' title="'+esc(change.replace(/<[^>]*>/g,''))+'"':'')+'>'+fmt(time)+'</span>'+
   '<div class="name"><div class="identity"><b>'+esc(studentName(r))+'</b><span class="makeupBadge">보강</span></div>'+
-  '<small>'+esc(subject)+' · '+md(k.from)+' 결석분</small></div>'+
+  '<small>'+esc(subject)+' · '+md(k.from)+' 결석분'+(split?' · 이번 '+k.length+'분 · 남은 '+split.left+'분':adjust?' · '+k.length+'분':'')+'</small>'+adjust+'</div>'+
   status+'<div class="actions">'+action+'</div></div>'
 }
 function needsLessonCount(items){
@@ -436,10 +439,11 @@ document.addEventListener('click',e=>{
  if(a==='seats')return seats(+b.dataset.room);
  if(a==='seatbook')return reserve(r,d,lens());
  if(a==='capacity')return roomSetting(+b.dataset.room||0);
- if(a==='reserve')return reserve(r,d,null,null,!!b.closest?.('#makeupList')&&!!$('#makeupQuery')?.value.trim());
+ if(a==='reserve')return reserve(r,d,null,null,!!b.closest?.('#makeupList')&&!!$('#makeupQuery')?.value.trim(),b.dataset.session);
  if(a==='cancelBooking'){
-  const k=booking(r,d);if(!k)return;
-  return show('보강 예약을 취소할까요?','<p>'+esc(studentName(r))+' · '+esc(subjects[r.sub])+'</p><p><b>'+k.date+' '+fmt(k.start)+'</b> 예약만 취소합니다. '+d+' 결석 기록은 유지됩니다.</p><button type="button" data-act="close" class="outline">취소하지 않고 닫기</button>',()=>commit(()=>{bookings=bookings.filter(k=>k.id!==r.id||k.from!==d)},'예약을 취소했어요. 결석 기록은 남아 있어요.'),'예약 취소 확정')
+  const k=b.dataset.session?bookings.find(p=>p.id===r.id&&p.from===d&&p.date===b.dataset.session):booking(r,d);
+  if(!k||k.split?.done||k.split&&!b.dataset.session)return;
+  return show('보강 예약을 취소할까요?','<p>'+esc(studentName(r))+' · '+esc(subjects[r.sub])+'</p><p><b>'+k.date+' '+fmt(k.start)+'</b> 예약만 취소합니다. '+d+' 결석 기록은 유지됩니다.</p><button type="button" data-act="close" class="outline">취소하지 않고 닫기</button>',()=>commit(()=>{bookings=bookings.filter(x=>x!==k)},'예약을 취소했어요. 결석 기록은 남아 있어요.'),'예약 취소 확정')
  }
  if(a==='close')return modal.close();
  if(a==='undo'){
@@ -479,6 +483,7 @@ document.addEventListener('click',e=>{
  commit(()=>recordPresence(item,day,s),studentName(r)+' · '+(s==='x'?'개별 일정 결석을 기록했어요. 등원 보강에는 추가되지 않아요.':s?'개별 일정 출석을 기록했어요.':'개별 일정 출결 표시를 취소했어요.'))
  }
  else if(a==='waive'||a==='unwaive'){
+  if(r&&splitStatus(r,d))return toast('나눠서 예약한 보강을 먼저 확인해 주세요.');
   const waive=a==='waive';
   if(!r||!allowSubject(r.sub)||r.marks[d]!== (waive?'x':'n')||!waive&&r.withdrawn)return;
   if(closedForLesson(r.sub,d))return toast('휴원 설정과 결석 날짜를 확인해 주세요.');
@@ -488,7 +493,18 @@ document.addEventListener('click',e=>{
    ()=>r.withdrawn?changeStudent(r,{kind:'finish',from:d,waive:true},rev,'보강 없음으로 처리했어요.'):commit(()=>{r.marks[d]=waive?'n':'x';if(waive)bookings=bookings.filter(k=>k.id!==r.id||k.from!==d)},studentName(r)+' · '+md(d)+(waive?' 보강 없음':' 보강 대기')),
    waive?'보강 없음 처리':'보강 대기로 되돌리기')
  }
- else if(a==='done'||a==='reopen'){
+ else if(a==='done'||a==='reopen'||a==='partUndo'){
+  if(!r||!allowSubject(r.sub))return;
+  if(a==='done'){
+   const entry=b.closest?.('#makeupList .ticket');
+   if(entry){
+    for(const old of document.querySelectorAll('#makeupList [data-processing]'))delete old.dataset.processing;
+    entry.dataset.processing='yes'
+   }
+  }
+  const progress=splitStatus(r,d);
+  if(progress)return splitAction(r,d,b,progress,a);
+  if(a==='partUndo'||b.dataset.session)return;
   if(!r||r.marks[d] !== (a==='done'?'x':'o'))return;
   const scheduled=booking(r,d);
   if(closedForLesson(r.sub,a==='done'&&scheduled?scheduled.date:d))return toast('휴원 설정과 보강 날짜를 확인해 주세요.');
@@ -496,11 +512,6 @@ document.addEventListener('click',e=>{
    return show('보강 완료를 취소할까요?','<p>'+esc(studentName(r))+' · '+esc(subjects[r.sub])+' · '+d+' 결석분</p><p>보강 대기로 돌아갑니다. '+(scheduled?scheduled.date+' '+fmt(scheduled.start)+' 예약은 유지됩니다.':'결석 기록은 유지됩니다.')+'</p><button type="button" class="outline" data-act="close">완료 상태 유지</button>',()=>commit(()=>{r.marks[d]='x'},studentName(r)+' · '+md(d)+' 보강 대기'),'완료 취소 확정')
   }
   if(a==='done'){
-   const entry=b.closest?.('#makeupList .ticket');
-   if(entry){
-    for(const old of document.querySelectorAll('#makeupList [data-processing]'))delete old.dataset.processing;
-    entry.dataset.processing='yes'
-   }
    if(r.withdrawn)return finishWithdrawn(r,d);
    const hold=makeupWait(d,booking(r,d));if(hold)return toast(hold)
   }
@@ -510,6 +521,7 @@ document.addEventListener('click',e=>{
  if(!r||closedForLesson(r.sub,d))return toast('휴원일에는 출결을 변경할 수 없어요.');
  const s=r.marks[d]===a?'':a;
  const msg=r.name+' · '+(s==='x'?(r.camp&&!canCampMakeup(r,now())?'특강 결석을 기록했어요.':'결석, 전광판에 추가했어요.'):s?'출석':'출결 표시 취소');
+ if(splitStatus(r,d))return toast('전체 보강 관리에서 나눠서 보강한 내역을 먼저 확인해 주세요.');
  const reserved=booking(r,d);
  const apply=()=>{
   if(!demo&&!reserved&&!r.camp&&!r.withdrawn)
@@ -527,6 +539,75 @@ document.addEventListener('click',e=>{
  else if(a==='help')show('출석부 사용법',(realDirector()?'<p><b>학원 관리</b>에서 학원 전체 과목을 바꾸려면 <b>과목 관리</b>를 누르세요. 학생 한 명의 수강만 바꾸려면 <b>학생별 수강 관리</b>에서 이름을 찾고 해당 과목 옆의 <b>수정·삭제</b>를 누르세요. 추가 기능은 <b>학원 관리 → 추가 기능</b>에서 선택하세요.</p>':'')+'<p><b>교실 시간표</b>에서 과목과 요일을 고르세요. 이름을 짧게 누르면 수업 횟수를 확인하고, 길게 눌러 옮기면 배치를 편집합니다. 변경 확인 후 확정해야 적용됩니다. 최초 원본은 읽기 전용입니다. 주간 시간표에서는 한 주의 정규 수업을 한눈에 볼 수 있어요.</p><p>특강 시간표에서 기간과 요일을 정한 뒤 시간 칸을 누르면 여러 명을 한 번에 배정할 수 있어요. 상단의 과목을 고르면 그 과목의 명단, 일괄 출석, 알림과 보강만 보입니다. 전체를 누르면 모든 과목으로 돌아와요. 수업 시간순 아래에서 결석과 보강 일정을 확인하세요. 안내의 보강 날짜를 누르면 그날의 출석부가 열려요. </p><p><b>한 달 보기</b>의 전체 달력은 날짜별 출석·결석·보강 인원을 보여요. 날짜를 눌러 학생과 시간을 확인하세요. <b>학생별 달력</b>에서 이름을 찾고 과목을 선택하면 주당 횟수와 남은 수업이 나와요. 남은 수업은 월 기준에서 정규 출석과 보강 완료를 뺀 횟수예요. 특강, 1회 수업과 개별 일정만 있는 날은 정규 횟수에 더하지 않아요. <b>요일별 출석 명단</b>에서 같은 요일의 출결을 비교할 수 있어요.</p><p><b>수업 횟수 점검</b>에서 선택한 날짜의 수업 기간과 같은 해 누적 차이를 확인하세요. 이름을 누르면 수업 횟수 확인이 열려요. 보강 전광판 아래에는 오늘 기준 누적 부족만 표시해요.</p><p>왼쪽 위 학원 이름을 누르면 오늘 출석부로 돌아와요. 아래 <b>되돌리기</b>는 이 창에서 저장한 출결 등 최근 변경을 한 건씩 되돌립니다. 새로고침하거나 다른 기기의 변경을 불러오면 목록이 초기화될 수 있어요. 학생 등록, 과목 관리 등은 되돌리기에 포함되지 않아요. <b>인쇄</b>는 버튼에 표시된 화면을 인쇄합니다.</p><p>학생 이름에서 요일별 시간, 색상, 개별 알림을 설정하세요. 연두색 이름은 개별 일정 시작 5분 전 알림이 기본이에요. 알림은 출석부를 연 화면에서 작동해요. 소리 · 팝업 시험을 눌러 기기의 소리를 확인하세요.</p><p>학원 관리에서 과목별 정원을 설정할 수 있어요. 빈자리의 +를 누르면 그 시간에 가능한 보강생을 확인해요. 좌석은 출결과 등록된 수업 시간을 기준으로 계산해요.</p><p>예시 체험에서 연습한 후 출석부로 돌아가서 학생을 추가하세요. 예시와 내 기록은 따로 저장돼요.</p><p>이름 왼쪽의 시간을 눌러 바꾸세요. 240은 오후 2시 40분, 0840은 오전 8시 40분이에요. 매주 변경은 선택한 날부터 같은 요일의 정규 시간에 적용돼요. 개별 날짜에 따로 변경한 시간은 유지돼요.</p><p>출석이나 결석을 다시 누르면 취소돼요. 결석 건마다 보강을 완료하면 원래 날짜에 ⊗가 남아요. 결석일에 보강 완료 취소를 누르고 확인하면 대기 상태로 돌아가요.</p><p>공동 저장이 끝난 기록은 같은 학원에서 권한이 있는 계정으로 확인할 수 있어요. 과목별 선생님은 학원 관리에서 등록하세요. 예시는 이 기기에서만 보여요.</p>');
 });
 function duration(r){return r.duration||60}
+// One absence stays on the original row. Reserved minutes occupy seats but
+// only minutes taught reduce the balance. Each split date has its own action.
+function splitStatus(r,d,list=bookings){
+ const parts=list.filter(k=>k.id===r.id&&k.from===d&&k.split).sort((a,b)=>a.date.localeCompare(b.date));
+ const credit=r.makeupCredit?.[d];
+ if(!parts.length&&!credit)return null;
+ const total=parts[0]?.split.total??credit.total;
+ const taught=parts.reduce((n,k)=>n+(k.split.done?k.length:0),credit?.minutes||0);
+ const reserved=parts.reduce((n,k)=>n+(k.split.done?0:k.length),0);
+ return {total,parts,taught,reserved,left:total-taught,free:total-taught-reserved,carry:credit?.minutes||0}
+}
+function freeMakeup(r,from,dt){
+ const s=splitStatus(r,from);
+ return s?(s.parts.some(k=>k.date===dt)?0:s.free):booking(r,from)?0:duration(r)
+}
+function splitSummary(s){
+ return '<div class="spBalance"><b>남은 '+s.left+'분</b><span>전체 '+s.total+'분 중 '+s.taught+'분 완료</span>'+
+  '<progress max="'+s.total+'" value="'+s.taught+'" aria-label="완료한 보강 시간"></progress>'+
+  '<small>예약 '+s.reserved+'분 · 미예약 '+s.free+'분</small></div>'
+}
+function splitLine(r,k,history=false){
+ const attrs=' data-id="'+r.id+'" data-day="'+k.from+'" data-session="'+k.date+'"';
+ const slot=makeupDate(k.date)+' '+fmt(k.start)+' · '+k.length+'분';
+ const done=k.split.done;
+ const controls=done?(r.withdrawn?'':'<button type="button" class="outline" data-act="partUndo"'+attrs+'>완료 취소</button>'):
+  '<button type="button" class="outline" data-act="reserve"'+attrs+'>예약 변경</button>'+makeupDoneButton(r,k.from,k);
+ return '<div class="spPart"><div class="spSlot">'+(history?slot:'<button type="button" data-act="personal-makeup" data-id="'+r.id+'" data-day="'+k.date+'" data-from="'+k.from+'">'+slot+'</button>')+
+  '<b>'+(done?'완료':'예약')+'</b></div>'+(history||!controls?'':'<div class="right">'+controls+'</div>')+'</div>'
+}
+function splitLines(r,s,history=false){
+ return (s.carry?'<small>이전 완료 '+s.carry+'분</small>':'')+s.parts.map(k=>splitLine(r,k,history)).join('')
+}
+function splitTicket(r,d,s){
+ return '<div class="ticket spTicket"><strong>'+esc(studentName(r))+'</strong> '+subject(r)+
+  '<small>'+makeupDate(d)+' '+fmt(at(r,d))+' 결석'+(r.withdrawn?' · 퇴원 후 보강':'')+'</small>'+
+  splitSummary(s)+splitLines(r,s)+(s.free?'<button class="spAdd" type="button" data-act="reserve" data-id="'+r.id+'" data-day="'+d+'">＋ '+s.free+'분 예약하기</button>':'')+'</div>'
+}
+function splitAction(r,d,b,s,a){
+ const part=s.parts.find(p=>p.date===b.dataset.session);
+ if(a==='reopen'){
+  const done=s.parts.filter(p=>p.split.done);
+  if(!done.length)return toast('보관 기간이 지난 보강이에요.');
+  return show('어느 보강을 다시 열까요?',done.map(k=>splitLine(r,k)).join(''),null)
+ }
+ if(!part)return toast('해당 보강 일정을 다시 확인해 주세요.');
+ if(a==='partUndo'){
+  if(!part.split.done||r.withdrawn)return;
+  return show('이 날짜의 완료를 취소할까요?','<p>'+esc(studentName(r))+' · '+makeupDate(part.date)+' '+fmt(part.start)+' · '+part.length+'분</p><p>이 시간만 예약 상태로 돌아가고 다른 보강은 유지돼요.</p>',()=>commit(()=>{
+   part.split.done=false;r.marks[d]='x'
+  },'남은 보강 '+(s.left+part.length)+'분'),'완료 취소')
+ }
+ if(part.split.done||r.marks[d]!=='x')return;
+ const hold=makeupWait(d,part);
+ if(hold)return toast(hold);
+ if(closedForLesson(r.sub,part.date))return toast('휴원 설정과 보강 날짜를 확인해 주세요.');
+ const left=s.left-part.length;
+ if(left<0)return toast('남은 시간을 다시 확인해 주세요.');
+ const message=studentName(r)+' · '+(left?part.length+'분 완료 · 남은 '+left+'분':'보강 '+s.total+'분 모두 완료');
+ if(r.withdrawn){
+  const rev=account.rev;
+  return show('이 보강을 완료할까요?','<p>'+esc(studentName(r))+' · '+makeupDate(part.date)+' '+part.length+'분</p><p>처리 후 남은 보강 '+left+'분</p>',()=>changeStudent(r,{kind:'finish',from:d,session:part.date},rev,message),'보강 완료')
+ }
+ return commit(()=>{part.split.done=true;r.marks[d]=left?'x':'o'},message)
+}
+function minutePicker(max,len){
+ return '<div class="spPicker"><label for="mkMinutes">이번 보강 시간 <span>최대 '+max+'분</span></label><div class="spOptions">'+
+  [30,60,90].filter(t=>t<max).concat(max).map(t=>'<button type="button" data-minutes="'+t+'">'+(t===max?'전부 ':'')+t+'분</button>').join('')+
+  '</div><div class="spDirect"><label for="mkMinutes">직접 입력</label><input type="number" id="mkMinutes" min="1" max="'+max+'" step="1" required inputmode="numeric" value="'+len+'">분</div><small id="mkBalance" role="status"></small></div>'
+}
 function booking(r,d){return bookings.find(k=>k.id===r.id&&k.from===d)}
 function slotsFor(sub,d,ignore){
  const entries=rows(d).filter(r=>!r.provisional&&r.sub===sub&&!['x','o','n'].includes(r.marks[d])).map(r=>({start:at(r,d),length:duration(r),name:studentName(r),learner:r}));
@@ -551,8 +632,8 @@ function lens(){
 function focusTime(t){
  viewTime=t;render()
 }
-function canFit(r,t,dt=day){
- const s=settings[r.sub],len=duration(r);
+function canFit(r,t,dt=day,len=duration(r)){
+ const s=settings[r.sub];
  return !!dt&&dt>=bookStart()&&!makeupScheduleIssue(r,dt,t,len)&&(!s.limit||!db.some(x=>x.provisional&&(x.unknown||x.sub===r.sub)&&valid(x,dt)&&!['x','o','n'].includes(x.marks[dt])))&&t>=s.open&&t+len<=s.close&&(!s.limit||peak(slotsFor(r.sub,dt),t,t+len)<s.limit)&&
  !settings.some((_,i)=>slotsFor(i,dt).some(a=>sameLearner(a.learner,r)&&a.start<t+len&&t<a.start+a.length))
 }
@@ -565,14 +646,14 @@ function seatInfo(i){
 }
 function seats(i){
  const {t,s,all,present,free,until}=seatInfo(i);
- const waiting=pending().filter(x=>!x.r.provisional&&x.r.sub===i&&!booking(x.r,x.d));
- const ready=waiting.filter(x=>canFit(x.r,t));
+ const waiting=pending().filter(x=>!x.r.provisional&&x.r.sub===i&&freeMakeup(x.r,x.d,day)>0);
+ const ready=waiting.filter(x=>canFit(x.r,t,day,freeMakeup(x.r,x.d,day)));
  const canBook=t>=s.open&&t<s.close&&free>0;
  let fit=canBook?fmt(until)+'까지 한 자리 이상 비어요.':free<=0?'이 시간은 만석이에요.':'보강 가능 시간은 '+clock(s.open)+' ~ '+clock(s.close)+'예요.';
  show(esc(s.name)+' · '+fmt(t),'<p>'+md(day)+' · '+present.length+'명 배정 · '+(free>=0?'빈자리 '+free+'개':'정원 '+(-free)+'명 초과')+'</p>'+
  present.map(a=>'<div class="attending"><b>'+esc(a.name)+'</b><span>'+clock(a.start)+' ~ '+clock(a.start+a.length)+'</span></div>').join('')+
  '<div class="available">'+fit+'</div><h3>이 시간에 가능한 보강</h3>'+
- (ready.length?ready.map(({r,d})=>'<div class="attending"><div><b>'+esc(studentName(r))+'</b><small>'+md(d)+' 결석 · '+duration(r)+'분</small></div><button type="button" class="outline" data-act="seatbook" data-id="'+r.id+'" data-day="'+d+'">예약하기</button></div>').join(''):'<p>'+(waiting.length?'가능한 학생이 없어요. 다른 시간을 선택해 보세요.':'예약 전인 보강이 없어요.')+'</p>')+
+ (ready.length?ready.map(({r,d})=>'<div class="attending"><div><b>'+esc(studentName(r))+'</b><small>'+md(d)+' 결석 · '+freeMakeup(r,d,day)+'분</small></div><button type="button" class="outline" data-act="seatbook" data-id="'+r.id+'" data-day="'+d+'">예약하기</button></div>').join(''):'<p>'+(waiting.length?'가능한 학생이 없어요. 다른 시간을 선택해 보세요.':'예약 전인 보강이 없어요.')+'</p>')+
  '<button type="button" class="danger settingslink" data-act="capacity" data-room="'+i+'">과목별 정원 설정</button>')
 }
 const chair='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="8" rx="2.5" fill="currentColor"/><path d="M7 10v5m10-5v5M6 16l-1 5m13-5 1 5"/><rect x="3" y="14" width="18" height="3" rx="1.5" fill="currentColor"/></svg>';
@@ -598,6 +679,8 @@ function roomStrip(){
 }
 function makeupDate(d){return (d.slice(0,4)===now().slice(0,4)?'':d.slice(0,4)+'년 ')+md(d)}
 function ticket({r,d}){
+ const progress=splitStatus(r,d);
+ if(progress)return splitTicket(r,d,progress);
  if(r.provisional)return '<div class="ticket"><strong>'+esc(studentName(r))+'</strong> '+subject(r)+'<small>'+makeupDate(d)+' 결석 · 수업 확인 필요</small><div class="right"><button class="outline" data-act="settings" data-id="'+r.id+'" data-day="'+d+'">수업 확인</button>'+makeupDoneButton(r,d,booking(r,d))+makeupWaiveButton(r,d)+'</div></div>';
  const k=booking(r,d),attrs=' data-id="'+r.id+'" data-day="'+d+'"';
  return '<div class="ticket"><strong>'+esc(studentName(r))+'</strong> '+subject(r)+'<small>'+makeupDate(d)+' '+fmt(at(r,d))+' 결석 · '+duration(r)+'분'+(r.withdrawn?' · 퇴원 후 보강':'')+'</small>'+(k?'<button class="booked" data-act="personal-makeup" data-id="'+r.id+'" data-day="'+k.date+'" data-from="'+k.from+'">'+makeupDate(k.date)+' '+fmt(k.start)+' 예약</button>':d>now()?'<small>먼저 보강하려면 날짜와 시간을 예약해 주세요.</small>':'')+'<div class="right"><button class="outline" data-act="reserve"'+attrs+'>'+(k?'예약 변경':'보강 예약')+'</button>'+makeupDoneButton(r,d,k)+makeupWaiveButton(r,d)+'</div></div>'
@@ -631,28 +714,50 @@ function roomSetting(i){
  $('#room').onchange=e=>roomSetting(+e.target.value);
  const sync=()=>{const t=$('#limited').checked;$('#limitbox').hidden=!t;$('#cap').disabled=!t;$('#cap').required=t;$('#free').hidden=t};$('#limited').onchange=sync;sync()
 }
-function reserve(r,d,preferred=null,preferredDate=null,keepSearch=false){
- const s=settings[r.sub],k=booking(r,d),len=duration(r),start=preferred!==null?(preferredDate||day):k?.date||(day>now()?day:[d,now()].sort().at(-1));
- show(esc(studentName(r))+' · 보강 예약','<p>'+(r.camp?'특강 '+esc(campOf(r)?.title||'')+' · ':'')+md(d)+' 결석분 · '+s.name+' · '+len+'분<br>'+clock(s.open)+' ~ '+clock(s.close)+' · '+(s.limit?'정원 '+s.limit+'명':'정원 제한 없음')+'</p><label for="rd">보강 날짜</label><input id="rd" type="date" min="'+(bookStart()||'1900-01-01')+'" required value="'+start+'"><label for="rt">시작 시간</label><input type="time" id="rt" required value="'+clock(preferred??k?.start??s.open)+'"><div id="suggest"></div><p id="avail"></p>'+(k?'<button type="button" class="danger" data-act="cancelBooking" data-day="'+d+'" data-id="'+r.id+'">예약 취소</button>':''),()=>{
+function reserve(r,d,preferred=null,preferredDate=null,keepSearch=false,session=null){
+ if(!r||!allowSubject(r.sub)||r.marks[d]!=='x')return toast('결석 기록을 다시 확인해 주세요.');
+ const s=settings[r.sub],progress=splitStatus(r,d);
+ const k=progress?progress.parts.find(x=>x.date===session):booking(r,d);
+ if(session&&!k||k?.split?.done)return toast('해당 예약을 다시 확인해 주세요.');
+ if(progress&&!session&&!progress.free)return show('보강 예약 변경',splitSummary(progress)+splitLines(r,progress),null);
+ const total=progress?.total??k?.length??duration(r);
+ const max=progress?progress.free+(k?.length||0):total;
+ let len=k?.length??max;
+ let start=preferred!==null?(preferredDate||day):k?.date||(day>now()?day:[d,now()].sort().at(-1));
+ const taken=dt=>progress?.parts.some(p=>p!==k&&p.date===dt);
+ if(!preferredDate)while(taken(start))start=shift(start,1);
+ show(esc(studentName(r))+' · 보강 예약','<p>'+(r.camp?'특강 '+esc(campOf(r)?.title||'')+' · ':'')+md(d)+' 결석분 · '+esc(s.name)+' · 전체 '+total+'분<br>'+clock(s.open)+' ~ '+clock(s.close)+' · '+(s.limit?'정원 '+s.limit+'명':'정원 제한 없음')+ '</p>'+minutePicker(max,len)+'<label for="rd">보강 날짜</label><input id="rd" type="date" min="'+(bookStart()||'1900-01-01')+'" required value="'+start+'"><label for="rt">시작 시간</label><input type="time" id="rt" required value="'+clock(preferred??k?.start??s.open)+'"><div id="suggest"></div><p id="avail"></p>'+(k?'<button type="button" class="danger" data-act="cancelBooking" data-day="'+d+'" data-id="'+r.id+'" data-session="'+k.date+'">예약 취소</button>':''),()=>{
  const dt=$('#rd').value,t=parseTime($('#rt').value);
+ len=Number($('#mkMinutes').value);
+ if(!Number.isInteger(len)||len<1||len>max)return error('이번 보강은 1~'+max+'분으로 입력해 주세요.');
+ if(taken(dt))return error('이미 나눠서 보강한 날짜예요. 다른 날을 선택해 주세요.');
  if(t===null||!check(t))return error(dt&&t!==null&&makeupScheduleIssue(r,dt,t,len)||'가능한 날짜와 시간을 확인해 주세요.');
  commit(()=>{
  if(k)bookings.splice(bookings.indexOf(k),1);
- bookings.push({id:r.id,from:d,date:dt,start:t,name:r.name,sub:r.sub,length:len});
- if(!keepSearch){viewTime=t;day=dt;weeklyMode=false;monthly=false}
- },r.name+' · '+md(dt)+' '+fmt(t)+' 보강 예약')
+ bookings.push({id:r.id,from:d,date:dt,start:t,name:r.name,sub:r.sub,length:len,
+  ...(progress||len<total?{split:{total,done:false}}:{})});
+ if(!keepSearch&&!((progress||len<total)&&$('#makeupList')?.open)){viewTime=t;day=dt;weeklyMode=false;monthly=false}
+ },r.name+' · '+md(dt)+' '+fmt(t)+' · '+len+'분 예약'+(max>len?' · 미예약 '+(max-len)+'분':''))
  },'보강 예약하기');
  let slots=[],own=[];
  function check(t){
  const dt=$('#rd').value;
- return !!dt&&dt>=bookStart()&&!makeupScheduleIssue(r,dt,t,len)&&(!s.limit||!db.some(x=>x.provisional&&(x.unknown||x.sub===r.sub)&&valid(x,dt)&&!['x','o','n'].includes(x.marks[dt])))&&t>=s.open&&t+len<=s.close&&(!s.limit||peak(slots,t,t+len)<s.limit)&&!own.some(a=>t<a.start+a.length&&a.start<t+len)
+ return Number.isInteger(len)&&len>0&&len<=max&&!taken(dt)&&!!dt&&dt>=bookStart()&&!makeupScheduleIssue(r,dt,t,len)&&(!s.limit||!db.some(x=>x.provisional&&(x.unknown||x.sub===r.sub)&&valid(x,dt)&&!['x','o','n'].includes(x.marks[dt])))&&t>=s.open&&t+len<=s.close&&(!s.limit||peak(slots,t,t+len)<s.limit)&&!own.some(a=>t<a.start+a.length&&a.start<t+len)
  }
  function detail(){
  const t=parseTime($('#rt').value);error('');
  $('#avail').textContent=t!==null&&check(t)?($('#rd').value<d?'결석일 전 보강 · ':'')+'종료 '+clock(t+len)+(s.limit?' · 예약 후 최대 '+(peak(slots,t,t+len)+1)+' / '+s.limit+'명':' · 예약 가능'):$('#rd').value&&t!==null&&makeupScheduleIssue(r,$('#rd').value,t,len)||'운영 시간, 정원 또는 학생의 다른 수업과 겹치는지 확인하세요.'
  }
- function refresh(){
+ function refresh(resetTime=true){
+ len=Number($('#mkMinutes').value);
+ const validMinutes=Number.isInteger(len)&&len>=1&&len<=max;
+ for(const b of modal.querySelectorAll('[data-minutes]'))b.setAttribute('aria-pressed',String(+b.dataset.minutes===len));
+ $('#mkBalance').textContent=validMinutes?(max>len?'예약 후 '+(max-len)+'분은 다른 날에 예약할 수 있어요.':'나눠서 보강할 때는 이번에 할 시간만 선택하세요.'):'1~'+max+'분을 입력하세요.';
  const dt=$('#rd').value;
+ if(!validMinutes||taken(dt)){
+  $('#suggest').innerHTML='';$('#avail').textContent=taken(dt)?'이 결석분의 보강이 있는 날짜예요. 다른 날을 골라 주세요.':'';
+  return
+ }
  if(!dt){$('#suggest').innerHTML='';return}
  slots=slotsFor(r.sub,dt,k);
  own=settings.flatMap((_,i)=>slotsFor(i,dt,k)).filter(a=>sameLearner(a.learner,r));
@@ -663,10 +768,12 @@ function reserve(r,d,preferred=null,preferredDate=null,keepSearch=false){
  }
  $('#suggest').innerHTML=!s.limit?'':choices.length?'<p>원래 등원 시간과 가까운 빈자리</p><div class="quick">'+choices.slice(0,4).map(t=>'<button type="button" data-pick="'+t+'">'+clock(t)+'</button>').join('')+'</div>':'<p>10분 간격으로 추천할 빈자리가 없어요.</p>';
  $('#suggest').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#rt').value=clock(+b.dataset.pick);detail()});
- if(preferred===null&&choices.length&&(!k||dt!==k.date))$('#rt').value=clock(choices[0]);
+ if(resetTime&&preferred===null&&choices.length&&(!k||dt!==k.date))$('#rt').value=clock(choices[0]);
  detail()
  }
- $('#rd').onchange=refresh;$('#rt').oninput=detail;refresh()
+ for(const b of modal.querySelectorAll('[data-minutes]'))b.onclick=()=>{$('#mkMinutes').value=b.dataset.minutes;refresh(false)};
+ $('#mkMinutes').oninput=()=>refresh(false);
+ $('#rd').onchange=()=>refresh();$('#rt').oninput=detail;refresh()
 }
 
 document.addEventListener('change',e=>{if(e.target.id==='lens'&&e.target.value)focusTime(parseTime(e.target.value))});

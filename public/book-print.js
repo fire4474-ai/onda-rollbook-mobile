@@ -19,7 +19,7 @@
    const {r,time,videoOnly,booking:k}=x;
    const videos=[...(x.slots?.get(videoEnrollmentKey(r))?.keys()||[])].sort((a,b)=>a-b);
    const label=[subjects[r.sub],r.camp?'특강 '+(campOf(r)?.title||''):r.once?'1회 수업':'',
-    k?'보강 · '+md(k.from)+' 결석분':videoOnly?'개별 일정':r.provisional?'시간 확인':duration(r)+'분',
+    k?'보강'+(k.split?' '+k.length+'분':'')+' · '+md(k.from)+' 결석분':videoOnly?'개별 일정':r.provisional?'시간 확인':duration(r)+'분',
     videos.length&&(!videoOnly||videos.length>1)?'개별 일정 '+videos.map(clock).join(' / '):''].filter(Boolean).join(' · ');
    return [i+1,!k&&!videoOnly&&r.provisional?'확인':clock(time),'<b>'+esc(studentName(r))+'</b>',esc(label),...days.map((d,n)=>{
     if(k)return cell(d,d===day?x.complete?'보강 완료':'예약':dash);
@@ -33,8 +33,8 @@
   const body=lines.length?table(['순번','시간','학생','과목 · 수업',...days.map(d=>cell(d,+d.slice(8)+'일'))],lines,'roll'):'<p>이날 등록된 수업이 없습니다.</p>';
   const wait=pending().filter(a=>allowSubject(a.r.sub)&&selected(a.r));
   const tickets=wait.map(({r,d})=>{
-   const k=booking(r,d);
-   return [esc(studentName(r)),esc(subjects[r.sub]),d+' '+(r.provisional?'시간 확인':clock(at(r,d))),k?k.date+' '+clock(k.start):'미예약']
+   const k=booking(r,d),parts=typeof splitStatus==='function'&&splitStatus(r,d);
+   return [esc(studentName(r)),esc(subjects[r.sub]),d+' '+(r.provisional?'시간 확인':clock(at(r,d))),parts?'남은 '+parts.left+'분 · '+parts.parts.map(p=>p.date+' '+clock(p.start)+' '+p.length+'분 '+(p.split.done?'완료':'예약')).join(' / '):k?k.date+' '+clock(k.start):'미예약']
   });
   return head+body+'<div class="printKey">○ 출석　 × 결석　 ⊗ 보강 완료　 ⊘ 보강 없음　 – 수업 없음　 빈칸은 출결 미입력</div>'+
    (tickets.length?table(['학생','과목','결석일 · 시간','보강 예약'],tickets,'makeups','보강 전광판 <small>전체 기간 · '+tickets.length+'건</small>'):

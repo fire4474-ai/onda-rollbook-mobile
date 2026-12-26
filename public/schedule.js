@@ -384,9 +384,10 @@ function bindStudentActions(r){
  },'이름 저장');
  $('#withdrawStudent').onclick=()=>{
   const target=pending().filter(({r:x})=>x.sub===r.sub&&x.name===r.name&&x.studentKey===r.studentKey&&anchor(x)===anchor(r));
-  const reserved=target.filter(({r:x,d})=>booking(x,d)).length;
+  const reserved=target.filter(({r:x,d})=>booking(x,d)&&!splitStatus(x,d)?.free).length;
   const list=target.map(({r:x,d})=>{
-   const k=booking(x,d);
+   const k=booking(x,d),s=splitStatus(x,d);
+   if(s)return '<li>'+md(d)+' 결석 · 남은 보강 '+s.left+'분 · 미예약 '+s.free+'분</li>';
    return '<li>'+md(d)+' 결석 · '+(k?md(k.date)+' '+fmt(k.start)+' 예약':'예약 없음')+'</li>'
   }).join('');
   show('이 과목 퇴원 · '+label,'<div class="explain"><b>'+esc(studentName(r))+' · '+label+'</b><br>선택한 과목의 모든 요일 수업만 종료해요. 다른 과목에는 영향이 없어요.</div>'+
@@ -424,8 +425,9 @@ function pastCoursesView(){
   const records=p.rows.map(r=>{
    const dates=[...new Set([r.marks,r.notes,r.videoMarks,r.memoLog].flatMap(o=>Object.keys(o||{})))].sort().reverse();
    return '<h3>'+week[r.w]+'요일 · '+r.start+' 시작</h3>'+(dates.map(d=>{
-    const k=p.bookings.find(b=>b.id===r.id&&b.from===d);
-    return '<p class="pastLine"><b>'+d+'</b> '+[status[r.marks[d]],r.videoMarks?.[d]?'개별 일정 '+status[r.videoMarks[d]]:'',k?'보강 '+k.date+' '+fmt(k.start)+(r.marks[d]==='x'&&!p.kept?' (취소)':''):''].filter(Boolean).join(' · ')+(r.notes?.[d]?'<br>'+esc(r.notes[d]):'')+(r.memoLog?.[d]?.raw&&r.memoLog[d].raw!==r.notes?.[d]?'<br>메모장 · '+esc(r.memoLog[d].raw):'')+'</p>'
+    const k=p.bookings.find(b=>b.id===r.id&&b.from===d),parts=splitStatus(r,d,p.bookings);
+    const detail=parts?parts.parts.map(part=>part.date+' '+fmt(part.start)+' · '+part.length+'분 '+(part.split.done?'완료':p.kept?'예약':'취소')).join(' / '):'';
+    return '<p class="pastLine"><b>'+d+'</b> '+[status[r.marks[d]],r.videoMarks?.[d]?'개별 일정 '+status[r.videoMarks[d]]:'',detail|| (k?'보강 '+k.date+' '+fmt(k.start)+(r.marks[d]==='x'&&!p.kept?' (취소)':''):'')].filter(Boolean).join(' · ')+(r.notes?.[d]?'<br>'+esc(r.notes[d]):'')+(r.memoLog?.[d]?.raw&&r.memoLog[d].raw!==r.notes?.[d]?'<br>메모장 · '+esc(r.memoLog[d].raw):'')+'</p>'
    }).join('')||'<p>보관된 출결과 메모가 없어요.</p>')
   }).join('');
   show(title(p),'<button class="outline" type="button" id="pastBack">‹ 보관함</button>'+records+'<button type="button" class="danger" id="pastRemove">이 퇴원 기록 삭제</button>');

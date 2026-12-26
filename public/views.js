@@ -67,8 +67,8 @@ function personalCalendar(student,studentId,onlySub){
   unknown:!videoOnly&&r.provisional,videoTimes:[...(slots.get(videoEnrollmentKey(r))?.keys()||[])].sort((a,b)=>a-b)}
  });
  const extra=bookings.filter(k=>k.date===d&&selected(k)&&ids.has(k.id)).map(k=>{
- const done=roster.find(r=>r.id===k.id)?.marks[k.from]==='o';if(!done)planned++;
- return {sub:k.sub,id:k.id,start:k.start,kind:'makeup',text:done?'보강 완료':'보강 예약',s:'b',from:k.from}
+ const done=k.split?.done??(roster.find(r=>r.id===k.id)?.marks[k.from]==='o');if(!done)planned++;
+ return {sub:k.sub,id:k.id,start:k.start,kind:'makeup',text:(k.split?k.length+'분 ':'')+(done?'보강 완료':'보강 예약'),s:'b',from:k.from}
  });
  const a=[...regulars,...extra].sort((a,b)=>a.start-b.start);
  const holiday=closed.size===0?'':closed.size===courses.length?'휴원':[...closed].map(s=>subjects[s]+' 휴원').join(' · ');
@@ -161,14 +161,14 @@ function makeupCalendar(){
   host.querySelectorAll('[data-mktime]').forEach(b=>b.onclick=()=>{host.querySelectorAll('[data-mktime]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));students(+b.dataset.mktime)});
   if(!s.limit)$('#mkAny').onclick=()=>students(null);
   function students(t){
-   const available=pending().filter(({r,d:from})=>r.sub===sub&&!r.provisional&&!booking(r,from))
-   .filter(({r,d:from})=>t===null||!bookingIssue(r,from,d,t));
+   const available=pending().filter(({r,d:from})=>r.sub===sub&&!r.provisional&&freeMakeup(r,from,d)>0)
+   .filter(({r,d:from})=>t===null||!bookingIssue(r,from,d,t,freeMakeup(r,from,d),true));
    const out=$('#mkStudents');
    out.innerHTML='<h3>'+(t===null?'보강할 학생':fmt(t)+' 보강할 학생')+'</h3>'+
-    (available.length?available.map(({r,d:from},i)=>'<div class="attending"><div><b>'+esc(studentName(r))+'</b><small>'+md(from)+' 결석 · '+duration(r)+'분</small></div><button type="button" class="outline" data-mkstudent="'+i+'">보강 예약</button></div>').join(''):'<p>이 시간에 예약할 수 있는 미예약 보강이 없어요. 결석 기록이나 다른 시간을 확인해 주세요.</p>');
+    (available.length?available.map(({r,d:from},i)=>'<div class="attending"><div><b>'+esc(studentName(r))+'</b><small>'+md(from)+' 결석 · '+freeMakeup(r,from,d)+'분</small></div><button type="button" class="outline" data-mkstudent="'+i+'">보강 예약</button></div>').join(''):'<p>이 시간에 예약할 수 있는 미예약 보강이 없어요. 결석 기록이나 다른 시간을 확인해 주세요.</p>');
    out.querySelectorAll('[data-mkstudent]').forEach(b=>b.onclick=()=>{
     const item=available[+b.dataset.mkstudent], suggested=t??Math.max(earliest,s.open);
-    if(t===null&&suggested+duration(item.r)>s.close)return toast('운영 시간이 끝났어요. 다른 날짜를 선택해 주세요.');
+    if(t===null&&suggested+freeMakeup(item.r,item.d,d)>s.close)return toast('운영 시간이 끝났어요. 다른 날짜를 선택해 주세요.');
     reserve(item.r,item.d,suggested,d)
    });
   }

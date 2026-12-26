@@ -205,6 +205,7 @@ function handleAlarm(o,how){
  const active=alertsFor(now()).find(a=>a.key===o.key);
  if(!active)return;
  const r=active.r;
+ if((how==='p'||how==='x')&&typeof splitStatus==='function'&&splitStatus(r,o.d))return toast('전체 보강 관리에서 나눠서 보강한 내역을 먼저 확인해 주세요.');
  commit(()=>{
  r.handled??={};
  if(how==='later')r.handled[o.key]=koreanMinutes()+5;

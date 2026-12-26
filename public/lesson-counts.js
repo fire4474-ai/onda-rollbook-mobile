@@ -33,6 +33,13 @@ function lessonPeriods(year,countDay){
 function lessonCounts(year,countDay,records,reservations,closures,batch){
  const regular=records.filter(r=>!r.camp&&!r.once&&!r.withdrawn),byId=new Map(regular.map(r=>[r.id,r]));
  const holiday=batch?.holiday||(d=>[...new Set(closures.filter(c=>c.start<=d&&c.end>=d).map(c=>c.label))]);
+ // Individual dates stay visible. A split closure can restore at most one
+ // scheduled lesson, on the final session, even across billing periods.
+ const splitEnd=new Map();
+ for(const k of reservations)if(k.split){
+  const key=k.id+'/'+k.from,previous=splitEnd.get(key);
+  if(!previous||previous<k.date)splitEnd.set(key,k.date)
+ }
  const extraByDate=new Map();
  for(const k of reservations){
   if(!k.date.startsWith(year+'-')||!byId.has(k.id))continue;
@@ -51,7 +58,7 @@ function lessonCounts(year,countDay,records,reservations,closures,batch){
    const extras=extraByDate.get(d)||[];
    // Personal absences are already covered by their original regular lesson in the schedule.
    // Only a booked replacement for an academy closure restores a removed regular lesson.
-   if(!closed.length)count+=new Set(extras.filter(k=>k.from.startsWith(year+'-')&&valid(byId.get(k.id),k.from)&&holiday(k.from).length).map(k=>k.from)).size;
+   if(!closed.length)count+=new Set(extras.filter(k=>(!k.split||k.split.done&&byId.get(k.id).marks?.[k.from]==='o'&&splitEnd.get(k.id+'/'+k.from)===d)&&k.from.startsWith(year+'-')&&valid(byId.get(k.id),k.from)&&holiday(k.from).length).map(k=>k.from)).size;
    scheduled+=count;
    if(!batch)days.push({d,regular:regularDay,closed:regularDay?closed:[],makeups:extras.length})
   }

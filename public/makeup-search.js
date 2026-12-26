@@ -21,7 +21,7 @@ const makeupSearch=(()=>{
  }
  function records(rows){
   const left=[],history=[],today=now();
-  let reserved=0,done=0;
+  let reserved=0,partial=0,done=0;
   for(const r of rows){
    if(!allowSubject(r.sub))continue;
    const eligible=!r.camp||canCampMakeup(r,today);
@@ -29,7 +29,9 @@ const makeupSearch=(()=>{
     const state=r.marks[d];
     if(state==='x'&&eligible){
      left.push({r,d});
-     if(booking(r,d))reserved++
+     const status=typeof splitStatus==='function'?splitStatus(r,d):null;
+     if(status?.reserved&&status.free)partial++;
+     else if(status?!status.free:booking(r,d))reserved++
     }else if(state==='o'||state==='n'){
      history.push({r,d,state});
      if(state==='o')done++
@@ -38,7 +40,7 @@ const makeupSearch=(()=>{
   }
   left.sort((a,b)=>a.d.localeCompare(b.d));
   history.sort((a,b)=>b.d.localeCompare(a.d));
-  return {left,history,reserved,done}
+  return {left,history,reserved,partial,done}
  }
  function caption(group){
   const r=group.rows[0],courses=[...new Set(group.rows.map(x=>subjects[x.sub]))];
@@ -52,6 +54,8 @@ const makeupSearch=(()=>{
  }
  function dateLabel(d){return d.slice(0,4)+'년 '+md(d)}
  function past({r,d,state}){
+  const progress=state==='o'&&typeof splitStatus==='function'&&splitStatus(r,d);
+  if(progress)return '<div class="msPast"><strong>'+esc(studentName(r))+'</strong> '+subject(r)+'<small>'+dateLabel(d)+' 결석 · '+progress.total+'분 보강 완료</small>'+splitLines(r,progress,true)+'</div>';
   const k=state==='o'&&booking(r,d);
   const note=state==='n'?'보강 없음':k?'보강 완료 · 예약일 '+dateLabel(k.date)+' '+fmt(k.start):'보강 완료 · 보강일 미기록';
   return '<div class="msPast"><strong>'+esc(studentName(r))+'</strong> '+subject(r)+
@@ -111,7 +115,8 @@ const makeupSearch=(()=>{
    const data=records(target.rows),total=data.left.length;
    const back=groups.length>1?'<button type="button" class="msBack">검색 결과</button>':'';
    root.innerHTML='<div class="msCard"><div class="msName">'+caption(target)+back+'</div>'+
-    '<div class="msCounts" role="status"><b>남은 보강 '+total+'회</b><span>미예약 '+(total-data.reserved)+'회</span><span>예약 '+data.reserved+'회</span></div></div>'+
+    '<div class="msCounts" role="status"><b>남은 보강 '+total+'회</b><span>미예약 '+(total-data.reserved-data.partial)+'회</span>'+
+    (data.partial?'<span>일부 예약 '+data.partial+'회</span>':'')+'<span>예약 '+data.reserved+'회</span></div></div>'+
     (total?data.left.map(ticket).join(''):'<p class="makeupClear">✓ 남은 보강이 없습니다.</p>');
    if(back)root.querySelector('.msBack').onclick=()=>{key=null;draw()};
    renderHistory(root,data,restore)

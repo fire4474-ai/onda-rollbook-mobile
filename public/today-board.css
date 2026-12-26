@@ -62,3 +62,31 @@
 .msPast{border-top:1px solid var(--line)}
 .msPast small,.msPast>span:last-child{display:block;font-size:14px;color:#4a6575}
 .msPast>span:last-child{color:#136554}
+
+/* One absence, several short makeup sessions. */
+#modal .spPicker{border:1px solid #d9e7e6;border-radius:14px;background:#f6fbfa;margin:12px 0;padding:13px;color:#163749}
+#modal .spPicker>label{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;gap:6px;flex-wrap:wrap}
+.spPicker>label span,.spDirect label{font-size:14px;color:#536973;font-weight:550}
+#modal .spOptions{display:flex;flex-wrap:wrap;gap:6px}
+#modal .spOptions button{flex:1 0 auto;font-size:14px;min-height:42px;background:white;border:1px solid #ccdcde;border-radius:9px;color:#204555;padding:7px 10px}
+#modal .spOptions [aria-pressed=true]{color:white;border-color:#096958;background:#096958}
+#modal .spDirect{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:10px 0}
+#modal .spDirect label{margin:0 auto 0 0}
+#modal #mkMinutes{font-size:17px;font-weight:700;border:1px solid #b9d2d0;background:#fff;width:96px;min-height:42px;text-align:center;margin:0;padding:6px}
+#modal #mkBalance{display:block;font-size:14px;color:#16695b;line-height:1.55;word-break:keep-all}
+.spTicket .spBalance,#modal .spBalance{margin:12px 0 5px;background:#edfaf5;border-radius:10px;padding:12px;color:#0f6355;font-size:14px}
+.spBalance b{display:block;font-size:18px;line-height:1.45}
+.spBalance span,.spBalance small{font-size:14px;color:#375d62;display:block;line-height:1.65}
+.spBalance progress{margin:6px 0;width:100%;height:7px;border-radius:10px;background:#d6e8e2;border:0;color:#0c8067;accent-color:#0c8067;display:block}
+.spBalance progress::-webkit-progress-bar{background:#d6e8e2;border-radius:10px}
+.spBalance progress::-webkit-progress-value{background:#0c8067;border-radius:10px}
+.spPart{padding:10px 0;border-bottom:1px solid var(--line);line-height:1.6;font-size:14px}
+.spPart:last-child{border:0;padding-bottom:0}
+.spSlot{display:flex;gap:6px;align-items:center;justify-content:space-between;color:#1d435d;flex-wrap:wrap}
+.spSlot b{color:#166755;font-size:13px}
+.spPart .spSlot button{padding:1px 0;background:transparent;font-size:14px;text-align:left;white-space:normal;color:#225779;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+.spTicket .spPart .right,#modal .spPart .right{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 0}
+.spTicket .spPart .right button,#modal .spPart .right button{min-height:42px;flex:1 1 94px;padding:7px;font-size:14px;word-break:keep-all}
+.spPart button.done{background:#e5f6ef;color:#0e6252}
+.spTicket button.spAdd{width:100%;margin:10px 0 0;padding:10px;color:#fff;font-size:15px;background:#16384e;min-height:44px;white-space:normal}
+.makeupRow .name .spAdjust{display:block;max-width:100%;min-height:36px;padding:4px 2px;border:none;color:#086e60;text-decoration:underline;text-underline-offset:3px;font-weight:700;background:transparent;white-space:normal;font-size:14px}

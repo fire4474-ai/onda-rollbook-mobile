@@ -195,8 +195,8 @@ function memoBookings(r,d){
  const back=()=>memoHome(r,d);
  if(list.length===1&&!list[0].r.provisional)return memoReserve(list[0].r,list[0].d,back);
  memoStep(r,d,'보강 예약',list.length?'<p>어느 결석일의 보강인가요?</p><div class="memoChoices">'+list.map(({r:x,d:from},i)=>{
-  const k=booking(x,from);
-  return '<button type="button" class="outline" data-waiting="'+i+'"><b>'+md(from)+' 결석</b><span>'+(k?md(k.date)+' '+fmt(k.start)+' 예약 변경':'보강 예약')+'</span></button>'
+  const k=booking(x,from),progress=typeof splitStatus==='function'&&splitStatus(x,from);
+  return '<button type="button" class="outline" data-waiting="'+i+'"><b>'+md(from)+' 결석</b><span>'+(progress?'남은 '+progress.left+'분 · '+(progress.free?progress.free+'분 예약 가능':'예약 변경'):k?md(k.date)+' '+fmt(k.start)+' 예약 변경':'보강 예약')+'</span></button>'
  }).join('')+'</div>':'<p>보강을 기다리는 정규 수업 결석이 없어요.</p><button type="button" id="memoMarkFirst" class="outline">결석 기록하기</button>');
  if(!list.length)$('#memoMarkFirst').onclick=()=>memoAbsence(r,d);
  for(const b of modal.querySelectorAll('[data-waiting]'))b.onclick=()=>{
@@ -234,7 +234,7 @@ function absencePlan(r,dt,source='memo'){
  const owners=new Map(linked.map(x=>[x.id,x]));
  const makeups=bookings.filter(k=>k.date===dt&&owners.get(k.id)?.sub===k.sub)
   .sort((a,b)=>a.start-b.start)
-  .map(k=>({sub:k.sub,time:k.start,from:k.from,done:owners.get(k.id).marks[k.from]==='o'}));
+  .map(k=>({sub:k.sub,time:k.start,from:k.from,done:k.split?.done??(owners.get(k.id).marks[k.from]==='o'),minutes:k.split?k.length:null}));
  const multiple=lessons.length>1||lessons.length===1&&!target;
  const signature=JSON.stringify([dt,account?.stamp,demo,target?.key,lessons.map(o=>
   [o.key,o.r.id,o.r.studentKey,o.r.sub,subjects[o.r.sub],studentName(o.r),o.time,duration(o.r),o.lock,o.state]),makeups]);
@@ -246,7 +246,7 @@ function absenceSubject(o){
 function absenceBookings(plan){
  if(!plan.makeups.length)return '';
  return '<div class="absenceBooked"><b>이날 보강은 그대로 유지돼요.</b>'+plan.makeups.map(k=>
-  '<div>'+esc(subjects[k.sub])+' · '+fmt(k.time)+' · '+(k.done?'보강 완료':'보강 예약')+'</div>').join('')+'</div>'
+  '<div>'+esc(subjects[k.sub])+' · '+fmt(k.time)+(k.minutes?' · '+k.minutes+'분':'')+' · '+(k.done?'보강 완료':'보강 예약')+'</div>').join('')+'</div>'
 }
 function absencePicker(plan,host,submit){
  const {lessons,target,dt}=plan,available=lessons.filter(o=>!o.lock);

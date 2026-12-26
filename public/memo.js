@@ -250,12 +250,13 @@ function newMemoPlan(p,base,length){
  const cutoff=koreanMinutes();
  return p.days.map(w=>({day:enrollmentStart(w,p.start,base,cutoff),w})).sort((a,b)=>a.day.localeCompare(b.day))
 }
-function bookingIssue(r,from,to,t){
+function bookingIssue(r,from,to,t,minutes=null,adding=false){
  if(!r||(!valid(r,from)&&!(r.withdrawn&&r.marks[from]==='x')))return '결석일에 등록된 정규 수업을 선택하세요.';
  if(!to||t===null)return '보강 날짜와 시간을 확인해 주세요.';
  if(typeof bookStart==='function'&&to<bookStart())return '보관 기간 안의 날짜를 골라 주세요.';
  if(r.provisional)return '먼저 출석부에서 이 학생의 수업 시간을 확인하세요.';
- const limit=settings[r.sub],len=duration(r),k=booking(r,from);
+ const limit=settings[r.sub],len=minutes??duration(r),k=adding?null:booking(r,from);
+ if(adding&&bookings.some(b=>b.id===r.id&&b.from===from&&b.date===to))return '이 결석분의 보강이 있는 날짜예요. 다른 날을 골라 주세요.';
  const issue=typeof makeupScheduleIssue==='function'&&makeupScheduleIssue(r,to,t,len);
  if(issue)return issue;
  if(t<limit.open||t+len>limit.close)return '보강 가능 시간은 '+clock(limit.open)+'~'+clock(limit.close)+'예요. 수업 '+len+'분이 모두 들어가야 해요.';
@@ -322,7 +323,7 @@ function memoForm(context=null,ref=day,draft=''){
  function openMemoPreview(p,scroll=false){
  parsed=p;choosing=p.abs&&!p.hasMake;makeupNow=p.hasMake;
  const options=names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
- out.innerHTML='<details class="memoEdit" id="memoEdit" open><summary>학생 · 결석일 선택</summary><div class="memoFields"><div><label for="memoName">학생</label><select id="memoName"><option value="">학생 선택</option>'+options+'</select></div><div><label for="absence">결석일</label><input id="absence" type="date"></div></div><label for="lesson">결석 수업</label><select id="lesson"></select></details><div id="confirmText"></div><div id="memoDecision" hidden><p><b>보강 일정을 지금 잡을까요?</b></p><div class="memoLine"><button class="primary" id="memoBookNow" type="button">지금 보강 잡기</button><button class="outline" id="memoSaveAbsence" type="button">결석만 저장</button></div><small>결석만 저장하면 나중에 보강 전광판에서 날짜를 잡을 수 있어요.</small></div><div id="makeupFields" hidden><div class="memoFields"><div><label for="makeDate">보강일</label><input id="makeDate" type="date"></div><div><label for="makeTime">시작 시간</label><input type="time" id="makeTime"></div></div><button class="softlink" id="memoBackToChoice" type="button" hidden>보강 일정은 나중에 정하기</button></div><div id="memoWarning"></div>';
+ out.innerHTML='<details class="memoEdit" id="memoEdit" open><summary>학생 · 결석일 선택</summary><div class="memoFields"><div><label for="memoName">학생</label><select id="memoName"><option value="">학생 선택</option>'+options+'</select></div><div><label for="absence">결석일</label><input id="absence" type="date"></div></div><label for="lesson">결석 수업</label><select id="lesson"></select></details><div id="confirmText"></div><div id="memoDecision" hidden><p><b>보강 일정을 지금 잡을까요?</b></p><div class="memoLine"><button class="primary" id="memoBookNow" type="button">지금 보강 잡기</button><button class="outline" id="memoSaveAbsence" type="button">결석만 저장</button></div><small>결석만 저장하면 나중에 보강 전광판에서 날짜를 잡을 수 있어요.</small></div><div id="makeupFields" hidden><div id="memoMinutes"></div><div class="memoFields"><div><label for="makeDate">보강일</label><input id="makeDate" type="date"></div><div><label for="makeTime">시작 시간</label><input type="time" id="makeTime"></div></div><button class="softlink" id="memoBackToChoice" type="button" hidden>보강 일정은 나중에 정하기</button></div><div id="memoWarning"></div>';
  $('#memoName').value=parsed.name;$('#absence').value=parsed.from;$('#makeDate').value=parsed.to;$('#makeTime').value=parsed.h===null?'':clock(parsed.h);
  $('#memoName').onchange=refreshLessons;$('#absence').onchange=refreshLessons;
  for(const sel of ['#lesson','#makeDate','#makeTime'])$(sel).onchange=previewMemo;
@@ -405,10 +406,31 @@ function memoForm(context=null,ref=day,draft=''){
  if(list.length+videos.length===1&&(picked||new Set(db.filter(x=>selected(x)&&!x.withdrawn&&fits(x)).map(registrationKey)).size===1))$('#lesson').value=list.length?String(list[0].id):'v'+videos[0].r.id;
  previewMemo()
  }
+ function memoMinuteChoice(r,from,max){
+  const box=$('#memoMinutes');
+  if(!box||typeof minutePicker!=='function')return max;
+  const identity=r.id+'/'+from+'/'+max;
+  if(box.dataset.identity!==identity){
+   box.dataset.identity=identity;box.innerHTML=max?minutePicker(max,max):'';
+   if(max){
+    box.querySelector('input').oninput=previewMemo;
+    for(const b of box.querySelectorAll('[data-minutes]'))b.onclick=()=>{box.querySelector('input').value=b.dataset.minutes;previewMemo()}
+   }
+  }
+  if(!max)return 0;
+  const n=Number(box.querySelector('input').value);
+  for(const b of box.querySelectorAll('[data-minutes]'))b.setAttribute('aria-pressed',String(+b.dataset.minutes===n));
+  box.querySelector('#mkBalance').textContent=n>0&&n<max?'예약 후 '+(max-n)+'분은 다른 날에 예약할 수 있어요.':'';
+  return n
+ }
  function inspect(){
  const choice=String($('#lesson').value),videoSelected=choice.startsWith('v');
  const from=$('#absence').value,to=$('#makeDate').value,t=parseTime($('#makeTime').value),r=db.find(o=>o.id===+choice.replace(/^v/,'')),withMake=makeupNow;
  const video=videoSelected&&r&&from&&typeof attendanceOn==='function'&&attendanceOn(from).find(o=>o.videoOnly&&o.r===r);
+ const parts=r&&!videoSelected&&typeof splitStatus==='function'&&splitStatus(r,from);
+ const prior=r&&!parts&&booking(r,from);
+ const total=r?(parts?.total??prior?.length??duration(r)):0;
+ const max=parts?.free??total,minutes=withMake&&r&&!videoSelected?memoMinuteChoice(r,from,max):max;
  let fail='',warning='';
  if(!$('#memoName').value)fail='어떤 학생인가요? 이름을 선택해 주세요.';
  else if(!from)fail='어느 날 결석했나요? 날짜를 골라 주세요.';
@@ -422,18 +444,19 @@ function memoForm(context=null,ref=day,draft=''){
  else if(!parsed.abs&&r.marks[from]!=='x')fail='보강만 등록할 때는 기존 결석일을 선택하세요.';
  else if(r.marks[from]==='o')fail='이미 보강을 마친 수업이에요.';
  else if(r.marks[from]==='n')fail='보강 없음 처리를 먼저 취소해 주세요.';
- else if(withMake)fail=!to?'보강 날짜를 골라 주세요.':t===null?'보강 시작 시간을 골라 주세요.':bookingIssue(r,from,to,t);
- const prior=r&&booking(r,from);
+ else if(withMake&&!max)fail='남은 보강이 모두 예약되어 있어요. 전체 보강 관리에서 예약을 변경할 수 있어요.';
+ else if(withMake&&(!Number.isInteger(minutes)||minutes<1||minutes>max))fail='이번 보강은 1~'+max+'분으로 입력해 주세요.';
+ else if(withMake)fail=!to?'보강 날짜를 골라 주세요.':t===null?'보강 시작 시간을 골라 주세요.':bookingIssue(r,from,to,t,minutes,!!parts);
  if(!fail&&r&&!video){
  if(r.marks[from]==='p')warning='기존 출석을 결석으로 변경합니다.';
  if(prior&&withMake){
- if(prior.date===to&&prior.start===t)fail='이미 같은 보강이 예약되어 있어요.';
+ if(prior.date===to&&prior.start===t&&minutes===prior.length)fail='이미 같은 보강이 예약되어 있어요.';
  else warning='기존 '+md(prior.date)+' '+fmt(prior.start)+' 보강 예약을 변경합니다.'
  }
  if(!withMake&&r.marks[from]==='x')fail='이미 결석으로 표시되어 있어요.';
  if(!withMake&&!parsed.abs)fail='보강 날짜와 시간을 입력하세요.';
  }
- return {from,to,t,r,withMake,fail,warning,prior,video}
+ return {from,to,t,r,withMake,fail,warning,prior,video,minutes,total}
  }
  function previewMemo(){
  const v=inspect(),{from,to,t,r,withMake,fail,warning,video}=v;
@@ -448,7 +471,7 @@ function memoForm(context=null,ref=day,draft=''){
  submit.hidden=waiting;
  submit.textContent=video?'개별 일정 결석 저장':parsed.abs?'결석과 보강 저장':'보강 예약 저장';
  const label=d=>d.slice(0,4)+'년 '+md(d);
- $('#confirmText').innerHTML=r?'<div class="memoConfirm"><b>'+esc(studentName(r))+' · '+subjects[r.sub]+'</b><div>× '+(video?'개별 일정 결석':'결석')+'　'+label(from)+(video?' '+fmt(video.time):'')+'</div>'+(video?'<small>개별 일정 결석은 등원 보강 전광판에 추가되지 않아요.</small>':'')+(!video&&withMake&&to&&t!==null?'<div>'+(to<from?'결석일 전 보강':'보강')+'　'+label(to)+' '+fmt(t)+' ~ '+(t+duration(r)===1440?'자정':t+duration(r)<1440?fmt(t+duration(r)):'시간 초과')+'</div>':'')+(withMake&&parsed.assumed?'<small>오전·오후 표시가 없어 오후로 읽었어요.</small>':'')+'</div>':'';
+ $('#confirmText').innerHTML=r?'<div class="memoConfirm"><b>'+esc(studentName(r))+' · '+subjects[r.sub]+'</b><div>× '+(video?'개별 일정 결석':'결석')+'　'+label(from)+(video?' '+fmt(video.time):'')+'</div>'+(video?'<small>개별 일정 결석은 등원 보강 전광판에 추가되지 않아요.</small>':'')+(!video&&withMake&&to&&t!==null?'<div>'+(to<from?'결석일 전 보강':'보강')+'　'+label(to)+' '+fmt(t)+' ~ '+(t+v.minutes===1440?'자정':t+v.minutes<1440?fmt(t+v.minutes):'시간 초과')+'</div>':'')+(withMake&&parsed.assumed?'<small>오전·오후 표시가 없어 오후로 읽었어요.</small>':'')+'</div>':'';
  $('#memoWarning').innerHTML=warning?'<label class="choice"><input id="allowChange" type="checkbox">'+esc(warning)+' 동의해요.</label>':'';
  error(fail);submit.disabled=!!fail;
  }
@@ -458,7 +481,7 @@ function memoForm(context=null,ref=day,draft=''){
  if(!parsed||!ran||!$('#lesson')||review!==input.value)return error('먼저 메모 읽기를 눌러 주세요.');
  const current=inspect(),{from,to,t,r,withMake,fail,warning,prior,video}=current;
  if(fail)return error(fail);
- if(video?.time!==ran.video?.time||warning!==warn||['from','to','t','r','withMake'].some(k=>ran[k]!==current[k])){previewMemo();return error('바뀐 내용을 확인 후 다시 눌러 주세요.')}
+ if(video?.time!==ran.video?.time||warning!==warn||['from','to','t','r','withMake','minutes','total'].some(k=>ran[k]!==current[k])){previewMemo();return error('바뀐 내용을 확인 후 다시 눌러 주세요.')}
  if(warning&&!$('#allowChange')?.checked)return error('기존 기록 변경 여부를 확인하세요.');
  if(typeof memoNav!=='undefined')memoNav.who(r,from);
  if(video)return commit(()=>{
@@ -470,7 +493,8 @@ function memoForm(context=null,ref=day,draft=''){
  r.marks[from]='x';
  if(withMake){
  if(prior)bookings.splice(bookings.indexOf(prior),1);
- bookings.push({id:r.id,from,date:to,start:t,name:r.name,sub:r.sub,length:duration(r)})
+ bookings.push({id:r.id,from,date:to,start:t,name:r.name,sub:r.sub,length:current.minutes,
+  ...(current.minutes<current.total?{split:{total:current.total,done:false}}:{})})
  }
  r.memoLog??={};r.memoLog[from]={raw:input.value.trim(),ts:Date.now()};
  day=from;globalThis.weeklyMode=false;monthly=false;viewTime=at(r,from)

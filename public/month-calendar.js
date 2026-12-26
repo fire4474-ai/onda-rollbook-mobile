@@ -70,7 +70,7 @@ const monthCalendar=(()=>{
    links.set(k.id+'/'+k.from,k);
    if(k.date<from||k.date>to)continue;
    if(!byDate.has(k.date))byDate.set(k.date,[]);
-   byDate.get(k.date).push({r,time:k.start,kind:'b',reservation:k,done:r.marks[k.from]==='o'})
+   byDate.get(k.date).push({r,time:k.start,kind:'b',reservation:k,done:k.split?.done??(r.marks[k.from]==='o')})
   }
   const closures=new Map(sublist.map(sub=>[sub,effectiveLessonClosures(+from.slice(0,4),sub,schoolClosures,schoolHolidayOpenDays)]));
   const keys=new Map(),identity=r=>{
@@ -135,11 +135,15 @@ const monthCalendar=(()=>{
   const when=!Number.isFinite(time)||!k&&!videoOnly&&(r.provisional||r.unknown)?'시간 미정':clock(time);
   const type=k?k.length+'분':videoOnly?'개별 일정':r.camp?'특강 '+(campOf(r)?.title||''):r.once?'1회 수업':'정규';
   const extra=videos?.length&&(!videoOnly||videos.length>1)?' · 개별 일정 '+videos.map(clock).join(' / '):'';
-  const status=k?e.done?'보강 완료':d<now()?'완료 확인':'보강 예약':kind==='x'&&d>now()?'결석 예정':caption[kind];
+  const status=k?e.done?k.split?'이번 보강 완료':'보강 완료':d<now()?'완료 확인':'보강 예약':kind==='x'&&d>now()?'결석 예정':caption[kind];
   const other=k?k.from:link?.date;
   let relation='';
-  if(other){
-   const note=compact(other)+(k?' 결석분':state==='o'?' 보강 완료':' 보강 예약');
+  const split=typeof splitStatus==='function'&&!videoOnly&&(k?.split||link?.split||r.makeupCredit?.[d])&&splitStatus(r,k?k.from:d);
+  if(split&&!k){
+   relation='<span class="mcNote">'+(split.left?'남은 보강 '+split.left+'분':'보강 '+split.total+'분 완료')+'</span>'+
+    split.parts.map(p=>'<button type="button" class="mcLink" data-mc-date="'+p.date+'">'+compact(p.date)+' · '+p.length+'분 '+(p.split.done?'완료':'예약')+'</button>').join('')
+  }else if(other){
+   const note=compact(other)+(k?' 결석분'+(split?' · 남은 '+split.left+'분':''):state==='o'?' 보강 완료':' 보강 예약');
    relation=other<bookStart()?'<span class="mcNote">'+note+'</span>':'<button class="mcLink" type="button" data-mc-date="'+other+'" aria-label="'+esc(titleDate(other)+' '+note+' 보기')+'">'+note+'</button>'
   }else if(state==='o')relation='<span class="mcNote">보강 완료 · 날짜 미기록</span>';
   else if(state==='n')relation='<span class="mcNote">보강 없음</span>';

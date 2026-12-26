@@ -39,6 +39,13 @@ function dailyUpdates(items){
    if(d===day||history.some(relevant))push(r,e,'보강 없음',dateLabel(d)+' 결석 · 보강 없음','neutral');
    continue
   }
+  if(absent&&typeof splitStatus==='function'&&(booking?.split||r.makeupCredit?.[d])){
+   const progress=splitStatus(r,d);
+   const status=done?'보강 완료':'남은 보강 '+progress.left+'분';
+   if(d===day)summaries.set(r.id,'<small class="changeSummary">'+status+'</small>');
+   if(d===day||history.some(relevant))push(r,e,status,dateLabel(d)+' 결석'+splitLines(r,progress,true),done?'neutral':'reserved');
+   continue
+  }
   const target=booking&&[booking.date,booking.start];
   const old=e?.previous;
   if(absent&&!done&&!target&&r.camp&&!canCampMakeup(r,now())){

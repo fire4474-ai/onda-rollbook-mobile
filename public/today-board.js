@@ -41,6 +41,12 @@ const todayBoard=(()=>{
   for(const r of visible){
    if(r.camp&&!canCampMakeup(r,t))continue;
    for(const [d,state] of Object.entries(r.marks))if(state==='x'){
+    const parts=typeof splitStatus==='function'&&splitStatus(r,d);
+    if(parts){
+     if(parts.free>0)data.waiting.push({r,d});
+     for(const k of parts.parts)if(!k.split.done&&k.date===t)data.today.push({r,d,b:k});
+     continue
+    }
     const b=reserved.get(key(r,d));
     if(!b)data.waiting.push({r,d});
     else if(b.date===t)data.today.push({r,d,b})
@@ -56,6 +62,7 @@ const todayBoard=(()=>{
    seen.add(key(r,e.date));
    if(!e.previous||['o','n'].includes(r.marks[e.date]))continue;
    const b=reserved.get(key(r,e.date));
+   if(b?.split)continue;
    if(e.previous[0]!==t&&b?.date!==t&&ymd(new Date(e.ts+32400000))!==t)continue;
    if(b?(r.marks[e.date]!=='x'||b.date!==e.next?.[0]||b.start!==e.next?.[1]):e.next)continue;
    if(b&&e.previous[0]===b.date&&e.previous[1]===b.start)continue;
@@ -91,7 +98,7 @@ const todayBoard=(()=>{
   if(k==='waiting')return ticket({r,d});
   const go=(text,when=d,from='')=>'<button type="button" class="tbGo" data-act="personal-'+(from?'makeup':'regular')+'" data-id="'+r.id+'" data-day="'+when+'"'+(from?' data-from="'+from+'"':'')+'>'+text+' <span aria-hidden="true">›</span></button>';
   let detail;
-  if(k==='today')detail=go(fmt(b.start)+' 보강',t,d)+' · '+md(d)+' 결석'+(r.withdrawn?' · 퇴원 후 보강':'');
+  if(k==='today')detail=go(fmt(b.start)+(b.split?' · '+b.length+'분':'')+' 보강',t,d)+' · '+md(d)+' 결석'+(r.withdrawn?' · 퇴원 후 보강':'');
   if(k==='changed')detail=slot(...old)+(b?' → '+go(slot(b.date,b.start),b.date,d):' 예약 취소');
   if(k==='time')detail=(r.provisional?'시간 확인':fmt(regular(r,t)))+' → '+go(timeLabel(r,t));
   if(k==='last')detail=go(timeLabel(r,t)+' 마지막 수업');
