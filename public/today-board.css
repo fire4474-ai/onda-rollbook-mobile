@@ -35,3 +35,30 @@
  #tbList .ticket{padding:12px}
 }
 @media print{#todayBoard,.tbArchive{display:none!important}}
+
+/* Day view, student makeup search */
+#makeupList .msFind{margin:14px 14px 10px;display:flex;align-items:center;gap:7px;padding-left:11px;border:1px solid #cbd8dd;border-radius:11px;background:#fff;color:#527381}
+#makeupList .msFind:focus-within{border-color:#157962;box-shadow:0 0 0 3px #1579621a}
+#makeupQuery{min-width:0;flex:1;width:100%;border:0;outline:none;padding:0;min-height:44px;background:none;font-size:16px;box-shadow:none}
+#makeupQuery::placeholder{color:#627783;font-size:14px}
+#makeupList .msClear{width:42px;min-height:42px;background:none;border:0;color:#345768;font-size:23px;padding:0}
+#makeupList .msClear[hidden]{display:none}
+.msStatus,.msCard,.msPast,.msHistory>summary{padding:12px 16px;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.msStatus{color:#526874}
+.msCard{margin:0 14px 4px;background:#edf8f5;border-radius:10px;padding:12px}
+.msName,.msCounts{display:flex;align-items:center;gap:4px 9px;flex-wrap:wrap}
+.msName strong,.msChoice strong{font-size:17px;color:#163449}
+.msName span,.msChoice span,.msHistory>summary span{font-size:13px;color:#4a6575;font-weight:500}
+#makeupList .msBack{background:none;padding:2px;color:#166558;font-size:13px;text-decoration:underline;margin-left:auto}
+.msCounts{border-top:1px solid #d1e8df;margin-top:7px;padding-top:8px;color:#136554;word-break:keep-all}
+.msCounts b{font-size:16px;margin-right:auto}
+.msCounts span:first-of-type{color:#8a510c}
+#makeupList .msChoice,#makeupList .msMore{color:#194456;background:#fff;border-radius:0;border:none;border-top:1px solid var(--line);width:100%;font-size:14px;padding:13px 16px}
+#makeupList .msChoice{display:flex;gap:3px 10px;align-items:center;flex-wrap:wrap;text-align:left;overflow-wrap:anywhere}
+#makeupList .msChoice small{color:#526874;margin-left:auto}
+#makeupList .msChoice:hover,#makeupList .msMore:hover{background:#f0f8f6}
+.msHistory>summary{cursor:pointer;background:#f6f9fa;font-weight:700;list-style:revert;color:#234454}
+.msHistory>summary span{display:inline-block;margin-left:5px}
+.msPast{border-top:1px solid var(--line)}
+.msPast small,.msPast>span:last-child{display:block;font-size:14px;color:#4a6575}
+.msPast>span:last-child{color:#136554}

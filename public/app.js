@@ -150,7 +150,7 @@ function refreshPresent({row,date},old){
 // Save only a position within this same subject/date while rebuilding the day.
 // No attendance state or form values are copied from the previous DOM.
 function makeupContext(){
- return JSON.stringify([demo?'demo':account?.stamp||'',day,selectedSub])
+ return JSON.stringify([demo?'demo':account?.stamp||'',day,selectedSub,account?.role,account?.mask,account?.removedSubjects])
 }
 function makeupPosition(){
  const list=$('#makeupList');
@@ -160,12 +160,13 @@ function makeupPosition(){
  const index=preferred<0?tickets.findIndex(t=>t.getBoundingClientRect().bottom>65):preferred;
  const el=tickets[index],y=el?.getBoundingClientRect().top;
  const inView=el&&y<window.innerHeight&&el.getBoundingClientRect().bottom>0;
- return {index,top:inView?Math.max(12,y):null,head:list.getBoundingClientRect().top}
+ return {index,search:typeof makeupSearch!=='undefined'?makeupSearch.capture(list):null,top:inView?Math.max(12,y):null,head:list.getBoundingClientRect().top}
 }
 function resumeMakeups(pos){
  const list=$('#makeupList');
  if(!list)return;
  list.dataset.context=makeupContext();
+ if(typeof makeupSearch!=='undefined')makeupSearch.mount(list,pos?.search);
  if(!pos)return;
  list.open=true;
  const tickets=list.querySelectorAll('.ticket');
@@ -178,7 +179,10 @@ function resumeMakeups(pos){
  if(Math.abs(delta)>1)window.scrollTo({top:Math.max(0,window.scrollY+delta),behavior:'instant'})
 }
 
-function daily(list,keepList=false){
+function makeupDefault(wait){
+ return (wait.length?'<div class="small">전체 기간 · 결석일이 빠른 순</div>'+wait.map(ticket).join(''):'<p class="makeupClear" role="status">✓ 남은 보강이 없습니다.</p>')
+}
+function daily(list,keepList=false,searching=false){
  const items=attendanceOn(day,list),ds=dates(day,wd(day)),counts=alarmCounts(day,items);
  const updates=dailyUpdates(items),makeups=dailyMakeups(day);
  const agenda=items.concat(makeups).sort((a,b)=>a.time-b.time);
@@ -189,7 +193,9 @@ function daily(list,keepList=false){
   return stamp?'<div class="changeItem"><b>'+esc(studentName(r))+'</b> · '+esc(subjects[r.sub])+' · '+fmt(k.start)+' 보강'+stamp+'</div>':''
  }).join('');
  const details=updates.panel||arrivals?'<details class="paper tbArchive"><summary>'+md(day)+' 변경 기록</summary>'+updates.panel+arrivals+'</details>':'';
- const management=wait.length||keepList?'<details class="board paper tbArchive" id="makeupList"'+(keepList?' open':'')+'><summary>'+(selectedSub<0?'전체':esc(subjects[selectedSub]))+' 보강 관리 · '+wait.length+'건</summary>'+(wait.length?'<div class="small">전체 기간 · 결석일이 빠른 순</div>'+wait.map(ticket).join(''):'<p class="makeupClear" role="status">✓ 남은 보강이 없습니다.</p>')+'</details>':'';
+ const hasSearch=typeof makeupSearch!=='undefined';
+ const management='<details class="board paper tbArchive" id="makeupList"'+(keepList?' open':'')+'><summary>'+(selectedSub<0?'전체':esc(subjects[selectedSub]))+' 보강 관리 · '+wait.length+'건</summary>'+
+  (hasSearch?makeupSearch.field():'')+'<div class="msResults">'+(searching&&hasSearch?'':makeupDefault(wait))+'</div></details>';
  const hasCamp=needsLessonCount(items);
  const tally=attendanceTotal(agenda,hasCamp||makeups.length>0);
  const summary='<div class="top"><h2>수업 시간순 <span>'+tally+'</span></h2><div class="legend"><span><b class="green">○</b>출석</span><span><b class="red">×</b>결석</span><span><b class="blue">⊗</b>보강 완료</span><span><b class="red">⊘</b>보강 없음</span></div></div>';
@@ -281,7 +287,7 @@ function render(){
   b.classList.toggle('on',s===mode);b.setAttribute('aria-pressed',s===mode)
  }
  const position=makeupPosition();
- $('#area').innerHTML=weeklyMode?weeklyView.draw():monthly?monthView():weekdayNav()+daily(visibleRows(day),!!position);
+ $('#area').innerHTML=weeklyMode?weeklyView.draw():monthly?monthView():weekdayNav()+daily(visibleRows(day),!!position,!!position?.search?.query?.trim());
  const current=$('[data-act="today"]');
  if(current)current.textContent=weeklyMode?'이번 주':'오늘';
  if(weeklyMode)$('#date').textContent=$('#area .wkHeading span').textContent;
@@ -430,7 +436,7 @@ document.addEventListener('click',e=>{
  if(a==='seats')return seats(+b.dataset.room);
  if(a==='seatbook')return reserve(r,d,lens());
  if(a==='capacity')return roomSetting(+b.dataset.room||0);
- if(a==='reserve')return reserve(r,d);
+ if(a==='reserve')return reserve(r,d,null,null,!!b.closest?.('#makeupList')&&!!$('#makeupQuery')?.value.trim());
  if(a==='cancelBooking'){
   const k=booking(r,d);if(!k)return;
   return show('보강 예약을 취소할까요?','<p>'+esc(studentName(r))+' · '+esc(subjects[r.sub])+'</p><p><b>'+k.date+' '+fmt(k.start)+'</b> 예약만 취소합니다. '+d+' 결석 기록은 유지됩니다.</p><button type="button" data-act="close" class="outline">취소하지 않고 닫기</button>',()=>commit(()=>{bookings=bookings.filter(k=>k.id!==r.id||k.from!==d)},'예약을 취소했어요. 결석 기록은 남아 있어요.'),'예약 취소 확정')
@@ -590,10 +596,11 @@ function roomStrip(){
  (over&&free>=0?'<small class="red">다른 시간대 정원 초과</small>':'')+'</div>'
  }).join('')+'</div></section>'
 }
+function makeupDate(d){return (d.slice(0,4)===now().slice(0,4)?'':d.slice(0,4)+'년 ')+md(d)}
 function ticket({r,d}){
- if(r.provisional)return '<div class="ticket"><strong>'+esc(studentName(r))+'</strong> '+subject(r)+'<small>'+md(d)+' 결석 · 수업 확인 필요</small><div class="right"><button class="outline" data-act="settings" data-id="'+r.id+'" data-day="'+d+'">수업 확인</button>'+makeupDoneButton(r,d,booking(r,d))+makeupWaiveButton(r,d)+'</div></div>';
+ if(r.provisional)return '<div class="ticket"><strong>'+esc(studentName(r))+'</strong> '+subject(r)+'<small>'+makeupDate(d)+' 결석 · 수업 확인 필요</small><div class="right"><button class="outline" data-act="settings" data-id="'+r.id+'" data-day="'+d+'">수업 확인</button>'+makeupDoneButton(r,d,booking(r,d))+makeupWaiveButton(r,d)+'</div></div>';
  const k=booking(r,d),attrs=' data-id="'+r.id+'" data-day="'+d+'"';
- return '<div class="ticket"><strong>'+esc(studentName(r))+'</strong> '+subject(r)+'<small>'+md(d)+' '+fmt(at(r,d))+' 결석 · '+duration(r)+'분'+(r.withdrawn?' · 퇴원 후 보강':'')+'</small>'+(k?'<button class="booked" data-act="personal-makeup" data-id="'+r.id+'" data-day="'+k.date+'" data-from="'+k.from+'">'+md(k.date)+' '+fmt(k.start)+' 예약</button>':d>now()?'<small>먼저 보강하려면 날짜와 시간을 예약해 주세요.</small>':'')+'<div class="right"><button class="outline" data-act="reserve"'+attrs+'>'+(k?'예약 변경':'보강 예약')+'</button>'+makeupDoneButton(r,d,k)+makeupWaiveButton(r,d)+'</div></div>'
+ return '<div class="ticket"><strong>'+esc(studentName(r))+'</strong> '+subject(r)+'<small>'+makeupDate(d)+' '+fmt(at(r,d))+' 결석 · '+duration(r)+'분'+(r.withdrawn?' · 퇴원 후 보강':'')+'</small>'+(k?'<button class="booked" data-act="personal-makeup" data-id="'+r.id+'" data-day="'+k.date+'" data-from="'+k.from+'">'+makeupDate(k.date)+' '+fmt(k.start)+' 예약</button>':d>now()?'<small>먼저 보강하려면 날짜와 시간을 예약해 주세요.</small>':'')+'<div class="right"><button class="outline" data-act="reserve"'+attrs+'>'+(k?'예약 변경':'보강 예약')+'</button>'+makeupDoneButton(r,d,k)+makeupWaiveButton(r,d)+'</div></div>'
 }
 function activeRegularRows(list,sub,today){
  return list.filter(r=>r.sub===sub&&!r.once&&!r.withdrawn&&
@@ -624,7 +631,7 @@ function roomSetting(i){
  $('#room').onchange=e=>roomSetting(+e.target.value);
  const sync=()=>{const t=$('#limited').checked;$('#limitbox').hidden=!t;$('#cap').disabled=!t;$('#cap').required=t;$('#free').hidden=t};$('#limited').onchange=sync;sync()
 }
-function reserve(r,d,preferred=null,preferredDate=null){
+function reserve(r,d,preferred=null,preferredDate=null,keepSearch=false){
  const s=settings[r.sub],k=booking(r,d),len=duration(r),start=preferred!==null?(preferredDate||day):k?.date||(day>now()?day:[d,now()].sort().at(-1));
  show(esc(studentName(r))+' · 보강 예약','<p>'+(r.camp?'특강 '+esc(campOf(r)?.title||'')+' · ':'')+md(d)+' 결석분 · '+s.name+' · '+len+'분<br>'+clock(s.open)+' ~ '+clock(s.close)+' · '+(s.limit?'정원 '+s.limit+'명':'정원 제한 없음')+'</p><label for="rd">보강 날짜</label><input id="rd" type="date" min="'+(bookStart()||'1900-01-01')+'" required value="'+start+'"><label for="rt">시작 시간</label><input type="time" id="rt" required value="'+clock(preferred??k?.start??s.open)+'"><div id="suggest"></div><p id="avail"></p>'+(k?'<button type="button" class="danger" data-act="cancelBooking" data-day="'+d+'" data-id="'+r.id+'">예약 취소</button>':''),()=>{
  const dt=$('#rd').value,t=parseTime($('#rt').value);
@@ -632,7 +639,7 @@ function reserve(r,d,preferred=null,preferredDate=null){
  commit(()=>{
  if(k)bookings.splice(bookings.indexOf(k),1);
  bookings.push({id:r.id,from:d,date:dt,start:t,name:r.name,sub:r.sub,length:len});
- viewTime=t;day=dt;weeklyMode=false;monthly=false
+ if(!keepSearch){viewTime=t;day=dt;weeklyMode=false;monthly=false}
  },r.name+' · '+md(dt)+' '+fmt(t)+' 보강 예약')
  },'보강 예약하기');
  let slots=[],own=[];
