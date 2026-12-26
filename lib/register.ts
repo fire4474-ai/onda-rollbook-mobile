@@ -68,6 +68,8 @@ const row=z.object({
  camp:campEntry.optional(),
  id,name:line,tag:z.string().trim().min(1).max(16).optional(),sub:subject,w:integer(0,6),duration:campDuration,once:z.boolean().optional(),start:date,end:date.nullish(),
  times:z.record(date,minute),special:z.record(date,minute),marks:z.record(date,z.enum(['p','x','o','n'])),
+ // Minutes carried from an expired advance session, without the expired date.
+ makeupCredit:z.record(date,z.object({total:campDuration,minutes:campDuration}).strict()).optional(),
  videoMarks:z.record(date,z.enum(['p','x'])).optional(),
  countDay:integer(1,31).optional(),studentKey:z.string().uuid().optional(),family:z.string().max(160).optional(),tint:integer(0,5).optional(),
  alerts:z.array(rule).max(200).optional(),handled:z.record(z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}_[a-zA-Z0-9_-]+$/),z.union([integer(0,1450),z.literal("done")])).optional(),
@@ -76,7 +78,8 @@ const row=z.object({
  source:coord.extend({cells:z.array(coord).min(1).max(12)}).optional(),
  withdrawn:z.literal(true).optional(),estimated:z.boolean().optional(),provisional:z.boolean().optional(),unknown:z.boolean().optional()
 }).strict();
-const booking=z.object({id,from:date,date,start:minute,name:line,sub:subject,length:campDuration}).strict();
+const booking=z.object({id,from:date,date,start:minute,name:line,sub:subject,length:campDuration,
+ split:z.object({total:campDuration,done:z.boolean()}).strict().optional()}).strict();
 const room=z.object({name:line.max(20),limit:integer(0,500),duration,open:minute,close:integer(1,1440)}).strict();
 type Row=z.infer<typeof row>;type Booking=z.infer<typeof booking>;type Room=z.infer<typeof room>;
 const entry=z.object({row,bookings:z.array(booking)}).strict()
@@ -170,7 +173,7 @@ const studentChange=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('link'),other:id}).strict(),
  z.object({kind:z.literal('separate'),other:id}).strict(),
  z.object({kind:z.literal('unseparate'),other:id}).strict(),
- z.object({kind:z.literal('finish'),from:date,waive:z.literal(true).optional()}).strict(),
+ z.object({kind:z.literal('finish'),from:date,session:date.optional(),waive:z.literal(true).optional()}).strict(),
  z.object({kind:z.literal('endWeekday'),from:date}).strict(),
  z.object({kind:z.literal('countDay'),day:integer(1,31)}).strict()
 ]);
@@ -526,6 +529,52 @@ function changeCamp(b:Book,p:Person,c:z.infer<typeof campCommand>){
 function checkCompletion(from:string,k:Booking|undefined,today:string){
  if((k?.date??from)>today)reject(422,k?'예약한 보강일 당일부터 완료할 수 있어요.':'결석일 전에는 먼저 보강 날짜와 시간을 예약해 주세요.')
 }
+// Legacy bookings keep their old format. A split is an explicit group of
+// distinct dated sessions, all tied to a single original absence.
+function bookingGroups(items:Booking[]){
+ const map=new Map<string,Booking[]>();
+ for(const k of items){
+  const group=map.get(k.from)||[];
+  group.push(k);map.set(k.from,group)
+ }
+ return map
+}
+function verifySessions(r:Row,items:Booking[],before?:Entry|null,school?:Book){
+ const current=bookingGroups(items),prior=bookingGroups(before?.bookings||[]);
+ const fail=()=>reject(422,'보강 연결이나 시간이 맞지 않아요. 남은 시간과 이미 처리한 날짜를 확인해 주세요.');
+ if(school&&!eq(before?.row.makeupCredit,r.makeupCredit))fail();
+ for(const d of new Set([...current.keys(),...prior.keys(),...Object.keys(r.makeupCredit||{})])){
+  const group=current.get(d)||[],old=prior.get(d)||[],base=r.makeupCredit?.[d];
+  const prev=old[0]?.split, split=group[0]?.split;
+  if(prev){
+   // A saved session may be reopened in place, never silently overwritten.
+   for(const part of old)if(part.split?.done&&!group.some(k=>k.split&&k.date===part.date&&k.start===part.start&&k.length===part.length))fail();
+   if(group.length&&(!split||prev.total!==split.total))fail();
+   if(!group.length&&r.marks[d]==='o')fail()
+  }
+  if(!split&&!base){
+   if(group.length>1)fail();
+   continue
+  }
+  const total=split?.total??base!.total;
+  if(!['x','o'].includes(r.marks[d])||(!r.camp&&total>720)||base&&base.total!==total)fail();
+  if(school&&!prev&&!base&&total!==(old[0]?.length??before?.row.duration??r.duration))fail();
+  let allocated=base?.minutes||0,done=allocated;
+  const dates=new Set<string>();
+  for(const k of group){
+   if(!k.split||k.split.total!==total||dates.has(k.date)||k.start+k.length>1440)fail();
+   dates.add(k.date);allocated+=k.length;
+   if(k.split?.done){
+    done+=k.length;
+    if(school&&!old.some(p=>p.split?.done&&p.date===k.date&&p.start===k.start&&p.length===k.length)){
+     checkCompletion(d,k,kstDay());
+     if(isClosed(school,r.sub,k.date))reject(422,'휴원일에는 보강을 완료할 수 없어요.')
+    }
+   }
+  }
+  if(allocated>total||(done===total)!==(r.marks[d]==='o'))fail()
+ }
+}
 function checkCompletedEdits(before:Entry|null,after:Entry,today:string){
  const r=after.row;
  const past=new Map(before?.bookings.map(k=>[k.from,k]));
@@ -534,6 +583,7 @@ function checkCompletedEdits(before:Entry|null,after:Entry,today:string){
   if(r.marks[d]==='n'&&before?.row.marks[d]!=='n'&&before?.row.marks[d]!=='x')reject(422,'결석으로 기록된 수업만 보강 없음으로 처리할 수 있어요.');
   if(r.marks[d]!=='o')continue;
   const prior=past.get(d),next=current.get(d);
+  if(next?.split)continue; // Each dated session was checked separately.
   // Preserve untouched historical records, including imported data.
   if(before?.row.marks[d]==='o'&&prior?.date===next?.date)continue;
   checkCompletion(d,next,today);
@@ -765,6 +815,7 @@ function guardClosedAttendance(b:Book,before:Entry|null,after:Entry){
    const k=completing?after.bookings.find(x=>x.from===d):undefined;
    const prior=k&&before?.bookings.some(x=>eq(x,k));
    const session=prior?k.date:d;
+   if(key==='marks'&&k?.split)continue; // verifySessions checks the actual date.
    if(isClosed(b,r.sub,session))reject(422,session+' · 휴원일에는 출결을 변경할 수 없어요. 휴원 설정을 확인해 주세요.');
    if(next[d]==='o'&&key==='marks'&&!prior){
     const target=after.bookings.find(x=>x.from===d);
@@ -832,7 +883,10 @@ function apply(b:Book,p:Person,patch:z.infer<typeof delta>){
      reject(422,'특강의 보강 가능 기간을 확인해 주세요.')
   }
   if(before&&!patch.initial)preserveBeforePatch(b,before.row,after?.row??null);
-  if(!after){rows.delete(id);continue}
+  if(!after){
+   if(before?.bookings.some(k=>k.split?.done)||before?.row.makeupCredit)reject(422,'나눠서 보강한 기록이 남아 있어요.');
+   rows.delete(id);continue
+  }
   const r=after.row;
   if(r.id!==id||at(r,r.start)<0||Object.values(r.times).some(m=>m+r.duration>1440)||Object.values(r.special).some(m=>m+r.duration>1440))invalid();
   if(Object.keys(r.marks).some(d=>!onDay(r,d)))invalid();
@@ -862,11 +916,14 @@ function apply(b:Book,p:Person,patch:z.infer<typeof delta>){
    guardClosedAttendance(b,before,after);
    checkCompletedEdits(before,after,today)
   }
-  const dates=new Set<string>();
+  verifySessions(r,after.bookings,before,b);
   for(const k of after.bookings){
-   if(k.id!==r.id||k.sub!==r.sub||k.name!==r.name||!['x','o'].includes(r.marks[k.from])||dates.has(k.from))invalid();
-   dates.add(k.from);
-   if(!before?.bookings.some(o=>eq(o,k))){if(k.length!==r.duration||r.provisional)invalid();changed.push(k)}
+   if(k.id!==r.id||k.sub!==r.sub||k.name!==r.name||!['x','o'].includes(r.marks[k.from]))invalid();
+   if(!before?.bookings.some(o=>eq(o,k))){
+    if(!k.split&&k.length!==r.duration||r.provisional)invalid();
+    // Toggling completion does not occupy another seat.
+    if(!k.split||!before?.bookings.some(o=>o.split&&o.from===k.from&&o.date===k.date&&o.start===k.start&&o.length===k.length))changed.push(k)
+   }
   }
   if(!before&&after&&!r.withdrawn)newRegular.push(r);
   rows.set(id,after)
@@ -1063,16 +1120,29 @@ function manageStudent(b:Book,p:Person,id:number,change:z.infer<typeof studentCh
  if(row.camp||!allowed(p,row.sub))deny();
  if(change.kind==='finish'){
   if(!row.withdrawn||row.marks[change.from]!=='x')invalid();
-  const k=b.bookings.find(k=>k.id===id&&k.from===change.from);
+  const parts=b.bookings.filter(k=>k.id===id&&k.from===change.from);
+  const k=parts.find(p=>!change.session||p.date===change.session);
+  const credit=row.makeupCredit?.[change.from];
+  if(change.session&&!k?.split)invalid();
+  if(parts.some(p=>p.split)||credit){
+   if(change.waive||!change.session||!k?.split||k.split.done)reject(422,'나눠서 보강한 날짜를 확인해 주세요.');
+   checkCompletion(change.from,k,kstDay());
+   if(isClosed(b,row.sub,k.date))reject(422,'휴원일에는 보강을 완료할 수 없어요.');
+   k.split.done=true;
+   const done=parts.reduce((m,p)=>m+(p.split?.done?p.length:0),credit?.minutes||0);
+   if(done<k.split.total)return JSON.stringify(b);
+   if(done!==k.split.total)invalid()
+  }
   if(isClosed(b,row.sub,change.waive?change.from:k?.date||change.from))reject(422,'휴원일에는 보강을 완료할 수 없어요. 휴원 설정과 예약을 확인해 주세요.');
   if(!change.waive)checkCompletion(change.from,k,kstDay());
   const saved=b.pastCourses?.slice().reverse().find(x=>x.kept&&x.sub===row.sub&&x.rows.some(a=>a.id===row.id&&a.marks[change.from]==='x'&&sameRegistration(a,row)));
   if(saved){
    saved.rows.find(a=>a.id===id)!.marks[change.from]=change.waive?'n':'o';
    saved.bookings=saved.bookings.filter(a=>a.id!==id||a.from!==change.from);
-   if(k&&!change.waive)saved.bookings.push({...k})
+   if(k&&!change.waive)saved.bookings.push(...parts)
   }
   delete row.marks[change.from];
+  if(row.makeupCredit)delete row.makeupCredit[change.from];
   delete row.special[change.from];
   b.bookings=b.bookings.filter(k=>k.id!==id||k.from!==change.from);
   if(!Object.keys(row.marks).length)b.db=b.db.filter(r=>r.id!==id);
@@ -1172,6 +1242,7 @@ function manageStudent(b:Book,p:Person,id:number,change:z.infer<typeof studentCh
    retained.set(r.id,{
     id:r.id,name:r.name,tag:r.tag,sub:r.sub,w:r.w,start:dates[0],end:null,duration:r.duration,
     times:{[dates[0]]:at(r,dates[0])},special:Object.fromEntries(dates.slice(1).map(d=>[d,at(r,d)])),marks,
+    ...(r.makeupCredit?{makeupCredit:Object.fromEntries(Object.entries(r.makeupCredit).filter(([d])=>marks[d]))}:{}),
     once:r.once, family:r.family||studentGroup(r),studentKey:r.studentKey,countDay:r.countDay,withdrawn:true
    })
   }
@@ -1778,7 +1849,7 @@ function singleEdit(input:BookWrite,head:School,p:Person):Edit|undefined{
  const patch=input.delta;
  if(patch.rooms.length||patch.initial||patch.enroll||patch.roomChoices!==undefined||patch.closures||patch.holidayOpenDays||patch.rows.length!==1)return;
  const {id,before,after}=patch.rows[0];
- if(!before||!after||id!==before.row.id||id!==after.row.id||!eq(before.bookings,after.bookings)||before.bookings.some(k=>k.from<head.retained_from))return;
+ if(!before||!after||id!==before.row.id||id!==after.row.id||!eq(before.bookings,after.bookings)||before.row.makeupCredit||before.bookings.some(k=>k.split||k.from<head.retained_from))return;
  const {marks:a,notes:n1,memoLog:l1,handled:h1,...restA}=before.row;
  const {marks:b,notes:n2,memoLog:l2,handled:h2,...restB}=after.row;
  if(!eq(restA,restB)||!allowed(p,restA.sub)||restA.withdrawn)return;
@@ -1947,7 +2018,7 @@ function validatedArchiveData(data:Book){
  const ids=new Map(data.db.map(r=>[r.id,r]));
  const camps=new Map((data.camps||[]).map(c=>[c.id,c]));
  const removed=new Set(data.removedSubjects||[]);
- const keys=new Set<string>();
+ const archiveGroups=new Map<number,Booking[]>();
  const validSub=(sub:number)=>!!data.settings[sub];
  if(data.originals?.some(x=>!data.settings[x.sub])||data.pastCourses?.some(x=>!data.settings[x.sub])||data.roomPlans?.some(x=>!data.settings[x.sub])||ids.size!==data.db.length||camps.size!==(data.camps||[]).length||
   removed.size!==(data.removedSubjects||[]).length||[...removed].some(s=>!validSub(s))||!activeMask(data)||
@@ -1959,11 +2030,13 @@ function validatedArchiveData(data:Book){
   data.db.some(r=>!validSub(r.sub)||removed.has(r.sub)||at(r,r.start)<0||(!r.camp&&r.duration>720)||
    !!r.camp&&(!camps.has(r.camp.key)||camps.get(r.camp.key)!.sub!==r.sub||!camps.get(r.camp.key)!.slots[r.camp.slot])))reject(422,'백업 파일의 수업이나 과목 연결을 확인해 주세요.');
  for(const k of data.bookings){
-  const target=ids.get(k.id),key=k.id+'/'+k.from;
-  if(!target||target.sub!==k.sub||target.name!==k.name||!['x','o'].includes(target.marks[k.from])||keys.has(key))
+  const target=ids.get(k.id);
+  if(!target||target.sub!==k.sub||target.name!==k.name||!['x','o'].includes(target.marks[k.from]))
    reject(422,'백업 파일의 보강 연결이 맞지 않아요. 복원하지 않았어요.');
-  keys.add(key)
+  const group=archiveGroups.get(k.id)||[];
+  group.push(k);archiveGroups.set(k.id,group)
  }
+ for(const r of data.db)verifySessions(r,archiveGroups.get(r.id)||[])
  return data
 }
 // The bootstrap flag belongs only to a brand-new deployment. Never infer it from an empty roster.

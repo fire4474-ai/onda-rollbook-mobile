@@ -95,7 +95,7 @@ export function detectReviews(b:Book,today:string,cutoff:string,policy:Policy){
   if(!r||blocked(b,r)||k.sub!==r.sub)continue;
   holiday(r,k.date,'보강 예약',k.start,k.length,k.from);
   if(k.date<today){
-   if(k.date>=cutoff&&r.marks[k.from]==='x')add('overdue',identity(r),[r],
+   if(!k.split?.done&&k.date>=cutoff&&r.marks[k.from]==='x')add('overdue',identity(r),[r],
     {date:k.date,parts:[part(r,'보강',k.start,k.length)],from:k.from},[k.id,k.date,k.from,k.start,k.length]);
    continue
   }

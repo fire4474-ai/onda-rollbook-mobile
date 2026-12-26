@@ -94,9 +94,27 @@ function keepRow(r:Row,from:string,pinned?:Set<string>){
 }
 
 // This mutates only a private copy obtained from the school's current revision.
+function trimSessions(b:Pick<Book,'db'|'bookings'>,from:string){
+ const live=b.bookings.filter(k=>k.date>=from);
+ const linked=new Set(live.map(k=>k.id+'/'+k.from));
+ const rows=new Map(b.db.map(r=>[r.id,r]));
+ for(const k of b.bookings){
+  if(k.date>=from||!k.split?.done||k.from<from&&!linked.has(k.id+'/'+k.from))continue;
+  const r=rows.get(k.id);
+  if(!r)throw Error('Missing split makeup class');
+  const credits=r.makeupCredit??={};
+  const c=credits[k.from]??={total:k.split.total,minutes:0};
+  c.minutes+=k.length
+ }
+ for(const r of b.db)if(r.makeupCredit){
+  for(const d of Object.keys(r.makeupCredit))if(d<from&&!linked.has(r.id+'/'+d))delete r.makeupCredit[d];
+  if(!Object.keys(r.makeupCredit).length)delete r.makeupCredit
+ }
+ return live
+}
 export function trimBook(b:Book,from:string){
  const pinned=new Map<number,Set<string>>();
- b.bookings=b.bookings.filter(k=>k.date>=from);
+ b.bookings=trimSessions(b,from);
  for(const k of b.bookings){
   if(k.from>=from)continue;
   if(!pinned.has(k.id))pinned.set(k.id,new Set());
@@ -108,7 +126,7 @@ export function trimBook(b:Book,from:string){
  if(b.pastCourses){
   b.pastCourses=b.pastCourses.filter(a=>a.day>=from);
   for(const a of b.pastCourses){
-   a.bookings=a.bookings.filter(k=>k.date>=from);
+   a.bookings=trimSessions({db:a.rows,bookings:a.bookings},from);
    for(const r of a.rows){
     const pinned=new Set(a.bookings.filter(k=>k.id===r.id).map(k=>k.from));
     trimDates(r.marks,from,pinned);
